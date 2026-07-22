@@ -1,0 +1,183 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Card } from "@/types";
+import { gbp } from "@/lib/format";
+
+/** Renders a 1080×1350 share image on a canvas — the acquisition loop. */
+export function ShareCardGenerator({
+  card,
+  username,
+}: {
+  card: Card;
+  username: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [canShare, setCanShare] = useState(false);
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const W = 1080;
+    const H = 1350;
+
+    // background
+    const bg = ctx.createRadialGradient(W / 2, H * 0.4, 80, W / 2, H * 0.4, 900);
+    bg.addColorStop(0, "#16213f");
+    bg.addColorStop(1, "#070d1f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // rarity glow behind slab
+    const rarityHex: Record<Card["rarity"], string> = {
+      common: "#6b7688",
+      uncommon: "#4a9e7f",
+      rare: "#4a7bd4",
+      ultra: "#9b59d0",
+      chase: "#e8b33d",
+    };
+    const glowColor = rarityHex[card.rarity];
+    const glow = ctx.createRadialGradient(W / 2, 620, 60, W / 2, 620, 520);
+    glow.addColorStop(0, `${glowColor}66`);
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // slab frame
+    const slabW = 520;
+    const slabH = 700;
+    const sx = (W - slabW) / 2;
+    const sy = 260;
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, slabW, slabH, 28);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // label bar
+    ctx.fillStyle = "#f5f7fa";
+    ctx.beginPath();
+    ctx.roundRect(sx + 18, sy + 18, slabW - 36, 108, 10);
+    ctx.fill();
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 34px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(card.name.toUpperCase().slice(0, 26), sx + 38, sy + 64);
+    ctx.fillStyle = "#e5484d";
+    ctx.font = "bold 32px ui-monospace, monospace";
+    ctx.fillText(`${card.gradeCompany} ${card.grade}`, sx + 38, sy + 106);
+
+    // card art gradient
+    const art = ctx.createLinearGradient(sx, sy + 140, sx + slabW, sy + slabH);
+    art.addColorStop(0, card.gradientFrom);
+    art.addColorStop(1, card.gradientTo);
+    ctx.fillStyle = art;
+    ctx.beginPath();
+    ctx.roundRect(sx + 18, sy + 140, slabW - 36, slabH - 158, 10);
+    ctx.fill();
+
+    // pokéball mark
+    const cx = W / 2;
+    const cy = sy + 140 + (slabH - 158) / 2;
+    const r = 86;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, Math.PI, 0);
+    ctx.fillStyle = "#e5484d";
+    ctx.fill();
+    ctx.fillStyle = "#0b132b";
+    ctx.fillRect(cx - r, cy - 7, r * 2, 14);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    // header + footer text
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 64px system-ui, sans-serif";
+    ctx.fillText("PULLED ON TOKEMON", W / 2, 150);
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "600 34px system-ui, sans-serif";
+    ctx.fillText(`@${username}`, W / 2, 205);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 72px ui-monospace, monospace";
+    ctx.fillText(gbp(card.estimatedValueGBP), W / 2, sy + slabH + 110);
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.font = "600 28px system-ui, sans-serif";
+    ctx.fillText("ESTIMATED VALUE · TOKEMON.APP", W / 2, sy + slabH + 160);
+  }, [card, username]);
+
+  useEffect(() => {
+    draw();
+    setCanShare(
+      typeof navigator !== "undefined" && typeof navigator.share === "function",
+    );
+  }, [draw]);
+
+  function download() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.download = `tokemon-pull-${card.name.toLowerCase().replace(/\s+/g, "-")}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  }
+
+  async function share() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], "tokemon-pull.png", { type: "image/png" });
+      try {
+        await navigator.share({
+          title: "My Tokemon pull",
+          text: `I just pulled ${card.name} (${card.gradeCompany} ${card.grade}) on Tokemon!`,
+          files: [file],
+        });
+      } catch {
+        /* user cancelled */
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <canvas
+        ref={canvasRef}
+        width={1080}
+        height={1350}
+        className="w-full max-w-72 rounded-xl border border-line shadow-xl"
+        aria-label={`Share image for ${card.name}`}
+      />
+      <div className="flex gap-3">
+        <button
+          onClick={download}
+          className="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm font-bold hover:bg-surface-raised"
+        >
+          Download image
+        </button>
+        {canShare && (
+          <button
+            onClick={share}
+            className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground"
+          >
+            Share
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
