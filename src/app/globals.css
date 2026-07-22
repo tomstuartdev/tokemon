@@ -8,14 +8,25 @@
   --background: #ffffff;
   --surface: #ffffff;
   --surface-raised: #f1f5f9;
+  --overlay: #e8edf4;
   --border: #e5e7eb;
   --foreground: #111111;
   --muted: #6b7280;
   --primary: #2563eb;
+  --primary-strong: #1d4ed8;
   --primary-foreground: #ffffff;
   --accent: #f59e0b;
   --cyan: #06b6d4;
   --lilac: #c084fc;
+  --poke-red: #e5484d;
+  --grade-label: #f5f7fa;
+
+  /* Rarity accents — same in both themes */
+  --rarity-common: #6b7688;
+  --rarity-uncommon: #4a9e7f;
+  --rarity-rare: #4a7bd4;
+  --rarity-ultra: #9b59d0;
+  --rarity-chase: #e8b33d;
 }
 
 .dark {
@@ -23,10 +34,12 @@
   --background: #0b132b;
   --surface: #0f172a;
   --surface-raised: #1e293b;
+  --overlay: #24334d;
   --border: #1e293b;
   --foreground: #ffffff;
   --muted: #a1b1c2;
   --primary: #60a5fa;
+  --primary-strong: #93c5fd;
   --primary-foreground: #0b132b;
   --accent: #f59e0b;
   --cyan: #06b6d4;
@@ -37,26 +50,77 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-overlay: var(--overlay);
   --color-line: var(--border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-cyan: var(--cyan);
   --color-lilac: var(--lilac);
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-display);
-  --font-mono: var(--font-geist-mono);
+  --color-poke-red: var(--poke-red);
+  --color-grade-label: var(--grade-label);
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-uncommon: var(--rarity-uncommon);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-ultra: var(--rarity-ultra);
+  --color-rarity-chase: var(--rarity-chase);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-disp);
+  --font-mono: var(--font-data);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
 }
 
-/* Holographic foil sweep used on the hero banner.
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Live pulse dot */
+.live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--poke-red);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: var(--poke-red);
+  opacity: 0.4;
+  animation: live-pulse 1.8s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.5;
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Holographic foil sweep used on pack/hero art.
    Sits under a dark overlay, so it stays dark-based in both themes. */
 .holo-foil {
   background:
@@ -80,5 +144,11 @@ body {
   }
   50% {
     background-position: 100% 50%, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-foil {
+    animation: none;
   }
 }

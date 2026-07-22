@@ -1,27 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Unbounded } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Space_Grotesk,
+  JetBrains_Mono,
+} from "next/font/google";
+import { Toaster } from "@/components/toast";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const displayFont = Bricolage_Grotesque({
+  variable: "--font-disp",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
+const bodyFont = Space_Grotesk({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const monoFont = JetBrains_Mono({
+  variable: "--font-data",
   subsets: ["latin"],
-});
-
-const display = Unbounded({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "700", "900"],
 });
 
 export const metadata: Metadata = {
   title: "Tokemon — Tokenised Pokémon Card Marketplace",
   description:
-    "Buy, sell and collect tokenised Pokémon cards backed by real-world assets. Open Pokéballs, trade the market, or tokenise your own collection.",
+    "Buy Pokéballs, rip them open and pull tokenised cards backed by real graded cards in a vault. Keep, sell back, trade or redeem.",
 };
 
 export const viewport: Viewport = {
@@ -46,11 +51,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {children}
+        <Toaster />
       </body>
     </html>
   );

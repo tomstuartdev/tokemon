@@ -1,0 +1,100 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import type { Pull } from "@/types";
+import { getPulls } from "@/lib/api/pulls";
+import { relativeTime } from "@/lib/format";
+import { CardSlab } from "./card-slab";
+import { LiveDot, LoadingBlock, ErrorBlock } from "./misc";
+
+/** Horizontal live feed of recent pulls. Polls the mock feed every 10s. */
+export function PullTicker({
+  packId,
+  title = "Just Pulled",
+  linkLabel = "Grab a pack",
+  linkHref = "/pokeballs",
+}: {
+  packId?: string;
+  title?: string;
+  linkLabel?: string;
+  linkHref?: string;
+}) {
+  const [pulls, setPulls] = useState<Pull[] | null>(null);
+  const [error, setError] = useState(false);
+  const knownIds = useRef(new Set<string>());
+
+  const load = useCallback(async () => {
+    try {
+      const data = await getPulls({ packId, limit: 15 });
+      setPulls(data);
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }, [packId]);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 10_000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  useEffect(() => {
+    pulls?.forEach((p) => knownIds.current.add(p.id));
+  }, [pulls]);
+
+  return (
+    <section aria-label={title}>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight">
+          {title}
+          <LiveDot />
+        </h2>
+        <Link
+          href={linkHref}
+          className="text-sm font-semibold text-muted hover:text-foreground"
+        >
+          {linkLabel}
+        </Link>
+      </div>
+      {error ? (
+        <ErrorBlock message="Couldn't load the pulls feed." onRetry={load} />
+      ) : !pulls ? (
+        <LoadingBlock label="Loading pulls…" />
+      ) : pulls.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-line py-10 text-center text-sm text-muted">
+          No pulls yet — be the first.
+        </p>
+      ) : (
+        <div className="flex gap-4 overflow-x-auto pb-3 [scrollbar-width:thin]">
+          <AnimatePresence initial={false}>
+            {pulls.map((pull) => (
+              <motion.div
+                key={pull.id}
+                initial={
+                  knownIds.current.has(pull.id)
+                    ? false
+                    : { opacity: 0, x: -40, scale: 0.9 }
+                }
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 260, damping: 24 }}
+              >
+                <Link
+                  href={`/pull/${pull.id}`}
+                  className="block rounded-xl p-1 focus-visible:outline-primary"
+                >
+                  <CardSlab card={pull.card} size="md" interactive showValue />
+                  <p className="mt-1.5 max-w-32 truncate text-center text-[11px] text-muted">
+                    @{pull.username} · {relativeTime(pull.pulledAt)}
+                  </p>
+                </Link>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+    </section>
+  );
+}
