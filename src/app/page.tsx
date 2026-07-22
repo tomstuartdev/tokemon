@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Home() {
   return (
@@ -7,11 +8,12 @@ export default function Home() {
       <Header />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="min-w-0 flex-1 px-6 pb-16 pt-6">
+        <main className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-16">
           <HeroBanner />
           <JustPulled />
         </main>
       </div>
+      <MobileNav />
     </div>
   );
 }
@@ -20,7 +22,7 @@ function AnnouncementBar() {
   return (
     <div className="relative border-b border-line bg-surface px-10 py-2.5 text-center text-sm text-foreground/90">
       The thrill of the pull — tokenised cards, real vaults.{" "}
-      <span className="font-semibold text-holo-cyan">Open a Pokéball →</span>
+      <span className="font-semibold text-primary">Open a Pokéball →</span>
       <button
         aria-label="Dismiss"
         className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
@@ -41,6 +43,7 @@ function Header() {
         </span>
       </Link>
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         <Link
           href="#"
           className="rounded-lg px-4 py-2 text-sm font-semibold text-foreground/90 hover:bg-surface-raised"
@@ -49,7 +52,7 @@ function Header() {
         </Link>
         <Link
           href="#"
-          className="rounded-lg bg-holo-cyan px-4 py-2 text-sm font-bold text-background transition-transform hover:scale-[1.03]"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.03]"
         >
           Sign up
         </Link>
@@ -101,11 +104,30 @@ function Sidebar() {
 
       <Link
         href="#"
-        className="mt-8 rounded-xl bg-holo-cyan px-4 py-3 text-center text-sm font-bold text-background transition-transform hover:scale-[1.02]"
+        className="mt-8 rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
       >
         Submit my cards
       </Link>
     </aside>
+  );
+}
+
+function MobileNav() {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      {navItems.map(({ label, active, icon: Icon }) => (
+        <Link
+          key={label}
+          href="#"
+          className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium ${
+            active ? "text-primary" : "text-muted"
+          }`}
+        >
+          <Icon className="h-5 w-5" />
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -117,7 +139,7 @@ function HeroBanner() {
 
       <div className="relative grid min-h-[22rem] items-center gap-8 p-10 md:grid-cols-[1.1fr_1fr] md:p-14">
         <div className="relative z-10">
-          <h1 className="font-display text-3xl font-black tracking-tight md:text-4xl lg:text-5xl">
+          <h1 className="font-display text-3xl font-black tracking-tight text-white md:text-4xl lg:text-5xl">
             Fire &amp; Lightning
           </h1>
           <p className="mt-3 text-lg text-white/80">
@@ -125,7 +147,7 @@ function HeroBanner() {
           </p>
           <Link
             href="#"
-            className="mt-7 inline-block rounded-lg bg-white px-6 py-2.5 font-semibold text-background transition-transform hover:scale-[1.04]"
+            className="mt-7 inline-block rounded-lg bg-white px-6 py-2.5 font-semibold text-[#0b132b] transition-transform hover:scale-[1.04]"
           >
             Rip Now
           </Link>
@@ -137,7 +159,7 @@ function HeroBanner() {
           <Slab className="absolute right-2 top-8 rotate-12" grade="GEM MT" name="Pikachu Promo" art="from-yellow-400/80 to-amber-600/80" />
           <div className="absolute left-1/2 top-1/2 h-56 w-40 -translate-x-1/2 -translate-y-1/2 rotate-3 rounded-xl border border-white/25 bg-gradient-to-b from-amber-300/90 via-yellow-500/90 to-amber-600/90 p-4 shadow-2xl shadow-black/50">
             <div className="flex h-full flex-col items-center justify-between rounded-lg border border-white/30 p-3">
-              <span className="font-display text-[10px] font-bold uppercase tracking-widest text-black/70">
+              <span className="font-display text-[10px] font-bold uppercase tracking-widest text-slate-900/70">
                 Tokemon
               </span>
               <PokeballMark className="h-16 w-16" />
@@ -183,7 +205,7 @@ function JustPulled() {
         {pulls.map((card) => (
           <div
             key={card.name}
-            className="rounded-xl border border-line bg-surface p-4 transition-colors hover:border-white/25"
+            className="rounded-xl border border-line bg-surface p-4 transition-colors hover:border-foreground/25"
           >
             <Slab grade={card.grade} name={card.name} art={card.art} className="mx-auto" />
             <p className="mt-3 truncate text-sm font-semibold">{card.name}</p>
@@ -210,9 +232,9 @@ function Slab({
 }) {
   return (
     <div
-      className={`w-32 rounded-lg border border-white/20 bg-gradient-to-b from-white/15 to-white/5 p-1.5 shadow-xl shadow-black/40 backdrop-blur-sm ${className}`}
+      className={`w-32 rounded-lg border border-foreground/20 bg-gradient-to-b from-foreground/15 to-foreground/5 p-1.5 shadow-xl shadow-black/25 backdrop-blur-sm ${className}`}
     >
-      <div className="mb-1.5 rounded-sm bg-white/90 px-2 py-1">
+      <div className="mb-1.5 rounded-sm border border-black/10 bg-white/95 px-2 py-1">
         <p className="truncate text-[9px] font-bold uppercase text-black">{name}</p>
         <p className="text-[9px] font-black text-red-600">{grade}</p>
       </div>
@@ -230,8 +252,8 @@ function PokeballMark({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
       <circle cx="16" cy="16" r="14" fill="#fff" />
       <path d="M2 16a14 14 0 0 1 28 0Z" fill="#ef4444" />
-      <rect x="2" y="14.5" width="28" height="3" fill="#0b0d12" />
-      <circle cx="16" cy="16" r="5" fill="#0b0d12" />
+      <rect x="2" y="14.5" width="28" height="3" fill="#0b132b" />
+      <circle cx="16" cy="16" r="5" fill="#0b132b" />
       <circle cx="16" cy="16" r="3" fill="#fff" />
     </svg>
   );

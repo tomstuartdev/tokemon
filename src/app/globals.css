@@ -1,27 +1,50 @@
 @import "tailwindcss";
 
+/* Manual theme switching only — class-based, no system detection */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #0b0d12;
-  --surface: #12151d;
-  --surface-raised: #1a1e29;
-  --foreground: #f4f5f7;
-  --muted: #9aa3b2;
-  --line: rgba(255, 255, 255, 0.08);
-  --holo-cyan: #5eead4;
-  --holo-magenta: #f472b6;
-  --holo-amber: #fbbf24;
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #f1f5f9;
+  --border: #e5e7eb;
+  --foreground: #111111;
+  --muted: #6b7280;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --accent: #f59e0b;
+  --cyan: #06b6d4;
+  --lilac: #c084fc;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b132b;
+  --surface: #0f172a;
+  --surface-raised: #1e293b;
+  --border: #1e293b;
+  --foreground: #ffffff;
+  --muted: #a1b1c2;
+  --primary: #60a5fa;
+  --primary-foreground: #0b132b;
+  --accent: #f59e0b;
+  --cyan: #06b6d4;
+  --lilac: #c084fc;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-line: var(--border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-holo-cyan: var(--holo-cyan);
-  --color-holo-magenta: var(--holo-magenta);
-  --color-holo-amber: var(--holo-amber);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-cyan: var(--cyan);
+  --color-lilac: var(--lilac);
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-display);
   --font-mono: var(--font-geist-mono);
@@ -33,18 +56,19 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Holographic foil sweep used on the hero card */
+/* Holographic foil sweep used on the hero banner.
+   Sits under a dark overlay, so it stays dark-based in both themes. */
 .holo-foil {
   background:
     linear-gradient(
       115deg,
-      rgba(94, 234, 212, 0.35) 0%,
-      rgba(244, 114, 182, 0.3) 30%,
-      rgba(251, 191, 36, 0.28) 55%,
-      rgba(94, 234, 212, 0.32) 80%,
-      rgba(167, 139, 250, 0.3) 100%
+      rgba(6, 182, 212, 0.4) 0%,
+      rgba(192, 132, 252, 0.35) 30%,
+      rgba(245, 158, 11, 0.32) 55%,
+      rgba(37, 99, 235, 0.38) 80%,
+      rgba(6, 182, 212, 0.36) 100%
     ),
-    linear-gradient(180deg, #1c2130 0%, #12151d 100%);
+    linear-gradient(180deg, #16213f 0%, #0b132b 100%);
   background-size: 300% 300%, 100% 100%;
   animation: foil-sweep 9s ease-in-out infinite;
 }
@@ -57,18 +81,4 @@ body {
   50% {
     background-position: 100% 50%, 0 0;
   }
-}
-
-.hero-glow {
-  background:
-    radial-gradient(
-      ellipse 60% 45% at 70% 20%,
-      rgba(94, 234, 212, 0.12),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 50% 40% at 25% 75%,
-      rgba(244, 114, 182, 0.09),
-      transparent 70%
-    );
 }
