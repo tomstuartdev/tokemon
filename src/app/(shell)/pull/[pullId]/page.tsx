@@ -124,7 +124,7 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         {pull.card.name}
       </h1>
 
-      <div className="mt-8 grid gap-10 md:grid-cols-[auto_1fr]">
+      <div className="mt-8 grid items-start gap-10 md:grid-cols-[auto_1fr]">
         <div className="flex flex-col items-center gap-4">
           <CardSlab card={pull.card} size="hero" showValue />
           <button

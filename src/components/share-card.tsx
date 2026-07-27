@@ -15,7 +15,7 @@ export function ShareCardGenerator({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [canShare, setCanShare] = useState(false);
 
-  const draw = useCallback(() => {
+  const draw = useCallback(async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -23,14 +23,12 @@ export function ShareCardGenerator({
     const W = 1080;
     const H = 1350;
 
-    // background
     const bg = ctx.createRadialGradient(W / 2, H * 0.4, 80, W / 2, H * 0.4, 900);
     bg.addColorStop(0, "#16213f");
     bg.addColorStop(1, "#070d1f");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // rarity glow behind slab
     const rarityHex: Record<Card["rarity"], string> = {
       common: "#6b7688",
       uncommon: "#4a9e7f",
@@ -45,7 +43,6 @@ export function ShareCardGenerator({
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // slab frame
     const slabW = 520;
     const slabH = 700;
     const sx = (W - slabW) / 2;
@@ -58,7 +55,6 @@ export function ShareCardGenerator({
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // label bar
     ctx.fillStyle = "#f5f7fa";
     ctx.beginPath();
     ctx.roundRect(sx + 18, sy + 18, slabW - 36, 108, 10);
@@ -71,38 +67,62 @@ export function ShareCardGenerator({
     ctx.font = "bold 32px ui-monospace, monospace";
     ctx.fillText(`${card.gradeCompany} ${card.grade}`, sx + 38, sy + 106);
 
-    // card art gradient
-    const art = ctx.createLinearGradient(sx, sy + 140, sx + slabW, sy + slabH);
-    art.addColorStop(0, card.gradientFrom);
-    art.addColorStop(1, card.gradientTo);
-    ctx.fillStyle = art;
-    ctx.beginPath();
-    ctx.roundRect(sx + 18, sy + 140, slabW - 36, slabH - 158, 10);
-    ctx.fill();
+    const artX = sx + 18;
+    const artY = sy + 140;
+    const artW = slabW - 36;
+    const artH = slabH - 158;
 
-    // pokéball mark
-    const cx = W / 2;
-    const cy = sy + 140 + (slabH - 158) / 2;
-    const r = 86;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, Math.PI, 0);
-    ctx.fillStyle = "#e5484d";
-    ctx.fill();
-    ctx.fillStyle = "#0b132b";
-    ctx.fillRect(cx - r, cy - 7, r * 2, 14);
-    ctx.beginPath();
-    ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 17, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
+    let drewArt = false;
+    if (card.imageUrl) {
+      try {
+        const img = await loadImage(card.imageUrl);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(artX, artY, artW, artH, 10);
+        ctx.clip();
+        // cover-fit
+        const scale = Math.max(artW / img.width, artH / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, artX + (artW - dw) / 2, artY + (artH - dh) / 2, dw, dh);
+        ctx.restore();
+        drewArt = true;
+      } catch {
+        /* fall through to gradient placeholder */
+      }
+    }
 
-    // header + footer text
+    if (!drewArt) {
+      const art = ctx.createLinearGradient(sx, sy + 140, sx + slabW, sy + slabH);
+      art.addColorStop(0, card.gradientFrom);
+      art.addColorStop(1, card.gradientTo);
+      ctx.fillStyle = art;
+      ctx.beginPath();
+      ctx.roundRect(artX, artY, artW, artH, 10);
+      ctx.fill();
+
+      const cx = W / 2;
+      const cy = artY + artH / 2;
+      const r = 86;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, 0);
+      ctx.fillStyle = "#e5484d";
+      ctx.fill();
+      ctx.fillStyle = "#0b132b";
+      ctx.fillRect(cx - r, cy - 7, r * 2, 14);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+    }
+
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 64px system-ui, sans-serif";
@@ -120,7 +140,7 @@ export function ShareCardGenerator({
   }, [card, username]);
 
   useEffect(() => {
-    draw();
+    void draw();
     setCanShare(
       typeof navigator !== "undefined" && typeof navigator.share === "function",
     );
@@ -129,28 +149,36 @@ export function ShareCardGenerator({
   function download() {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const a = document.createElement("a");
-    a.download = `tokemon-pull-${card.name.toLowerCase().replace(/\s+/g, "-")}.png`;
-    a.href = canvas.toDataURL("image/png");
-    a.click();
+    try {
+      const a = document.createElement("a");
+      a.download = `tokemon-pull-${card.name.toLowerCase().replace(/\s+/g, "-")}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    } catch {
+      /* canvas may be tainted if CORS blocked the art */
+    }
   }
 
   async function share() {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], "tokemon-pull.png", { type: "image/png" });
-      try {
-        await navigator.share({
-          title: "My Tokemon pull",
-          text: `I just pulled ${card.name} (${card.gradeCompany} ${card.grade}) on Tokemon!`,
-          files: [file],
-        });
-      } catch {
-        /* user cancelled */
-      }
-    });
+    try {
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], "tokemon-pull.png", { type: "image/png" });
+        try {
+          await navigator.share({
+            title: "My Tokemon pull",
+            text: `I just pulled ${card.name} (${card.gradeCompany} ${card.grade}) on Tokemon!`,
+            files: [file],
+          });
+        } catch {
+          /* user cancelled */
+        }
+      });
+    } catch {
+      /* tainted canvas */
+    }
   }
 
   return (
@@ -180,4 +208,14 @@ export function ShareCardGenerator({
       </div>
     </div>
   );
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Failed to load card art"));
+    img.src = src;
+  });
 }

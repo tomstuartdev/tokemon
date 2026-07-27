@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# TCG set dumps used only to regenerate card art (not needed at runtime)
+/scripts/tcg-data/

@@ -80,7 +80,9 @@ export async function delistCard(cardId: string): Promise<void> {
 
 export async function redeemCard(
   cardId: string,
-  _address: { name: string; line1: string; city: string; postcode: string },
+  // address is accepted and discarded by the mock; the real API will use it
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _address?: { name: string; line1: string; city: string; postcode: string },
 ): Promise<{ trackingRef: string }> {
   await delay();
   const db = loadDb();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Pull } from "@/types";
@@ -23,12 +23,14 @@ export function PullTicker({
 }) {
   const [pulls, setPulls] = useState<Pull[] | null>(null);
   const [error, setError] = useState(false);
-  const knownIds = useRef(new Set<string>());
+  // ids present on first load — anything newer animates in from the left
+  const [initialIds, setInitialIds] = useState<Set<string> | null>(null);
 
   const load = useCallback(async () => {
     try {
       const data = await getPulls({ packId, limit: 15 });
       setPulls(data);
+      setInitialIds((prev) => prev ?? new Set(data.map((p) => p.id)));
       setError(false);
     } catch {
       setError(true);
@@ -40,10 +42,6 @@ export function PullTicker({
     const t = setInterval(load, 10_000);
     return () => clearInterval(t);
   }, [load]);
-
-  useEffect(() => {
-    pulls?.forEach((p) => knownIds.current.add(p.id));
-  }, [pulls]);
 
   return (
     <section aria-label={title}>
@@ -74,7 +72,7 @@ export function PullTicker({
               <motion.div
                 key={pull.id}
                 initial={
-                  knownIds.current.has(pull.id)
+                  initialIds?.has(pull.id)
                     ? false
                     : { opacity: 0, x: -40, scale: 0.9 }
                 }

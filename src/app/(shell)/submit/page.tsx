@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useId, useState } from "react";
 import type { GradeCompany, Submission } from "@/types";
 import { createSubmission, getSubmission } from "@/lib/api/community";
 import { toast } from "@/lib/store/toast";
@@ -291,7 +291,8 @@ function SubmitField({
   value: string;
   onChange: (v: string) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
-  const id = `sub-${label.toLowerCase().replace(/\s/g, "-")}-${Math.random().toString(36).slice(2, 5)}`;
+  const uid = useId();
+  const id = `sub-${label.toLowerCase().replace(/\s/g, "-")}-${uid}`;
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">

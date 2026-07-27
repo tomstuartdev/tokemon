@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { create } from "zustand";
 import type { UserProfile } from "@/types";
 
@@ -57,8 +58,8 @@ export const useSession = create<SessionState>()((set, get) => ({
 /** Hydrates the session from sessionStorage on mount (client only). */
 export function useHydratedSession() {
   const session = useSession();
-  if (typeof window !== "undefined" && !session.hydrated) {
-    session.hydrate();
-  }
+  useEffect(() => {
+    if (!session.hydrated) session.hydrate();
+  }, [session]);
   return session;
 }

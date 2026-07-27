@@ -7,6 +7,7 @@ import type {
   Rarity,
   TokemonEvent,
 } from "@/types";
+import { CARD_IMAGES } from "@/lib/mock/card-images";
 
 /* ------------------------------------------------------------------ */
 /* Deterministic PRNG so the same catalogue is produced on every load */
@@ -155,6 +156,7 @@ export const CARDS: Card[] = SEED_CARDS.map((s, i) => {
     buybackOfferGBP: Math.round(estimatedValueGBP * 0.85),
     gradientFrom: g[0],
     gradientTo: g[1],
+    imageUrl: CARD_IMAGES[id],
     serial: `TKM-${String(4400 + i * 7 + Math.floor(rng() * 6)).padStart(5, "0")}`,
     status: "vaulted",
   };

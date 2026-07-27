@@ -20,6 +20,22 @@ import { ShareCardGenerator } from "@/components/share-card";
 import { Sparkline } from "@/components/sparkline";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
+/** Page-load timestamp — keeps render pure while anchoring mock history to "now". */
+const LOADED_AT = Date.now();
+
+function buildHistory(card: OwnedCard): { date: string; priceGBP: number }[] {
+  const out: { date: string; priceGBP: number }[] = [];
+  let v = card.estimatedValueGBP * 0.85;
+  for (let d = 30; d >= 0; d--) {
+    v = d === 0 ? card.estimatedValueGBP : v * (0.985 + ((d * 7919) % 100) / 2500);
+    out.push({
+      date: new Date(LOADED_AT - d * 86_400_000).toISOString(),
+      priceGBP: Math.round(v),
+    });
+  }
+  return out;
+}
+
 export default function OwnedCardPage({
   params,
 }: {
@@ -50,19 +66,7 @@ export default function OwnedCardPage({
   useEffect(load, [load]);
 
   // mocked 30-day sparkline anchored to the card's current value
-  const history = useMemo(() => {
-    if (!card) return [];
-    const out: { date: string; priceGBP: number }[] = [];
-    let v = card.estimatedValueGBP * 0.85;
-    for (let d = 30; d >= 0; d--) {
-      v = d === 0 ? card.estimatedValueGBP : v * (0.985 + ((d * 7919) % 100) / 2500);
-      out.push({
-        date: new Date(Date.now() - d * 86_400_000).toISOString(),
-        priceGBP: Math.round(v),
-      });
-    }
-    return out;
-  }, [card]);
+  const history = useMemo(() => (card ? buildHistory(card) : []), [card]);
 
   if (error) {
     return (
@@ -142,7 +146,7 @@ export default function OwnedCardPage({
         ← My Collection
       </Link>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-[auto_1fr]">
+      <div className="mt-6 grid items-start gap-10 md:grid-cols-[auto_1fr]">
         <div className="flex flex-col items-center gap-4">
           <CardSlab card={card} size="hero" showStatus />
           <button

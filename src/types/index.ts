@@ -13,6 +13,8 @@ export interface Card {
   buybackOfferGBP: number;
   gradientFrom: string;
   gradientTo: string;
+  /** Real TCG card art URL when matched (images.pokemontcg.io). */
+  imageUrl?: string;
   serial: string;
   pulledAt?: string;
   ownerId?: string;

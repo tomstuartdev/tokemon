@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tokemon
 
-## Getting Started
+Tokenised Pokémon card marketplace UI — buy Pokéballs, rip them open, vault graded cards, sell back instantly, list on the marketplace, or redeem for physical shipping.
 
-First, run the development server:
+This repo is a **frontend prototype** with a typed mock API layer (`src/lib/api/*`). No real auth, payments, or database yet. See [`docs/APPLICATION_OVERVIEW.md`](docs/APPLICATION_OVERVIEW.md) for architecture and what backend services are needed to go live.
+
+## Stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS 4
+- Framer Motion (rip / reveals)
+- Zustand (session + toasts)
+
+## Requirements
+
+- Node.js 20+ (recommended)
+- npm 10+
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev -- -p 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Dev server (default port 3000; use `-p 3001` if preferred) |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
 
-## Learn More
+## Try the full mock journey
 
-To learn more about Next.js, take a look at the following resources:
+1. `/lp/fire-lightning` — campaign landing  
+2. Open a pack → Sign up (any email; DOB must be 18+)  
+3. Checkout — use any card number **not** ending in `0000`  
+4. Rip → sell back or keep → `/collection` → list on marketplace  
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Session and vault state persist in the browser (`sessionStorage` / `localStorage`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
+```
+src/app/(shell)/     # Main app shell (sidebar + mobile tabs)
+src/app/(bare)/      # Auth, rip, campaign LP (no sidebar)
+src/components/      # CardSlab, packs, shell, share generator, …
+src/lib/api/         # Typed data access (swap this for real backend)
+src/lib/mock/        # Seed catalogue + localStorage DB
+src/types/           # Domain models
+public/cards/        # Local card art for the mock catalogue
+docs/                # Application / backend overview
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy (Vercel)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repo to GitHub.
+2. Import the project in [Vercel](https://vercel.com/new) (Framework Preset: **Next.js**).
+3. Leave env vars empty for the mock UI — none are required.
+4. Deploy. Build command: `npm run build` · Output: Next.js defaults.
+
+Or from the CLI once logged in:
+
+```bash
+npx vercel
+```
+
+## Notes
+
+- **18+ only** — signup validates date of birth.
+- Card imagery under `public/cards/` is for **prototype use only** (Pokémon Company IP). Licensed assets or a licensed API are required for a commercial launch.
+- Theme preference is stored client-side; no system theme detection.

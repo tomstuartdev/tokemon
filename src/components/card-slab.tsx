@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Card, CardStatus } from "@/types";
 import { gbp } from "@/lib/format";
@@ -57,7 +58,7 @@ export function CardSlab({
           : undefined
       }
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className={`relative ${s.w} shrink-0 rounded-xl border border-foreground/20 bg-gradient-to-b from-foreground/15 to-foreground/5 p-1.5 backdrop-blur-sm ${className}`}
+      className={`relative ${s.w} h-fit shrink-0 rounded-xl border border-foreground/20 bg-gradient-to-b from-foreground/15 to-foreground/5 p-1.5 backdrop-blur-sm ${className}`}
       style={
         glow
           ? { boxShadow: `0 0 ${size === "hero" ? 44 : 18}px -2px ${rarityColor(card.rarity)}55, 0 8px 24px -8px rgb(0 0 0 / 0.4)` }
@@ -73,14 +74,36 @@ export function CardSlab({
           {card.gradeCompany} {card.grade}
         </p>
       </div>
-      {/* card body */}
+      {/* card body — real TCG art when matched, otherwise gradient placeholder */}
       <div
-        className="flex aspect-[3/4] items-center justify-center rounded-sm border border-white/10"
-        style={{
-          background: `linear-gradient(160deg, ${card.gradientFrom}, ${card.gradientTo})`,
-        }}
+        className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-sm border border-white/10"
+        style={
+          card.imageUrl
+            ? undefined
+            : {
+                background: `linear-gradient(160deg, ${card.gradientFrom}, ${card.gradientTo})`,
+              }
+        }
       >
-        <PokeballMark className={`${s.ball} opacity-80`} />
+        {card.imageUrl ? (
+          <Image
+            src={card.imageUrl}
+            alt={card.name}
+            fill
+            sizes={
+              size === "hero"
+                ? "256px"
+                : size === "lg"
+                  ? "176px"
+                  : size === "md"
+                    ? "128px"
+                    : "96px"
+            }
+            className="object-cover"
+          />
+        ) : (
+          <PokeballMark className={`${s.ball} opacity-80`} />
+        )}
       </div>
       {showValue && (
         <p className="mt-1.5 text-center font-mono text-xs font-semibold">

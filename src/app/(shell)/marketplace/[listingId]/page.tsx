@@ -11,6 +11,18 @@ import { CardSlab } from "@/components/card-slab";
 import { Sparkline } from "@/components/sparkline";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
+/** Page-load timestamp — keeps render pure for the mocked comparables. */
+const LOADED_AT = Date.now();
+
+function buildComparables(listing: Listing) {
+  const base = listing.card.estimatedValueGBP;
+  return [
+    { date: shortDate(new Date(LOADED_AT - 4 * 86_400_000).toISOString()), grade: listing.card.grade, price: Math.round(base * 0.97) },
+    { date: shortDate(new Date(LOADED_AT - 11 * 86_400_000).toISOString()), grade: listing.card.grade, price: Math.round(base * 1.04) },
+    { date: shortDate(new Date(LOADED_AT - 19 * 86_400_000).toISOString()), grade: Math.max(7, listing.card.grade - 0.5), price: Math.round(base * 0.82) },
+  ];
+}
+
 export default function ListingPage({
   params,
 }: {
@@ -31,15 +43,7 @@ export default function ListingPage({
 
   useEffect(load, [load]);
 
-  const comparables = useMemo(() => {
-    if (!listing) return [];
-    const base = listing.card.estimatedValueGBP;
-    return [
-      { date: shortDate(new Date(Date.now() - 4 * 86_400_000).toISOString()), grade: listing.card.grade, price: Math.round(base * 0.97) },
-      { date: shortDate(new Date(Date.now() - 11 * 86_400_000).toISOString()), grade: listing.card.grade, price: Math.round(base * 1.04) },
-      { date: shortDate(new Date(Date.now() - 19 * 86_400_000).toISOString()), grade: Math.max(7, listing.card.grade - 0.5), price: Math.round(base * 0.82) },
-    ];
-  }, [listing]);
+  const comparables = useMemo(() => (listing ? buildComparables(listing) : []), [listing]);
 
   if (error) return <ErrorBlock message={error} onRetry={load} />;
   if (!listing) return <LoadingBlock label="Loading listing…" />;
@@ -56,7 +60,7 @@ export default function ListingPage({
         ← Marketplace
       </Link>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-[auto_1fr]">
+      <div className="mt-6 grid items-start gap-10 md:grid-cols-[auto_1fr]">
         <CardSlab card={listing.card} size="hero" />
 
         <div>

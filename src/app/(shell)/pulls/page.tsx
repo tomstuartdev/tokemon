@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Pull } from "@/types";
@@ -14,12 +14,16 @@ export default function PullsPage() {
   const [pulls, setPulls] = useState<Pull[] | null>(null);
   const [error, setError] = useState(false);
   const [chaseOnly, setChaseOnly] = useState(false);
-  const seen = useRef(new Set<string>());
+  // ids present on first load — anything newer animates in from the top
+  const [initialIds, setInitialIds] = useState<Set<string> | null>(null);
 
   const load = useCallback(() => {
     setError(false);
     getPulls({ chaseOnly, limit: 40 })
-      .then(setPulls)
+      .then((data) => {
+        setPulls(data);
+        setInitialIds((prev) => prev ?? new Set(data.map((p) => p.id)));
+      })
       .catch(() => setError(true));
   }, [chaseOnly]);
 
@@ -48,9 +52,6 @@ export default function PullsPage() {
     };
   }, [chaseOnly]);
 
-  useEffect(() => {
-    pulls?.forEach((p) => seen.current.add(p.id));
-  }, [pulls]);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -95,7 +96,7 @@ export default function PullsPage() {
             <AnimatePresence initial={false}>
               {pulls.map((pull) => {
                 const pack = PACKS.find((p) => p.id === pull.packId);
-                const isNew = !seen.current.has(pull.id);
+                const isNew = initialIds ? !initialIds.has(pull.id) : false;
                 return (
                   <motion.li
                     key={pull.id}
