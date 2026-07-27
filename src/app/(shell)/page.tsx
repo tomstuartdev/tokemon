@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Pack } from "@/types";
 import { getPacks } from "@/lib/api/packs";
-import { gbp } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
 import { PackTile } from "@/components/pack";
 import { PullTicker } from "@/components/pull-ticker";
@@ -48,6 +48,7 @@ export default function HomePage() {
 }
 
 function HeroCarousel({ packs }: { packs: Pack[] }) {
+  const money = useMoney();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
@@ -78,22 +79,22 @@ function HeroCarousel({ packs }: { packs: Pack[] }) {
           <div
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(120deg, ${pack.heroGradient[0]}33, ${pack.heroGradient[1]}22), linear-gradient(180deg, #16213f, #0b132b)`,
+              background: `linear-gradient(120deg, ${pack.heroGradient[0]}33, ${pack.heroGradient[1]}22), linear-gradient(180deg, var(--bg-surface-alt), var(--bg-page))`,
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--overlay)] via-[color:color-mix(in_srgb,var(--overlay)_50%,transparent)] to-transparent" />
 
           <div className="relative grid min-h-[22rem] items-center gap-8 p-8 sm:p-10 md:grid-cols-[1.1fr_1fr] md:p-14">
             <div className="relative z-10">
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-white md:text-4xl lg:text-5xl">
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-accent-text-on md:text-4xl lg:text-5xl">
                 {pack.name}
               </h1>
-              <p className="mt-3 text-lg text-white/80">{pack.tagline}</p>
+              <p className="mt-3 text-lg text-accent-text-on/80">{pack.tagline}</p>
               <Link
                 href={`/pokeballs/${pack.slug}`}
-                className="mt-7 inline-block rounded-full bg-white px-6 py-2.5 font-semibold text-[#0b132b] transition-transform hover:scale-[1.04]"
+                className="mt-7 inline-block rounded-full bg-accent px-6 py-2.5 font-semibold text-accent-text-on transition-transform hover:scale-[1.04]"
               >
-                Rip Now — {gbp(pack.priceGBP)}
+                Rip Now — {money(pack.priceGBP)}
               </Link>
             </div>
 
@@ -110,7 +111,9 @@ function HeroCarousel({ packs }: { packs: Pack[] }) {
             aria-current={i === index}
             onClick={() => setIndex(i)}
             className={`h-1.5 rounded-full transition-all ${
-              i === index ? "w-6 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70"
+              i === index
+                ? "w-6 bg-accent-text-on"
+                : "w-1.5 bg-accent-text-on/40 hover:bg-accent-text-on/70"
             }`}
           />
         ))}

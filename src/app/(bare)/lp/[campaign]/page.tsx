@@ -6,9 +6,11 @@ import { motion } from "framer-motion";
 import type { Pack, Pull } from "@/types";
 import { getPacks } from "@/lib/api/packs";
 import { getPulls, injectRandomPull } from "@/lib/api/pulls";
-import { gbp, relativeTime } from "@/lib/format";
+import { relativeTime } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { PackArt } from "@/components/pack";
 import { CardSlab } from "@/components/card-slab";
+import { CurrencySelect } from "@/components/currency-select";
 import { BallIcon, BoltIcon, PokeballMark, ShieldIcon, VaultIcon } from "@/components/icons";
 import { ErrorBlock, LiveDot, LoadingBlock } from "@/components/misc";
 
@@ -17,6 +19,7 @@ export default function CampaignPage({
 }: {
   params: Promise<{ campaign: string }>;
 }) {
+  const money = useMoney();
   const { campaign } = use(params);
   const [pack, setPack] = useState<Pack | null>(null);
   const [pulls, setPulls] = useState<Pull[]>([]);
@@ -79,9 +82,12 @@ export default function CampaignPage({
           <PokeballMark className="h-6 w-6" />
           <span className="font-display font-extrabold">Tokemon</span>
         </span>
-        <span className="text-xs font-bold uppercase tracking-widest text-muted">
-          18+ only
-        </span>
+        <div className="flex items-center gap-3">
+          <CurrencySelect compact />
+          <span className="text-xs font-bold uppercase tracking-widest text-secondary">
+            18+ only
+          </span>
+        </div>
       </header>
 
       {/* hero */}
@@ -94,20 +100,20 @@ export default function CampaignPage({
         />
         <div className="relative mx-auto grid max-w-5xl items-center gap-10 px-6 py-12 md:grid-cols-2 md:py-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-primary">
+            <p className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-secondary">
               <LiveDot /> {pack.totalRemaining.toLocaleString()} balls left
             </p>
             <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
               {pack.name}
             </h1>
-            <p className="mt-3 text-lg text-muted">{pack.tagline}</p>
+            <p className="mt-3 text-lg text-secondary">{pack.tagline}</p>
             <Link
               href={ctaHref}
-              className="mt-8 inline-block rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground transition-transform hover:scale-[1.03]"
+              className="mt-8 inline-block rounded-full bg-accent px-8 py-4 text-lg font-bold text-accent-text-on transition-transform hover:scale-[1.03]"
             >
-              Open a Pokéball — {gbp(pack.priceGBP)}
+              Open a Pokéball — {money(pack.priceGBP)}
             </Link>
-            <p className="mt-3 text-xs text-muted">
+            <p className="mt-3 text-xs text-secondary">
               Real graded cards · published odds · instant buyback
             </p>
           </div>
@@ -122,16 +128,16 @@ export default function CampaignPage({
       </section>
 
       {/* live pulls ticker */}
-      <section aria-label="Recent pulls" className="border-y border-line bg-surface py-5">
+      <section aria-label="Recent pulls" className="border-y border-hairline bg-surface py-5">
         <div className="mx-auto max-w-5xl px-6">
-          <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted">
+          <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-secondary">
             <LiveDot /> Pulled in the last few hours
           </p>
           <div className="flex gap-4 overflow-x-auto pb-2">
             {pulls.map((pull) => (
               <div key={pull.id} className="shrink-0 text-center">
                 <CardSlab card={pull.card} size="sm" />
-                <p className="mt-1 max-w-24 truncate text-[10px] text-muted">
+                <p className="mt-1 max-w-24 truncate text-[10px] text-secondary">
                   @{pull.username} · {relativeTime(pull.pulledAt)}
                 </p>
               </div>
@@ -148,14 +154,14 @@ export default function CampaignPage({
             { icon: BoltIcon, label: "Rip it open", sub: "Live animated reveal" },
             { icon: VaultIcon, label: "Own the card", sub: "Keep, sell back or redeem" },
           ].map((s, i) => (
-            <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                <s.icon className="h-5 w-5 text-primary" />
+            <div key={s.label} className="flex items-center gap-4 rounded-2xl border border-hairline bg-surface p-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-alt">
+                <s.icon className="h-5 w-5 text-secondary" />
               </div>
               <div>
-                <p className="font-mono text-[10px] text-muted">STEP {i + 1}</p>
+                <p className="font-mono text-[10px] text-secondary">STEP {i + 1}</p>
                 <p className="font-display font-bold">{s.label}</p>
-                <p className="text-xs text-muted">{s.sub}</p>
+                <p className="text-xs text-secondary">{s.sub}</p>
               </div>
             </div>
           ))}
@@ -164,33 +170,33 @@ export default function CampaignPage({
 
       {/* trust row */}
       <section className="mx-auto max-w-5xl px-6 pb-16">
-        <div className="grid gap-4 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-3">
+        <div className="grid gap-4 rounded-2xl border border-hairline bg-surface p-6 sm:grid-cols-3">
           {[
             { icon: VaultIcon, title: "Vaulted & insured", body: "Every token backed 1:1 by a graded card in secure custody." },
             { icon: ShieldIcon, title: "Authenticated grading", body: "PSA, CGC and BGS slabs only. Serial-matched to your token." },
             { icon: BoltIcon, title: "Instant buyback", body: "Change your mind? Sell back instantly at 85% of value." },
           ].map((t) => (
             <div key={t.title} className="flex gap-3">
-              <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-secondary" />
               <div>
                 <p className="text-sm font-bold">{t.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{t.body}</p>
+                <p className="mt-1 text-xs leading-relaxed text-secondary">{t.body}</p>
               </div>
             </div>
           ))}
         </div>
-        <p className="mt-6 text-center text-xs text-muted">
+        <p className="mt-6 text-center text-xs text-secondary">
           Tokemon is 18+. Not affiliated with The Pokémon Company.
         </p>
       </section>
 
       {/* sticky mobile CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-hairline bg-surface/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <Link
           href={ctaHref}
-          className="block rounded-xl bg-primary py-3.5 text-center font-bold text-primary-foreground"
+          className="block rounded-xl bg-accent py-3.5 text-center font-bold text-accent-text-on"
         >
-          Open a Pokéball — {gbp(pack.priceGBP)}
+          Open a Pokéball — {money(pack.priceGBP)}
         </Link>
       </div>
     </main>

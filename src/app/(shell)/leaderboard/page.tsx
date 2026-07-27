@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LeaderboardEntry } from "@/types";
 import { getLeaderboard } from "@/lib/api/community";
-import { gbp, shortDate } from "@/lib/format";
+import { shortDate } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 import { AnimatePresence, motion } from "framer-motion";
@@ -12,6 +13,7 @@ import { XIcon } from "@/components/icons";
 type Period = "week" | "all";
 
 export default function LeaderboardPage() {
+  const money = useMoney();
   const [period, setPeriod] = useState<Period>("week");
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
   const [error, setError] = useState(false);
@@ -33,7 +35,7 @@ export default function LeaderboardPage() {
         Leaderboard
       </h1>
 
-      <div role="tablist" aria-label="Leaderboard period" className="mt-6 inline-flex rounded-xl bg-surface-raised p-1">
+      <div role="tablist" aria-label="Leaderboard period" className="mt-6 inline-flex rounded-xl bg-surface-alt p-1">
         {(["week", "all"] as Period[]).map((p) => (
           <button
             key={p}
@@ -41,7 +43,7 @@ export default function LeaderboardPage() {
             aria-selected={period === p}
             onClick={() => setPeriod(p)}
             className={`rounded-lg px-5 py-2 text-sm font-bold transition-colors ${
-              period === p ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground"
+              period === p ? "bg-accent text-accent-text-on" : "text-secondary hover:text-primary"
             }`}
           >
             {p === "week" ? "This week" : "All time"}
@@ -65,24 +67,24 @@ export default function LeaderboardPage() {
                 <button
                   key={e.username}
                   onClick={() => setSelected(e)}
-                  className={`flex flex-col items-center rounded-2xl border bg-surface p-6 text-center transition-colors hover:border-foreground/25 ${
+                  className={`flex flex-col items-center rounded-2xl border bg-surface p-6 text-center transition-colors hover:border-primary/25 ${
                     isFirst
-                      ? "border-rarity-chase shadow-[0_0_32px_-6px_var(--rarity-chase)] sm:-mt-4"
-                      : "border-line"
+                      ? "border-rarity-chase sm:-mt-4"
+                      : "border-hairline"
                   } ${i === 0 ? "sm:order-1" : i === 1 ? "sm:order-2" : "sm:order-3"}`}
                 >
                   <span
-                    className={`font-mono text-2xl font-bold ${isFirst ? "text-rarity-chase" : "text-muted"}`}
+                    className={`font-mono text-2xl font-bold ${isFirst ? "text-rarity-chase" : "text-secondary"}`}
                   >
                     #{e.rank}
                   </span>
                   <Avatar hue={e.avatar} size={isFirst ? 64 : 52} username={e.username} />
                   <p className="mt-2 font-display font-bold">@{e.username}</p>
-                  <p className="font-mono text-sm text-muted">{gbp(e.portfolioValueGBP)}</p>
+                  <p className="font-mono text-sm text-secondary">{money(e.portfolioValueGBP)}</p>
                   <div className="mt-4">
                     <CardSlab card={e.bestPull} size={isFirst ? "md" : "sm"} />
                   </div>
-                  <p className="mt-2 text-[10px] uppercase tracking-widest text-muted">
+                  <p className="mt-2 text-[10px] uppercase tracking-widest text-secondary">
                     Best pull
                   </p>
                 </button>
@@ -91,10 +93,10 @@ export default function LeaderboardPage() {
           </div>
 
           {/* table */}
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
+          <div className="mt-8 overflow-x-auto rounded-2xl border border-hairline">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-line bg-surface text-left text-[11px] uppercase tracking-widest text-muted">
+                <tr className="border-b border-hairline bg-surface text-left text-[11px] uppercase tracking-widest text-secondary">
                   <th className="px-4 py-3 font-semibold">Rank</th>
                   <th className="px-4 py-3 font-semibold">Trainer</th>
                   <th className="hidden px-4 py-3 font-semibold sm:table-cell">Best pull</th>
@@ -107,21 +109,21 @@ export default function LeaderboardPage() {
                   <tr
                     key={e.username}
                     onClick={() => setSelected(e)}
-                    className="cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface-raised"
+                    className="cursor-pointer border-b border-hairline transition-colors last:border-0 hover:bg-surface-alt"
                   >
-                    <td className="px-4 py-3 font-mono font-bold text-muted">#{e.rank}</td>
+                    <td className="px-4 py-3 font-mono font-bold text-secondary">#{e.rank}</td>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-2.5 font-semibold">
                         <Avatar hue={e.avatar} size={28} username={e.username} />
                         @{e.username}
                       </span>
                     </td>
-                    <td className="hidden px-4 py-3 text-muted sm:table-cell">
+                    <td className="hidden px-4 py-3 text-secondary sm:table-cell">
                       {e.bestPull.name}
                     </td>
                     <td className="px-4 py-3 font-mono">{e.totalPulls}</td>
                     <td className="px-4 py-3 font-mono font-bold">
-                      {gbp(e.portfolioValueGBP)}
+                      {money(e.portfolioValueGBP)}
                     </td>
                   </tr>
                 ))}
@@ -138,7 +140,7 @@ export default function LeaderboardPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
             onClick={() => setSelected(null)}
           >
             <motion.div
@@ -149,13 +151,13 @@ export default function LeaderboardPage() {
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 24, scale: 0.97 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl border border-line bg-overlay p-6 text-center"
+              className="w-full max-w-sm rounded-2xl border border-hairline bg-surface p-6 text-center"
             >
               <div className="flex justify-end">
                 <button
                   onClick={() => setSelected(null)}
                   aria-label="Close profile"
-                  className="text-muted hover:text-foreground"
+                  className="text-secondary hover:text-primary"
                 >
                   <XIcon className="h-5 w-5" />
                 </button>
@@ -166,23 +168,23 @@ export default function LeaderboardPage() {
               <h2 className="mt-3 font-display text-xl font-bold">
                 @{selected.username}
               </h2>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-secondary">
                 Trainer since {shortDate(selected.joinedAt)}
               </p>
               <div className="mt-5 flex justify-center">
                 <CardSlab card={selected.bestPull} size="md" showValue />
               </div>
-              <p className="mt-2 text-[10px] uppercase tracking-widest text-muted">
+              <p className="mt-2 text-[10px] uppercase tracking-widest text-secondary">
                 Best pull
               </p>
               <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl bg-surface p-3">
-                  <dt className="text-[10px] uppercase tracking-widest text-muted">Total pulls</dt>
+                  <dt className="text-[10px] uppercase tracking-widest text-secondary">Total pulls</dt>
                   <dd className="font-mono text-lg font-bold">{selected.totalPulls}</dd>
                 </div>
                 <div className="rounded-xl bg-surface p-3">
-                  <dt className="text-[10px] uppercase tracking-widest text-muted">Portfolio</dt>
-                  <dd className="font-mono text-lg font-bold">{gbp(selected.portfolioValueGBP)}</dd>
+                  <dt className="text-[10px] uppercase tracking-widest text-secondary">Portfolio</dt>
+                  <dd className="font-mono text-lg font-bold">{money(selected.portfolioValueGBP)}</dd>
                 </div>
               </dl>
             </motion.div>
@@ -207,7 +209,7 @@ function Avatar({
     <span
       role="img"
       aria-label={`Avatar of ${username}`}
-      className="inline-flex items-center justify-center rounded-full font-display font-bold uppercase text-white"
+      className="inline-flex items-center justify-center rounded-full font-display font-bold uppercase text-accent-text-on"
       style={{
         width: size,
         height: size,

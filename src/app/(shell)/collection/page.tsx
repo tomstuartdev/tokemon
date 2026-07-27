@@ -9,11 +9,13 @@ import { useHydratedSession } from "@/lib/store/session";
 import { CardSlab } from "@/components/card-slab";
 import { PriceTag } from "@/components/price-tag";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
-import { gbp } from "@/lib/format";
+
+import { useMoney } from "@/lib/use-money";
 
 type SortKey = "value" | "recency" | "grade";
 
 export default function CollectionPage() {
+  const money = useMoney();
   const router = useRouter();
   const { user, hydrated } = useHydratedSession();
   const [cards, setCards] = useState<OwnedCard[] | null>(null);
@@ -71,31 +73,31 @@ export default function CollectionPage() {
           <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
             My Collection
           </h1>
-          <p className="mt-2 text-muted">
+          <p className="mt-2 text-secondary">
             {cards.length} card{cards.length === 1 ? "" : "s"} vaulted
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <div className="rounded-2xl border border-line bg-surface px-5 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
+          <div className="rounded-2xl border border-hairline bg-surface px-5 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">
               Portfolio value
             </p>
             <PriceTag value={totalValue} countUp className="text-xl font-bold" />
           </div>
-          <div className="rounded-2xl border border-line bg-surface px-5 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
+          <div className="rounded-2xl border border-hairline bg-surface px-5 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">
               Balance
             </p>
-            <p className="font-mono text-xl font-bold">{gbp(user!.balanceGBP)}</p>
+            <p className="font-mono text-xl font-bold">{money(user!.balanceGBP)}</p>
             <div className="mt-1 flex gap-2 text-[11px] font-semibold">
               <button
                 disabled
                 title="Coming soon"
-                className="cursor-not-allowed text-muted opacity-60"
+                className="cursor-not-allowed text-secondary opacity-60"
               >
                 Add funds
               </button>
-              <Link href="/pokeballs" className="text-primary hover:underline">
+              <Link href="/pokeballs" className="text-link hover:underline">
                 Spend on packs
               </Link>
             </div>
@@ -126,14 +128,30 @@ export default function CollectionPage() {
               <EmptyState title="Nothing matches those filters" message="Clear a filter or two." />
             </div>
           ) : (
-            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filtered.map((card) => (
                 <Link
                   key={card.id}
                   href={`/collection/${card.id}`}
-                  className="flex flex-col items-center rounded-xl p-2 transition-colors hover:bg-surface"
+                  className="flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-strong"
                 >
-                  <CardSlab card={card} size="md" interactive showValue showStatus />
+                  <div className="flex justify-center bg-surface p-4">
+                    <CardSlab
+                      card={card}
+                      size="md"
+                      interactive
+                      showStatus
+                      glow={false}
+                    />
+                  </div>
+                  <div className="border-t border-hairline bg-surface-alt px-3 py-3">
+                    <p className="truncate text-sm font-semibold text-primary">
+                      {card.name}
+                    </p>
+                    <p className="font-mono text-base font-bold text-primary">
+                      <PriceTag value={card.estimatedValueGBP} />
+                    </p>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -157,13 +175,13 @@ function FilterSelect({
 }) {
   const id = `filter-${label.toLowerCase()}`;
   return (
-    <label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold text-muted">
+    <label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold text-secondary">
       {label}
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm text-foreground"
+        className="rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-sm text-primary"
       >
         {options.map((o) => (
           <option key={o} value={o}>

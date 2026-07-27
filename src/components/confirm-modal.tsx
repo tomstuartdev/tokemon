@@ -39,7 +39,7 @@ export function ConfirmModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4 backdrop-blur-sm sm:items-center"
           onClick={onClose}
         >
           <motion.div
@@ -50,23 +50,23 @@ export function ConfirmModal({
             animate={{ y: 0, scale: 1 }}
             exit={{ y: 24, scale: 0.97 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-line bg-overlay p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6"
           >
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="font-display text-lg font-bold">{title}</h2>
               <button
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="rounded-lg p-1 text-muted hover:text-foreground"
+                className="rounded-lg p-1 text-secondary hover:text-primary"
               >
                 <XIcon className="h-5 w-5" />
               </button>
             </div>
-            <div className="text-sm text-muted">{children}</div>
+            <div className="text-sm text-secondary">{children}</div>
             <div className="mt-6 flex justify-end gap-3">
               <button
                 onClick={onClose}
-                className="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-surface-raised"
+                className="rounded-lg border border-hairline px-4 py-2 text-sm font-semibold hover:bg-surface-alt"
               >
                 Cancel
               </button>
@@ -75,8 +75,8 @@ export function ConfirmModal({
                 disabled={busy}
                 className={`rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-60 ${
                   confirmTone === "danger"
-                    ? "bg-poke-red text-white"
-                    : "bg-primary text-primary-foreground"
+                    ? "bg-danger text-live-text-on"
+                    : "bg-accent text-accent-text-on"
                 }`}
               >
                 {busy ? "Working…" : confirmLabel}

@@ -7,7 +7,8 @@ import type { Pack, Rarity } from "@/types";
 import { getPack } from "@/lib/api/packs";
 import { cardsInPool } from "@/lib/mock/seed";
 import { useHydratedSession } from "@/lib/store/session";
-import { gbp } from "@/lib/format";
+
+import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
 import { OddsTable, PackArt } from "@/components/pack";
 import { PullTicker } from "@/components/pull-ticker";
@@ -18,6 +19,7 @@ export default function PackDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const money = useMoney();
   const { slug } = use(params);
   const router = useRouter();
   const { user } = useHydratedSession();
@@ -49,7 +51,7 @@ export default function PackDetailPage({
         <div
           className="relative flex items-center justify-center overflow-hidden rounded-2xl p-10"
           style={{
-            background: `radial-gradient(ellipse at 50% 40%, ${pack.heroGradient[0]}2e, transparent 70%), linear-gradient(180deg, var(--surface), var(--background))`,
+            background: `radial-gradient(ellipse at 50% 40%, ${pack.heroGradient[0]}2e, transparent 70%), linear-gradient(180deg, var(--bg-surface), var(--bg-page))`,
           }}
         >
           <PackArt pack={pack} float className="w-52 sm:w-60" />
@@ -57,24 +59,24 @@ export default function PackDetailPage({
 
         {/* buy panel */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-muted">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-secondary">
             Pokéball · 1 card per ball
           </p>
           <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight">
             {pack.name}
           </h1>
-          <p className="mt-2 text-lg text-muted">{pack.tagline}</p>
+          <p className="mt-2 text-lg text-secondary">{pack.tagline}</p>
 
-          <p className="mt-6 font-mono text-3xl font-bold">{gbp(pack.priceGBP)}</p>
-          <p className="mt-1 font-mono text-xs text-muted">
+          <p className="mt-6 font-mono text-3xl font-bold">{money(pack.priceGBP)}</p>
+          <p className="mt-1 font-mono text-xs text-secondary">
             {pack.totalRemaining.toLocaleString()} of{" "}
             {pack.totalSupply.toLocaleString()} remaining
           </p>
 
           {pack.soldOut ? (
-            <div className="mt-8 rounded-xl border border-line bg-surface p-5">
+            <div className="mt-8 rounded-xl border border-hairline bg-surface p-5">
               <p className="font-bold">Sold out</p>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-sm text-secondary">
                 This vault is empty. Leave your email on the event page to hear
                 about restocks.
               </p>
@@ -82,14 +84,14 @@ export default function PackDetailPage({
           ) : (
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <div
-                className="flex items-center rounded-xl border border-line"
+                className="flex items-center rounded-xl border border-hairline"
                 role="group"
                 aria-label="Quantity"
               >
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="px-4 py-3 text-lg font-bold text-muted hover:text-foreground"
+                  className="px-4 py-3 text-lg font-bold text-secondary hover:text-primary"
                 >
                   −
                 </button>
@@ -97,24 +99,24 @@ export default function PackDetailPage({
                 <button
                   onClick={() => setQty((q) => Math.min(10, q + 1))}
                   aria-label="Increase quantity"
-                  className="px-4 py-3 text-lg font-bold text-muted hover:text-foreground"
+                  className="px-4 py-3 text-lg font-bold text-secondary hover:text-primary"
                 >
                   +
                 </button>
               </div>
               <button
                 onClick={() => router.push(ctaHref)}
-                className="flex-1 rounded-xl bg-primary px-8 py-3.5 text-center font-bold text-primary-foreground transition-transform hover:scale-[1.02] sm:flex-none"
+                className="flex-1 rounded-xl bg-accent px-8 py-3.5 text-center font-bold text-accent-text-on transition-transform hover:scale-[1.02] sm:flex-none"
               >
-                Rip Now — {gbp(pack.priceGBP * qty)}
+                Rip Now — {money(pack.priceGBP * qty)}
               </button>
             </div>
           )}
 
-          <p className="mt-4 text-xs text-muted">
+          <p className="mt-4 text-xs text-secondary">
             18+ only. Every card is backed by a graded card in the Tokemon
             vault.{" "}
-            <Link href="/how-it-works#odds" className="text-primary hover:underline">
+            <Link href="/how-it-works#odds" className="text-link hover:underline">
               How fairness works
             </Link>
           </p>

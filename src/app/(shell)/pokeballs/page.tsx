@@ -6,17 +6,18 @@ import { getPacks } from "@/lib/api/packs";
 import { getEvents } from "@/lib/api/community";
 import { PackTile } from "@/components/pack";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
+import { useMoney } from "@/lib/use-money";
 
 type Filter = "all" | "live" | "under25" | "chase";
 
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "live", label: "Live events" },
-  { id: "under25", label: "Under £25" },
-  { id: "chase", label: "Chase heavy" },
-];
-
 export default function PokeballsPage() {
+  const money = useMoney();
+  const FILTERS: { id: Filter; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "live", label: "Live events" },
+    { id: "under25", label: `Under ${money(25)}` },
+    { id: "chase", label: "Chase heavy" },
+  ];
   const [packs, setPacks] = useState<Pack[] | null>(null);
   const [livePackSlugs, setLivePackSlugs] = useState<string[]>([]);
   const [error, setError] = useState(false);
@@ -60,7 +61,7 @@ export default function PokeballsPage() {
       <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
         Pokéballs
       </h1>
-      <p className="mt-2 max-w-xl text-muted">
+      <p className="mt-2 max-w-xl text-secondary">
         Every ball contains one tokenised graded card. Published odds on every
         pack — no mystery boxes.
       </p>
@@ -73,8 +74,8 @@ export default function PokeballsPage() {
             aria-pressed={filter === f.id}
             className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
               filter === f.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-line text-muted hover:text-foreground"
+                ? "border-accent bg-accent text-accent-text-on"
+                : "border-hairline text-secondary hover:text-primary"
             }`}
           >
             {f.label}

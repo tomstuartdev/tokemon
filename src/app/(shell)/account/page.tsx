@@ -8,7 +8,8 @@ import { getTxns } from "@/lib/api/collection";
 import { updateProfile } from "@/lib/api/auth";
 import type { BalanceTxn } from "@/lib/mock/db";
 import { useHydratedSession } from "@/lib/store/session";
-import { gbp, shortDate } from "@/lib/format";
+import { shortDate } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { toast } from "@/lib/store/toast";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
@@ -45,7 +46,7 @@ function AccountInner() {
         Account
       </h1>
 
-      <div role="tablist" aria-label="Account sections" className="mt-6 flex gap-1 overflow-x-auto rounded-xl bg-surface-raised p-1">
+      <div role="tablist" aria-label="Account sections" className="mt-6 flex gap-1 overflow-x-auto rounded-xl bg-surface-alt p-1">
         {TABS.map((t) => (
           <button
             key={t}
@@ -53,7 +54,7 @@ function AccountInner() {
             aria-selected={tab === t}
             onClick={() => setTab(t)}
             className={`flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold capitalize transition-colors ${
-              tab === t ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground"
+              tab === t ? "bg-accent text-accent-text-on" : "text-secondary hover:text-primary"
             }`}
           >
             {t}
@@ -117,7 +118,7 @@ function ProfileTab({
   return (
     <form onSubmit={save} className="max-w-md space-y-4">
       <div>
-        <label htmlFor="acct-username" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+        <label htmlFor="acct-username" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
           Username
         </label>
         <input
@@ -126,11 +127,11 @@ function ProfileTab({
           defaultValue={username}
           required
           minLength={3}
-          className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+          className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm outline-none focus:border-accent"
         />
       </div>
       <div>
-        <label htmlFor="acct-email" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+        <label htmlFor="acct-email" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
           Email
         </label>
         <input
@@ -139,13 +140,13 @@ function ProfileTab({
           type="email"
           defaultValue={email}
           required
-          className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+          className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm outline-none focus:border-accent"
         />
       </div>
       <button
         type="submit"
         disabled={busy}
-        className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
+        className="rounded-xl bg-accent px-6 py-2.5 text-sm font-bold text-accent-text-on disabled:opacity-60"
       >
         {busy ? "Saving…" : "Save changes"}
       </button>
@@ -161,6 +162,7 @@ const ORDER_LABEL: Record<Order["type"], string> = {
 };
 
 function OrdersTab() {
+  const money = useMoney();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(() => {
@@ -183,10 +185,10 @@ function OrdersTab() {
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line">
+    <div className="overflow-x-auto rounded-2xl border border-hairline">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line bg-surface text-left text-[11px] uppercase tracking-widest text-muted">
+          <tr className="border-b border-hairline bg-surface text-left text-[11px] uppercase tracking-widest text-secondary">
             <th className="px-4 py-3 font-semibold">Type</th>
             <th className="px-4 py-3 font-semibold">Date</th>
             <th className="px-4 py-3 font-semibold">Amount</th>
@@ -195,21 +197,21 @@ function OrdersTab() {
         </thead>
         <tbody>
           {orders.map((o) => (
-            <tr key={o.id} className="border-b border-line last:border-0">
+            <tr key={o.id} className="border-b border-hairline last:border-0">
               <td className="px-4 py-3 font-semibold">
                 {ORDER_LABEL[o.type]}
                 {o.qty && o.qty > 1 ? ` ×${o.qty}` : ""}
               </td>
-              <td className="px-4 py-3 text-muted">{shortDate(o.createdAt)}</td>
-              <td className="px-4 py-3 font-mono">{gbp(o.amountGBP)}</td>
+              <td className="px-4 py-3 text-secondary">{shortDate(o.createdAt)}</td>
+              <td className="px-4 py-3 font-mono">{money(o.amountGBP)}</td>
               <td className="px-4 py-3">
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                     o.status === "complete"
-                      ? "bg-rarity-uncommon/15 text-rarity-uncommon"
+                      ? "bg-success/15 text-success"
                       : o.status === "failed"
-                        ? "bg-poke-red/15 text-poke-red"
-                        : "bg-accent/15 text-accent"
+                        ? "bg-danger/15 text-danger"
+                        : "bg-surface-alt text-secondary"
                   }`}
                 >
                   {o.status}
@@ -224,6 +226,7 @@ function OrdersTab() {
 }
 
 function BalanceTab({ balance }: { balance: number }) {
+  const money = useMoney();
   const [txns, setTxns] = useState<BalanceTxn[] | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(() => {
@@ -234,12 +237,12 @@ function BalanceTab({ balance }: { balance: number }) {
 
   return (
     <div>
-      <div className="rounded-2xl border border-line bg-surface p-6">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted">
+      <div className="rounded-2xl border border-hairline bg-surface p-6">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">
           Available balance
         </p>
-        <p className="mt-1 font-mono text-3xl font-bold">{gbp(balance)}</p>
-        <p className="mt-2 text-xs text-muted">
+        <p className="mt-1 font-mono text-3xl font-bold">{money(balance)}</p>
+        <p className="mt-2 text-xs text-secondary">
           Balance comes from instant buybacks. Spend it on packs at checkout.
         </p>
       </div>
@@ -251,18 +254,18 @@ function BalanceTab({ balance }: { balance: number }) {
       ) : txns.length === 0 ? (
         <EmptyState title="No transactions yet" message="Buybacks and balance spends will appear here." />
       ) : (
-        <ul className="divide-y divide-line rounded-2xl border border-line">
+        <ul className="divide-y divide-hairline rounded-2xl border border-hairline">
           {txns.map((t) => (
             <li key={t.id} className="flex items-center justify-between px-4 py-3 text-sm">
               <div>
                 <p className="font-semibold">{t.label}</p>
-                <p className="text-xs text-muted">{shortDate(t.createdAt)}</p>
+                <p className="text-xs text-secondary">{shortDate(t.createdAt)}</p>
               </div>
               <span
                 className={`font-mono font-bold ${t.amountGBP >= 0 ? "text-rarity-uncommon" : ""}`}
               >
                 {t.amountGBP >= 0 ? "+" : ""}
-                {gbp(t.amountGBP)}
+                {money(t.amountGBP)}
               </span>
             </li>
           ))}
@@ -285,22 +288,22 @@ function SettingsTab({ onDeleted }: { onDeleted: () => void }) {
         <ToggleRow label="New pack drops and events" checked={notifyDrops} onChange={setNotifyDrops} />
       </section>
 
-      <section aria-label="Wallet" className="space-y-3 border-t border-line pt-6">
+      <section aria-label="Wallet" className="space-y-3 border-t border-hairline pt-6">
         <h2 className="font-display text-lg font-bold">Wallet</h2>
         <button
           disabled
           title="Coming soon"
-          className="w-full cursor-not-allowed rounded-xl border border-line px-4 py-3 text-left text-sm font-semibold text-muted opacity-60"
+          className="w-full cursor-not-allowed rounded-xl border border-hairline px-4 py-3 text-left text-sm font-semibold text-secondary opacity-60"
         >
           Export vault wallet
           <span className="block text-xs font-normal">Coming soon — embedded wallet export</span>
         </button>
       </section>
 
-      <section aria-label="Danger zone" className="border-t border-line pt-6">
+      <section aria-label="Danger zone" className="border-t border-hairline pt-6">
         <button
           onClick={() => setConfirmDelete(true)}
-          className="rounded-xl border border-poke-red/50 px-5 py-2.5 text-sm font-bold text-poke-red hover:bg-poke-red/10"
+          className="rounded-xl border border-danger/50 px-5 py-2.5 text-sm font-bold text-danger hover:bg-danger/10"
         >
           Delete account
         </button>
@@ -333,7 +336,7 @@ function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line px-4 py-3 text-sm font-semibold">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-hairline px-4 py-3 text-sm font-semibold">
       {label}
       <button
         role="switch"
@@ -343,11 +346,11 @@ function ToggleRow({
           onChange(!checked);
         }}
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-          checked ? "bg-primary" : "bg-surface-raised"
+          checked ? "bg-accent" : "bg-toggle-off"
         }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-accent-text-on transition-all ${
             checked ? "left-[22px]" : "left-0.5"
           }`}
         />

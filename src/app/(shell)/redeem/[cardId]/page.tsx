@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { getOwnedCard, redeemCard } from "@/lib/api/collection";
 import type { OwnedCard } from "@/lib/mock/db";
 import { useHydratedSession } from "@/lib/store/session";
-import { gbp } from "@/lib/format";
+
+import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
 import { CheckIcon, TruckIcon } from "@/components/icons";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
@@ -25,6 +26,7 @@ export default function RedeemPage({
 }: {
   params: Promise<{ cardId: string }>;
 }) {
+  const money = useMoney();
   const { cardId } = use(params);
   const router = useRouter();
   const { user, hydrated } = useHydratedSession();
@@ -55,25 +57,25 @@ export default function RedeemPage({
   if (trackingRef) {
     return (
       <div className="mx-auto max-w-lg text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rarity-uncommon/15">
-          <CheckIcon className="h-8 w-8 text-rarity-uncommon" />
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15">
+          <CheckIcon className="h-8 w-8 text-success" />
         </div>
         <h1 className="mt-5 font-display text-3xl font-extrabold">
           Redemption confirmed
         </h1>
-        <p className="mt-3 text-muted">
-          <strong className="text-foreground">{card.name}</strong> is being
+        <p className="mt-3 text-secondary">
+          <strong className="text-primary">{card.name}</strong> is being
           prepared for shipping. Track it with reference:
         </p>
-        <p className="mt-4 rounded-xl border border-line bg-surface py-3 font-mono text-lg font-bold">
+        <p className="mt-4 rounded-xl border border-hairline bg-surface py-3 font-mono text-lg font-bold">
           {trackingRef}
         </p>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-secondary">
           Expected delivery: 5–10 working days.
         </p>
         <Link
           href="/collection"
-          className="mt-8 inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground"
+          className="mt-8 inline-block rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on"
         >
           Back to collection
         </Link>
@@ -118,16 +120,16 @@ export default function RedeemPage({
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                 i < step
-                  ? "bg-rarity-uncommon text-white"
+                  ? "bg-success text-accent-text-on"
                   : i === step
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-surface-raised text-muted"
+                    ? "bg-accent text-accent-text-on"
+                    : "bg-surface-alt text-secondary"
               }`}
               aria-current={i === step ? "step" : undefined}
             >
               {i < step ? <CheckIcon className="h-3.5 w-3.5" /> : i + 1}
             </span>
-            <span className={`text-xs font-semibold ${i === step ? "" : "text-muted"}`}>
+            <span className={`text-xs font-semibold ${i === step ? "" : "text-secondary"}`}>
               {label}
             </span>
             {i < STEPS.length - 1 && <span className="h-px flex-1 bg-line" />}
@@ -135,26 +137,26 @@ export default function RedeemPage({
         ))}
       </ol>
 
-      <div className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <div className="mt-8 rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
         {step === 0 && (
           <div className="flex flex-col gap-6 sm:flex-row">
             <CardSlab card={card} size="lg" />
             <div className="flex-1">
               <h2 className="font-display text-xl font-bold">{card.name}</h2>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-sm text-secondary">
                 {card.gradeCompany} {card.grade} · Serial {card.serial}
               </p>
               <ul className="mt-5 space-y-3 text-sm">
                 <li className="flex items-start gap-3">
-                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-                  Shipping fee <strong>£14.99</strong>, tracked and insured.
+                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+                  Shipping fee <strong>{money(14.99)}</strong>, tracked and insured.
                 </li>
                 <li className="flex items-start gap-3">
-                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                   Delivery in <strong>5–10 working days</strong> (UK).
                 </li>
                 <li className="flex items-start gap-3">
-                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                   The token is burned — the card{" "}
                   <strong>permanently leaves the vault</strong> and can no
                   longer be sold on Tokemon.
@@ -163,7 +165,7 @@ export default function RedeemPage({
               <button
                 onClick={() => setStep(1)}
                 disabled={card.status !== "vaulted"}
-                className="mt-6 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground disabled:opacity-50"
+                className="mt-6 rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on disabled:opacity-50"
               >
                 {card.status === "vaulted"
                   ? "Continue to shipping"
@@ -192,13 +194,13 @@ export default function RedeemPage({
               <button
                 type="button"
                 onClick={() => setStep(0)}
-                className="rounded-xl border border-line px-5 py-2.5 text-sm font-bold hover:bg-surface-raised"
+                className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt"
               >
                 Back
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground"
+                className="rounded-xl bg-accent px-6 py-2.5 text-sm font-bold text-accent-text-on"
               >
                 Review order
               </button>
@@ -211,34 +213,34 @@ export default function RedeemPage({
             <h2 className="font-display text-xl font-bold">Review &amp; confirm</h2>
             <dl className="mt-5 space-y-3 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Card</dt>
+                <dt className="text-secondary">Card</dt>
                 <dd className="font-semibold">
                   {card.name} ({card.gradeCompany} {card.grade})
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Ship to</dt>
+                <dt className="text-secondary">Ship to</dt>
                 <dd className="text-right font-semibold">
                   {address.name}, {address.line1}, {address.city},{" "}
                   {address.postcode.toUpperCase()}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 border-t border-line pt-3">
-                <dt className="text-muted">Shipping fee</dt>
-                <dd className="font-mono font-bold">{gbp(14.99)}</dd>
+              <div className="flex justify-between gap-4 border-t border-hairline pt-3">
+                <dt className="text-secondary">Shipping fee</dt>
+                <dd className="font-mono font-bold">{money(14.99)}</dd>
               </div>
             </dl>
             <div className="mt-6 flex justify-between">
               <button
                 onClick={() => setStep(1)}
-                className="rounded-xl border border-line px-5 py-2.5 text-sm font-bold hover:bg-surface-raised"
+                className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt"
               >
                 Back
               </button>
               <button
                 onClick={confirmRedemption}
                 disabled={busy}
-                className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
+                className="rounded-xl bg-accent px-6 py-2.5 text-sm font-bold text-accent-text-on disabled:opacity-60"
               >
                 {busy ? "Confirming…" : "Confirm redemption"}
               </button>
@@ -257,13 +259,13 @@ function AddressField({
   const id = `addr-${props.name}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
         {label}
       </label>
       <input
         id={id}
         {...props}
-        className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-primary invalid:[&:not(:placeholder-shown)]:border-poke-red"
+        className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent invalid:[&:not(:placeholder-shown)]:border-danger"
       />
     </div>
   );

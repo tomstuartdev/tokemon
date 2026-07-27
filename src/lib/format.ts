@@ -1,11 +1,34 @@
-export function gbp(value: number, opts?: { decimals?: number }): string {
-  return new Intl.NumberFormat("en-GB", {
+import {
+  convertFromUsd,
+  type CurrencyCode,
+  useCurrency,
+} from "@/lib/store/currency";
+
+const LOCALES: Record<CurrencyCode, string> = {
+  USD: "en-US",
+  GBP: "en-GB",
+  EUR: "en-IE",
+};
+
+/** Format a catalogue amount (stored as USD) in the active or given currency. */
+export function money(
+  valueUsd: number,
+  opts?: { decimals?: number; currency?: CurrencyCode },
+): string {
+  const currency = opts?.currency ?? useCurrency.getState().currency;
+  const value = convertFromUsd(valueUsd, currency);
+  const decimals =
+    opts?.decimals ?? (Math.abs(value) % 1 < 0.005 ? 0 : 2);
+  return new Intl.NumberFormat(LOCALES[currency], {
     style: "currency",
-    currency: "GBP",
-    minimumFractionDigits: opts?.decimals ?? (value % 1 === 0 ? 0 : 2),
-    maximumFractionDigits: opts?.decimals ?? 2,
+    currency,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(value);
 }
+
+/** @deprecated Prefer `money` or `useMoney()`. */
+export const gbp = money;
 
 export function relativeTime(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -19,7 +42,7 @@ export function relativeTime(iso: string): string {
 }
 
 export function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
+  return new Date(iso).toLocaleDateString("en-US", {
     day: "numeric",
     month: "short",
     year: "numeric",

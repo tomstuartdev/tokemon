@@ -6,11 +6,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Pull } from "@/types";
 import { getPulls, injectRandomPull } from "@/lib/api/pulls";
 import { PACKS } from "@/lib/mock/seed";
-import { gbp, relativeTime } from "@/lib/format";
+import { relativeTime } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
 import { EmptyState, ErrorBlock, LiveDot, LoadingBlock } from "@/components/misc";
 
 export default function PullsPage() {
+  const money = useMoney();
   const [pulls, setPulls] = useState<Pull[] | null>(null);
   const [error, setError] = useState(false);
   const [chaseOnly, setChaseOnly] = useState(false);
@@ -52,7 +54,6 @@ export default function PullsPage() {
     };
   }, [chaseOnly]);
 
-
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -60,7 +61,7 @@ export default function PullsPage() {
           Live pulls
           <LiveDot />
         </h1>
-        <div role="group" aria-label="Filter pulls" className="inline-flex rounded-xl bg-surface-raised p-1">
+        <div role="group" aria-label="Filter pulls" className="inline-flex rounded-xl bg-surface-alt p-1">
           {[
             { id: false, label: "All pulls" },
             { id: true, label: "Chase only" },
@@ -71,8 +72,8 @@ export default function PullsPage() {
               onClick={() => setChaseOnly(f.id)}
               className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
                 chaseOnly === f.id
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted hover:text-foreground"
+                  ? "bg-accent text-accent-text-on"
+                  : "text-secondary hover:text-primary"
               }`}
             >
               {f.label}
@@ -107,7 +108,7 @@ export default function PullsPage() {
                   >
                     <Link
                       href={`/pull/${pull.id}`}
-                      className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-foreground/25"
+                      className="flex items-center gap-4 rounded-2xl border border-hairline bg-surface p-4 transition-colors hover:border-primary/25"
                     >
                       <CardSlab card={pull.card} size="sm" />
                       <div className="min-w-0 flex-1">
@@ -115,14 +116,14 @@ export default function PullsPage() {
                           @{pull.username} pulled{" "}
                           <span className="font-display">{pull.card.name}</span>
                         </p>
-                        <p className="mt-0.5 text-sm text-muted">
+                        <p className="mt-0.5 text-sm text-secondary">
                           {pack?.name ?? "Pokéball"} ·{" "}
                           {pull.card.gradeCompany} {pull.card.grade} ·{" "}
                           {relativeTime(pull.pulledAt)}
                         </p>
                       </div>
                       <p className="shrink-0 font-mono text-lg font-bold">
-                        {gbp(pull.card.estimatedValueGBP)}
+                        {money(pull.card.estimatedValueGBP)}
                       </p>
                     </Link>
                   </motion.li>

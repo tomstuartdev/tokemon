@@ -96,20 +96,20 @@ export default function RipPage({
 
   return (
     <main
-      className="dark relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background text-foreground"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-page text-primary"
       style={{
         background:
-          "radial-gradient(ellipse 80% 60% at 50% 40%, #16213f 0%, #0b132b 65%, #070d1f 100%)",
+          "radial-gradient(ellipse 80% 60% at 50% 40%, var(--bg-surface-alt) 0%, var(--bg-page) 65%, var(--bg-page) 100%)",
       }}
     >
       <Link
         href="/"
-        className="absolute left-5 top-5 z-20 flex items-center gap-2 text-sm font-semibold text-white/60 hover:text-white"
+        className="absolute left-5 top-5 z-20 flex items-center gap-2 text-sm font-semibold text-secondary hover:text-primary"
       >
         <PokeballMark className="h-5 w-5" /> Tokemon
       </Link>
       {totalPacks > 1 && stage !== "loading" && (
-        <p className="absolute right-5 top-5 z-20 font-mono text-sm text-white/60">
+        <p className="absolute right-5 top-5 z-20 font-mono text-sm text-secondary">
           Pack {Math.min(currentIndex, totalPacks)} of {totalPacks}
         </p>
       )}
@@ -154,14 +154,14 @@ export default function RipPage({
           <div className="flex items-center gap-3">
             <Link
               href={`/pull/${pull.id}`}
-              className="rounded-full bg-white px-7 py-3 font-bold text-[#0b132b] transition-transform hover:scale-[1.04]"
+              className="rounded-full bg-accent px-7 py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.04]"
             >
               See your options
             </Link>
             <Link
               href={`/pull/${pull.id}?share=1`}
               aria-label="Share this pull"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 text-white/80 hover:text-white"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-strong text-secondary hover:text-primary"
             >
               <ShareIcon className="h-5 w-5" />
             </Link>
@@ -169,7 +169,7 @@ export default function RipPage({
           {hasMore && (
             <button
               onClick={nextPack}
-              className="rounded-full border border-white/25 px-6 py-2.5 text-sm font-bold text-white/90 hover:bg-white/10"
+              className="rounded-full border border-strong px-6 py-2.5 text-sm font-bold text-secondary hover:bg-surface-alt hover:text-primary"
             >
               Next pack ({Math.min(view!.rip.revealedCount + 1, totalPacks)} of {totalPacks})
             </button>
@@ -238,7 +238,7 @@ function TearablePack({
             ? { duration: 0.55, repeat: 2 }
             : { duration: 4.5, repeat: Infinity, ease: "easeInOut" }
         }
-        className="relative cursor-pointer rounded-2xl focus-visible:outline-primary"
+        className="relative cursor-pointer rounded-2xl focus-visible:outline-accent"
       >
         <PackArt
           pack={{ name: view.pack.name, heroGradient: view.pack.heroGradient }}
@@ -269,7 +269,7 @@ function TearablePack({
       <motion.p
         animate={reduced ? undefined : { opacity: [0.5, 1, 0.5] }}
         transition={{ duration: 2, repeat: Infinity }}
-        className="mt-8 text-sm font-bold uppercase tracking-[0.25em] text-white/70"
+        className="mt-8 text-sm font-bold uppercase tracking-[0.25em] text-secondary"
       >
         {tearing ? "Ripping…" : "Tap to rip"}
       </motion.p>
@@ -326,16 +326,16 @@ function RevealCard({
           animate={{ opacity: 1, y: 0 }}
           className="mt-6 text-center"
         >
-          <p className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+          <p className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
             {pull.card.name}
           </p>
-          <p className="mt-1 font-mono text-sm text-white/70">
+          <p className="mt-1 font-mono text-sm text-secondary">
             {pull.card.gradeCompany} {pull.card.grade} · {pull.card.set}
           </p>
-          <p className="mt-3 text-3xl font-bold text-white">
+          <p className="mt-3 text-3xl font-bold text-primary">
             <PriceTag value={pull.card.estimatedValueGBP} countUp />
           </p>
-          <p className="text-xs uppercase tracking-widest text-white/50">
+          <p className="text-xs uppercase tracking-widest text-muted">
             estimated value
           </p>
         </motion.div>

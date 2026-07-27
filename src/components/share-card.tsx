@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Card } from "@/types";
-import { gbp } from "@/lib/format";
+
+import { useMoney } from "@/lib/use-money";
 
 /** Renders a 1080×1350 share image on a canvas — the acquisition loop. */
 export function ShareCardGenerator({
@@ -14,6 +15,7 @@ export function ShareCardGenerator({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [canShare, setCanShare] = useState(false);
+  const money = useMoney();
 
   const draw = useCallback(async () => {
     const canvas = canvasRef.current;
@@ -23,18 +25,30 @@ export function ShareCardGenerator({
     const W = 1080;
     const H = 1350;
 
+    const css = getComputedStyle(document.documentElement);
+    const token = (name: string, fallback: string) =>
+      css.getPropertyValue(name).trim() || fallback;
+
+    const page = token("--bg-page", "#0a0a0a");
+    const surfaceAlt = token("--bg-surface-alt", "#161616");
+    const textPrimary = token("--text-primary", "#ffffff");
+    const textSecondary = token("--text-secondary", "#a3a3a0");
+    const live = token("--live", "#f5482b");
+    const onAccent = token("--accent-text-on", "#ffffff");
+    const surface = token("--bg-surface", "#111111");
+
     const bg = ctx.createRadialGradient(W / 2, H * 0.4, 80, W / 2, H * 0.4, 900);
-    bg.addColorStop(0, "#16213f");
-    bg.addColorStop(1, "#070d1f");
+    bg.addColorStop(0, surfaceAlt);
+    bg.addColorStop(1, page);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     const rarityHex: Record<Card["rarity"], string> = {
-      common: "#6b7688",
-      uncommon: "#4a9e7f",
-      rare: "#4a7bd4",
-      ultra: "#9b59d0",
-      chase: "#e8b33d",
+      common: token("--rarity-common", "#6b7688"),
+      uncommon: token("--rarity-uncommon", "#4a9e7f"),
+      rare: token("--rarity-rare", "#4a7bd4"),
+      ultra: token("--rarity-ultra", "#9b59d0"),
+      chase: token("--rarity-chase", "#e8b33d"),
     };
     const glowColor = rarityHex[card.rarity];
     const glow = ctx.createRadialGradient(W / 2, 620, 60, W / 2, 620, 520);
@@ -47,23 +61,23 @@ export function ShareCardGenerator({
     const slabH = 700;
     const sx = (W - slabW) / 2;
     const sy = 260;
-    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillStyle = surface;
     ctx.beginPath();
     ctx.roundRect(sx, sy, slabW, slabH, 28);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+    ctx.strokeStyle = token("--border-hairline", "#242424");
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.fillStyle = "#f5f7fa";
+    ctx.fillStyle = surfaceAlt;
     ctx.beginPath();
     ctx.roundRect(sx + 18, sy + 18, slabW - 36, 108, 10);
     ctx.fill();
-    ctx.fillStyle = "#111111";
+    ctx.fillStyle = textPrimary;
     ctx.font = "bold 34px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(card.name.toUpperCase().slice(0, 26), sx + 38, sy + 64);
-    ctx.fillStyle = "#e5484d";
+    ctx.fillStyle = textPrimary;
     ctx.font = "bold 32px ui-monospace, monospace";
     ctx.fillText(`${card.gradeCompany} ${card.grade}`, sx + 38, sy + 106);
 
@@ -106,38 +120,38 @@ export function ShareCardGenerator({
       const r = 86;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = onAccent;
       ctx.fill();
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI, 0);
-      ctx.fillStyle = "#e5484d";
+      ctx.fillStyle = live;
       ctx.fill();
-      ctx.fillStyle = "#0b132b";
+      ctx.fillStyle = page;
       ctx.fillRect(cx - r, cy - 7, r * 2, 14);
       ctx.beginPath();
       ctx.arc(cx, cy, 28, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
       ctx.arc(cx, cy, 17, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = onAccent;
       ctx.fill();
     }
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = textPrimary;
     ctx.font = "800 64px system-ui, sans-serif";
     ctx.fillText("PULLED ON TOKEMON", W / 2, 150);
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.fillStyle = textSecondary;
     ctx.font = "600 34px system-ui, sans-serif";
     ctx.fillText(`@${username}`, W / 2, 205);
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = textPrimary;
     ctx.font = "bold 72px ui-monospace, monospace";
-    ctx.fillText(gbp(card.estimatedValueGBP), W / 2, sy + slabH + 110);
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillText(money(card.estimatedValueGBP), W / 2, sy + slabH + 110);
+    ctx.fillStyle = textSecondary;
     ctx.font = "600 28px system-ui, sans-serif";
     ctx.fillText("ESTIMATED VALUE · TOKEMON.APP", W / 2, sy + slabH + 160);
-  }, [card, username]);
+  }, [card, username, money]);
 
   useEffect(() => {
     void draw();
@@ -187,20 +201,20 @@ export function ShareCardGenerator({
         ref={canvasRef}
         width={1080}
         height={1350}
-        className="w-full max-w-72 rounded-xl border border-line shadow-xl"
+        className="w-full max-w-72 rounded-xl border border-hairline"
         aria-label={`Share image for ${card.name}`}
       />
       <div className="flex gap-3">
         <button
           onClick={download}
-          className="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm font-bold hover:bg-surface-raised"
+          className="flex-1 rounded-xl border border-hairline px-4 py-2.5 text-sm font-bold hover:bg-surface-alt"
         >
           Download image
         </button>
         {canShare && (
           <button
             onClick={share}
-            className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground"
+            className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-accent-text-on"
           >
             Share
           </button>

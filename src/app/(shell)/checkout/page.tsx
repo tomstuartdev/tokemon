@@ -8,7 +8,8 @@ import { getListing, buyListing } from "@/lib/api/listings";
 import { createPackOrder } from "@/lib/api/orders";
 import { useHydratedSession } from "@/lib/store/session";
 import { getProfile } from "@/lib/api/auth";
-import { gbp } from "@/lib/format";
+
+import { useMoney } from "@/lib/use-money";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
 import { PackArt } from "@/components/pack";
@@ -25,6 +26,7 @@ export default function CheckoutPage() {
 type PayMethod = "card" | "balance" | "crypto";
 
 function CheckoutInner() {
+  const money = useMoney();
   const router = useRouter();
   const search = useSearchParams();
   const { user, hydrated, patchUser } = useHydratedSession();
@@ -119,8 +121,8 @@ function CheckoutInner() {
 
       <div className="mt-8 grid gap-8 md:grid-cols-[1fr_1.2fr]">
         {/* order summary */}
-        <section aria-label="Order summary" className="rounded-2xl border border-line bg-surface p-6">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-widest text-muted">
+        <section aria-label="Order summary" className="rounded-2xl border border-hairline bg-surface p-6">
+          <h2 className="mb-4 text-xs font-bold uppercase tracking-widest text-secondary">
             Order summary
           </h2>
           <div className="flex items-center gap-5">
@@ -133,19 +135,19 @@ function CheckoutInner() {
               <p className="font-display font-bold">
                 {pack ? pack.name : listing!.card.name}
               </p>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-secondary">
                 {pack ? `Pokéball × ${qty}` : `Listing from @${listing!.sellerUsername}`}
               </p>
               {pack && (
                 <p className="mt-1 font-mono text-sm">
-                  {qty} × {gbp(pack.priceGBP)}
+                  {qty} × {money(pack.priceGBP)}
                 </p>
               )}
             </div>
           </div>
-          <div className="mt-6 flex justify-between border-t border-line pt-4">
+          <div className="mt-6 flex justify-between border-t border-hairline pt-4">
             <span className="font-semibold">Total</span>
-            <span className="font-mono text-xl font-bold">{gbp(total)}</span>
+            <span className="font-mono text-xl font-bold">{money(total)}</span>
           </div>
         </section>
 
@@ -155,7 +157,7 @@ function CheckoutInner() {
             {(
               [
                 { id: "card", label: "Card", disabled: false },
-                { id: "balance", label: `Balance (${gbp(user.balanceGBP)})`, disabled: !balanceCovers },
+                { id: "balance", label: `Balance (${money(user.balanceGBP)})`, disabled: !balanceCovers },
                 { id: "crypto", label: "Crypto", disabled: true },
               ] as { id: PayMethod; label: string; disabled: boolean }[]
             ).map((m) => (
@@ -168,8 +170,8 @@ function CheckoutInner() {
                 onClick={() => setMethod(m.id)}
                 className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                   method === m.id
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-line text-muted hover:text-foreground"
+                    ? "border-accent bg-accent-soft text-accent"
+                    : "border-hairline text-secondary hover:text-primary"
                 }`}
               >
                 {m.label}
@@ -178,7 +180,7 @@ function CheckoutInner() {
             ))}
           </div>
 
-          <form onSubmit={handlePay} className="rounded-2xl border border-line bg-surface p-6">
+          <form onSubmit={handlePay} className="rounded-2xl border border-hairline bg-surface p-6">
             {method === "card" ? (
               <div className="space-y-4">
                 <CheckoutField label="Card number" name="cardNumber" inputMode="numeric" placeholder="4242 4242 4242 4242" required pattern="[\d ]{12,23}" hint="Use a number ending 0000 to test a declined payment." />
@@ -189,14 +191,14 @@ function CheckoutInner() {
                 <CheckoutField label="Name on card" name="cardName" placeholder="Ash Ketchum" required />
               </div>
             ) : (
-              <p className="text-sm text-muted">
-                {gbp(total)} will be taken from your Tokemon balance of{" "}
-                <span className="font-mono font-bold text-foreground">{gbp(user.balanceGBP)}</span>.
+              <p className="text-sm text-secondary">
+                {money(total)} will be taken from your Tokemon balance of{" "}
+                <span className="font-mono font-bold text-primary">{money(user.balanceGBP)}</span>.
               </p>
             )}
 
             {payError && (
-              <p role="alert" className="mt-4 rounded-lg border border-poke-red/40 bg-poke-red/10 px-3 py-2 text-sm text-poke-red">
+              <p role="alert" className="mt-4 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
                 {payError}
               </p>
             )}
@@ -204,11 +206,11 @@ function CheckoutInner() {
             <button
               type="submit"
               disabled={processing}
-              className="mt-6 w-full rounded-xl bg-primary py-3.5 font-bold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-60"
+              className="mt-6 w-full rounded-xl bg-accent py-3.5 font-bold text-accent-text-on transition-transform hover:scale-[1.01] disabled:opacity-60"
             >
-              {processing ? "Processing payment…" : `Pay ${gbp(total)}`}
+              {processing ? "Processing payment…" : `Pay ${money(total)}`}
             </button>
-            <p className="mt-3 text-center text-xs text-muted">
+            <p className="mt-3 text-center text-xs text-secondary">
               Mock checkout — no real payment is taken.
             </p>
           </form>
@@ -226,15 +228,15 @@ function CheckoutField({
   const id = `co-${props.name}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
         {label}
       </label>
       <input
         id={id}
         {...props}
-        className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 font-mono text-sm outline-none transition-colors focus:border-primary invalid:[&:not(:placeholder-shown)]:border-poke-red"
+        className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 font-mono text-sm outline-none transition-colors focus:border-accent invalid:[&:not(:placeholder-shown)]:border-danger"
       />
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-secondary">{hint}</p>}
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Pack } from "@/types";
-import { gbp, pct } from "@/lib/format";
+import { pct } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { useState } from "react";
 import { CardSlab } from "./card-slab";
 import { ChevronDown, PokeballMark } from "./icons";
@@ -27,17 +28,17 @@ export function PackArt({
           : undefined
       }
       transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      className={`relative aspect-[3/4.2] rounded-2xl border border-white/25 p-4 shadow-2xl shadow-black/50 ${className}`}
+      className={`relative aspect-[3/4.2] rounded-2xl border border-hairline p-4 ${className}`}
       style={{
         background: `linear-gradient(160deg, ${pack.heroGradient[0]}, ${pack.heroGradient[1]})`,
       }}
     >
-      <div className="flex h-full flex-col items-center justify-between rounded-xl border border-white/30 p-4">
-        <span className="font-display text-[10px] font-bold uppercase tracking-widest text-black/70">
+      <div className="flex h-full flex-col items-center justify-between rounded-xl border border-accent-text-on/30 p-4">
+        <span className="rounded bg-overlay px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-widest text-accent-text-on">
           Tokemon
         </span>
         <PokeballMark className="h-1/3 w-1/3" />
-        <span className="text-center font-display text-sm font-extrabold uppercase leading-tight text-black/80">
+        <span className="rounded bg-overlay px-1.5 py-0.5 text-center font-display text-sm font-extrabold uppercase leading-tight text-accent-text-on">
           {pack.name}
         </span>
       </div>
@@ -46,36 +47,37 @@ export function PackArt({
 }
 
 export function PackTile({ pack }: { pack: Pack }) {
+  const money = useMoney();
   const remainingPct = pack.totalRemaining / pack.totalSupply;
   return (
     <Link
       href={`/pokeballs/${pack.slug}`}
-      className={`group block rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-foreground/25 ${
+      className={`group block overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-strong ${
         pack.soldOut ? "opacity-60" : ""
       }`}
     >
-      <div className="flex gap-5">
+      <div className="flex gap-5 bg-surface p-5">
         <PackArt pack={pack} className="w-28 shrink-0 transition-transform group-hover:scale-[1.03]" />
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-lg font-bold leading-tight">
+          <h3 className="font-display text-lg font-bold leading-tight text-primary">
             {pack.name}
           </h3>
-          <p className="mt-0.5 truncate text-sm text-muted">{pack.tagline}</p>
-          <p className="mt-2 font-mono text-lg font-bold">{gbp(pack.priceGBP)}</p>
+          <p className="mt-0.5 truncate text-sm text-secondary">{pack.tagline}</p>
+          <p className="mt-2 font-mono text-lg font-bold text-primary">{money(pack.priceGBP)}</p>
           {pack.soldOut ? (
-            <span className="mt-3 inline-block rounded-lg border border-line px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+            <span className="mt-3 inline-block rounded-lg border border-hairline px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
               Sold out — Notify me
             </span>
           ) : (
             <>
               <div className="mt-3">
-                <div className="h-1.5 overflow-hidden rounded-full bg-surface-raised">
+                <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt">
                   <div
-                    className="h-full rounded-full bg-primary"
+                    className="h-full rounded-full bg-accent"
                     style={{ width: `${Math.max(3, remainingPct * 100)}%` }}
                   />
                 </div>
-                <p className="mt-1 font-mono text-[11px] text-muted">
+                <p className="mt-1 font-mono text-[11px] text-secondary">
                   {pack.totalRemaining.toLocaleString()} of{" "}
                   {pack.totalSupply.toLocaleString()} left
                 </p>
@@ -85,8 +87,8 @@ export function PackTile({ pack }: { pack: Pack }) {
         </div>
       </div>
       {/* chase cards still in */}
-      <div className="mt-4 border-t border-line pt-3">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-muted">
+      <div className="border-t border-hairline bg-surface-alt px-5 py-3">
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-secondary">
           Chase cards still in
         </p>
         <div className="flex gap-2 overflow-hidden">
@@ -109,11 +111,11 @@ export function OddsTable({
 }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <div className="overflow-hidden rounded-2xl border border-line">
+    <div className="overflow-hidden rounded-2xl border border-hairline">
       <table className="w-full text-sm">
         <caption className="sr-only">Odds for {pack.name}</caption>
         <thead>
-          <tr className="border-b border-line bg-surface text-left text-[11px] uppercase tracking-widest text-muted">
+          <tr className="border-b border-hairline bg-surface text-left text-[11px] uppercase tracking-widest text-secondary">
             <th className="px-4 py-3 font-semibold">Tier</th>
             <th className="px-4 py-3 font-semibold">Odds</th>
             <th className="hidden px-4 py-3 font-semibold sm:table-cell">
@@ -155,10 +157,11 @@ function PackOddsRow({
   pool: { id: string; name: string; estimatedValueGBP: number }[];
   onToggle: () => void;
 }) {
+  const money = useMoney();
   return (
     <>
       <tr
-        className="cursor-pointer border-b border-line bg-background transition-colors hover:bg-surface-raised"
+        className="cursor-pointer border-b border-hairline bg-page transition-colors hover:bg-surface-alt"
         onClick={onToggle}
       >
         <td className="px-4 py-3">
@@ -172,7 +175,7 @@ function PackOddsRow({
           </span>
         </td>
         <td className="px-4 py-3 font-mono font-bold">{pct(tier.probability)}</td>
-        <td className="hidden px-4 py-3 text-muted sm:table-cell">
+        <td className="hidden px-4 py-3 text-secondary sm:table-cell">
           {tier.exampleCards.slice(0, 3).join(", ") || "—"}
         </td>
         <td className="px-2 py-3">
@@ -183,7 +186,7 @@ function PackOddsRow({
               e.stopPropagation();
               onToggle();
             }}
-            className="rounded p-1 text-muted hover:text-foreground"
+            className="rounded p-1 text-secondary hover:text-primary"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -192,17 +195,17 @@ function PackOddsRow({
         </td>
       </tr>
       {expanded && (
-        <tr className="border-b border-line bg-surface">
+        <tr className="border-b border-hairline bg-surface">
           <td colSpan={4} className="px-4 py-3">
             {pool.length === 0 ? (
-              <p className="text-xs text-muted">No cards left in this tier.</p>
+              <p className="text-xs text-secondary">No cards left in this tier.</p>
             ) : (
               <ul className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
                 {pool.map((c) => (
                   <li key={c.id} className="flex justify-between gap-3">
                     <span className="truncate">{c.name}</span>
-                    <span className="font-mono text-muted">
-                      {gbp(c.estimatedValueGBP)}
+                    <span className="font-mono text-secondary">
+                      {money(c.estimatedValueGBP)}
                     </span>
                   </li>
                 ))}

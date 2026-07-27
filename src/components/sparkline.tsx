@@ -1,11 +1,14 @@
 "use client";
 
+import { money } from "@/lib/format";
+import { useCurrency } from "@/lib/store/currency";
+
 /** Lightweight SVG line chart for price histories — no chart lib needed. */
 export function Sparkline({
   points,
   className = "",
   height = 56,
-  stroke = "var(--primary)",
+  stroke = "var(--accent)",
   showAxis = false,
 }: {
   points: { date: string; priceGBP: number }[];
@@ -14,9 +17,11 @@ export function Sparkline({
   stroke?: string;
   showAxis?: boolean;
 }) {
+  const currency = useCurrency((s) => s.currency);
+
   if (points.length < 2) {
     return (
-      <p className={`text-xs text-muted ${className}`}>
+      <p className={`text-xs text-secondary ${className}`}>
         Not enough price history yet.
       </p>
     );
@@ -40,20 +45,20 @@ export function Sparkline({
       viewBox={`0 0 ${W} ${H + (showAxis ? 16 : 0)}`}
       className={`w-full ${className}`}
       role="img"
-      aria-label={`Price chart from £${min} to £${max}`}
+      aria-label={`Price chart from ${money(min, { currency })} to ${money(max, { currency })}`}
     >
       <path
         d={`${d} L${pad + (points.length - 1) * step},${H} L${pad},${H} Z`}
-        fill={up ? "var(--rarity-uncommon)" : "var(--poke-red)"}
+        fill={up ? "var(--success)" : "var(--danger)"}
         opacity={0.12}
       />
       <path d={d} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
       {showAxis && (
         <>
-          <text x={pad} y={H + 13} fontSize={9} fill="var(--muted)">
+          <text x={pad} y={H + 13} fontSize={9} fill="var(--text-secondary)">
             30d ago
           </text>
-          <text x={W - pad} y={H + 13} fontSize={9} fill="var(--muted)" textAnchor="end">
+          <text x={W - pad} y={H + 13} fontSize={9} fill="var(--text-secondary)" textAnchor="end">
             today
           </text>
         </>

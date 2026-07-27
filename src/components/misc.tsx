@@ -11,7 +11,7 @@ export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
     <div
       role="status"
       aria-label={label}
-      className="flex flex-col items-center justify-center gap-3 py-20 text-muted"
+      className="flex flex-col items-center justify-center gap-3 py-20 text-secondary"
     >
       <PokeballMark className="h-8 w-8 animate-spin motion-reduce:animate-none" />
       <p className="text-sm">{label}</p>
@@ -27,12 +27,12 @@ export function ErrorBlock({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-line bg-surface py-16 text-center">
-      <p className="text-sm text-muted">{message}</p>
+    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-hairline bg-surface py-16 text-center">
+      <p className="text-sm text-secondary">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-text-on"
         >
           Try again
         </button>
@@ -53,14 +53,14 @@ export function EmptyState({
   ctaHref?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line bg-surface px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-hairline bg-surface px-6 py-16 text-center">
       <PokeballMark className="h-10 w-10 opacity-40" />
       <h3 className="font-display text-lg font-bold">{title}</h3>
-      {message && <p className="max-w-sm text-sm text-muted">{message}</p>}
+      {message && <p className="max-w-sm text-sm text-secondary">{message}</p>}
       {ctaLabel && ctaHref && (
         <Link
           href={ctaHref}
-          className="mt-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
+          className="mt-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-accent-text-on"
         >
           {ctaLabel}
         </Link>
@@ -100,7 +100,7 @@ export function LiveDot({ label }: { label?: string }) {
     <span className="inline-flex items-center gap-2">
       <span className="live-dot" aria-hidden />
       {label && (
-        <span className="text-xs font-bold uppercase tracking-widest text-poke-red">
+        <span className="text-xs font-bold uppercase tracking-widest text-live">
           {label}
         </span>
       )}

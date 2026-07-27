@@ -6,9 +6,9 @@ import { useToasts } from "@/lib/store/toast";
 import { XIcon } from "./icons";
 
 const toneStyles = {
-  success: "border-rarity-uncommon",
-  error: "border-poke-red",
-  info: "border-primary",
+  success: "border-success",
+  error: "border-danger",
+  info: "border-accent",
 } as const;
 
 export function Toaster() {
@@ -22,14 +22,14 @@ export function Toaster() {
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border-l-4 ${toneStyles[t.tone]} border border-line bg-surface-raised px-4 py-3 text-sm shadow-xl shadow-black/30`}
+            className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border-l-4 ${toneStyles[t.tone]} border border-hairline bg-surface-alt px-4 py-3 text-sm`}
           >
             <p className="flex-1">{t.message}</p>
             {t.action && (
               <Link
                 href={t.action.href}
                 onClick={() => dismiss(t.id)}
-                className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground"
+                className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-text-on"
               >
                 {t.action.label}
               </Link>
@@ -37,7 +37,7 @@ export function Toaster() {
             <button
               onClick={() => dismiss(t.id)}
               aria-label="Dismiss notification"
-              className="shrink-0 text-muted hover:text-foreground"
+              className="shrink-0 text-secondary hover:text-primary"
             >
               <XIcon className="h-4 w-4" />
             </button>

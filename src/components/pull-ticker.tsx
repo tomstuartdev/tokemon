@@ -52,7 +52,7 @@ export function PullTicker({
         </h2>
         <Link
           href={linkHref}
-          className="text-sm font-semibold text-muted hover:text-foreground"
+          className="text-sm font-semibold text-secondary hover:text-primary"
         >
           {linkLabel}
         </Link>
@@ -62,7 +62,7 @@ export function PullTicker({
       ) : !pulls ? (
         <LoadingBlock label="Loading pulls…" />
       ) : pulls.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line py-10 text-center text-sm text-muted">
+        <p className="rounded-2xl border border-dashed border-hairline py-10 text-center text-sm text-secondary">
           No pulls yet — be the first.
         </p>
       ) : (
@@ -81,10 +81,10 @@ export function PullTicker({
               >
                 <Link
                   href={`/pull/${pull.id}`}
-                  className="block rounded-xl p-1 focus-visible:outline-primary"
+                  className="block rounded-xl p-1 focus-visible:outline-accent"
                 >
                   <CardSlab card={pull.card} size="md" interactive showValue />
-                  <p className="mt-1.5 max-w-32 truncate text-center text-[11px] text-muted">
+                  <p className="mt-1.5 max-w-32 truncate text-center text-[11px] text-secondary">
                     @{pull.username} · {relativeTime(pull.pulledAt)}
                   </p>
                 </Link>

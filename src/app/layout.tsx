@@ -1,26 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  Space_Grotesk,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Google_Sans } from "next/font/google";
 import { Toaster } from "@/components/toast";
 import "./globals.css";
 
-const displayFont = Bricolage_Grotesque({
-  variable: "--font-disp",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const bodyFont = Space_Grotesk({
+const bodyFont = Google_Sans({
   variable: "--font-body",
   subsets: ["latin"],
-});
-
-const monoFont = JetBrains_Mono({
-  variable: "--font-data",
-  subsets: ["latin"],
+  axes: ["opsz"],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -34,13 +21,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b132b" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
-/** Applies the stored theme before first paint. Manual choice only — no
- *  system preference detection. Defaults to dark. */
-const themeInitScript = `try{var t=localStorage.getItem("tokemon-theme");document.documentElement.classList.toggle("dark",t!=="light")}catch(e){document.documentElement.classList.add("dark")}`;
+/** Applies a persisted theme before first paint. When unset, CSS follows
+ *  prefers-color-scheme via :root:not([data-theme]). */
+const themeInitScript = `try{var t=localStorage.getItem("tokemon-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -51,7 +38,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable} h-full antialiased`}
+      className={`${bodyFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

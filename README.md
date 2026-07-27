@@ -41,7 +41,7 @@ Open [http://localhost:3001](http://localhost:3001).
 3. Checkout — use any card number **not** ending in `0000`  
 4. Rip → sell back or keep → `/collection` → list on marketplace  
 
-Session and vault state persist in the browser (`sessionStorage` / `localStorage`).
+Session and vault state persist in the browser (`sessionStorage` / `localStorage`). Display currency defaults to **USD**; switch USD / GBP / EUR from the sidebar or top bar (stored as `tokemon-currency`).
 
 ## Project layout
 
@@ -73,4 +73,4 @@ npx vercel
 
 - **18+ only** — signup validates date of birth.
 - Card imagery under `public/cards/` is for **prototype use only** (Pokémon Company IP). Licensed assets or a licensed API are required for a commercial launch.
-- Theme preference is stored client-side; no system theme detection.
+- Theme preference is stored client-side as `data-theme` on `<html>`; when unset, colours follow `prefers-color-scheme`.

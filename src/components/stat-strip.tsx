@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import type { HomeStats } from "@/types";
 import { getHomeStats } from "@/lib/api/community";
-import { gbp } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { LiveDot } from "./misc";
 
 export function StatStrip() {
+  const money = useMoney();
   const [stats, setStats] = useState<HomeStats | null>(null);
   useEffect(() => {
     getHomeStats().then(setStats).catch(() => setStats(null));
@@ -19,7 +20,7 @@ export function StatStrip() {
     },
     {
       label: "Value pulled today",
-      value: stats ? gbp(stats.valuePulledTodayGBP) : "—",
+      value: stats ? money(stats.valuePulledTodayGBP) : "—",
     },
     {
       label: "Ripping right now",
@@ -36,9 +37,9 @@ export function StatStrip() {
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-2xl border border-line bg-surface px-5 py-4"
+          className="rounded-2xl border border-hairline bg-surface px-5 py-4"
         >
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted">
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-secondary">
             {item.label}
             {item.live && <LiveDot />}
           </p>

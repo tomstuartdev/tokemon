@@ -63,21 +63,21 @@ export default function SubmitPage() {
   if (confirmation) {
     return (
       <div className="mx-auto max-w-lg text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rarity-uncommon/15">
-          <CheckIcon className="h-8 w-8 text-rarity-uncommon" />
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15">
+          <CheckIcon className="h-8 w-8 text-success" />
         </div>
         <h1 className="mt-5 font-display text-3xl font-extrabold">
           Submission received
         </h1>
-        <p className="mt-3 text-muted">
+        <p className="mt-3 text-secondary">
           {confirmation.cards.length} card
           {confirmation.cards.length === 1 ? "" : "s"} submitted on{" "}
           {shortDate(confirmation.submittedAt)}. Your reference:
         </p>
-        <p className="mt-4 rounded-xl border border-line bg-surface py-3 font-mono text-lg font-bold">
+        <p className="mt-4 rounded-xl border border-hairline bg-surface py-3 font-mono text-lg font-bold">
           {confirmation.ref}
         </p>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-secondary">
           Next: ship your cards to the vault with the packing slip we&apos;ve
           (mock) emailed you. Track progress below any time.
         </p>
@@ -86,7 +86,7 @@ export default function SubmitPage() {
             setTrackRef(confirmation.ref);
             setConfirmation(null);
           }}
-          className="mt-8 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground"
+          className="mt-8 rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on"
         >
           Track this submission
         </button>
@@ -100,7 +100,7 @@ export default function SubmitPage() {
       <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
         Turn your cards into Tokemon
       </h1>
-      <p className="mt-3 text-lg text-muted">
+      <p className="mt-3 text-lg text-secondary">
         Submit your graded cards, ship them to the vault, and trade them as
         tokens — or cash out to buyers worldwide.
       </p>
@@ -111,11 +111,11 @@ export default function SubmitPage() {
           { icon: TruckIcon, title: "Ship to vault", body: "Insured label provided. Cards are verified on arrival." },
           { icon: VaultIcon, title: "Tokenised & tradable", body: "Your cards go live in your collection — sell, hold or redeem." },
         ].map((s, i) => (
-          <div key={s.title} className="rounded-2xl border border-line bg-surface p-5">
-            <s.icon className="h-5 w-5 text-primary" />
-            <p className="mt-3 font-mono text-xs text-muted">0{i + 1}</p>
+          <div key={s.title} className="rounded-2xl border border-hairline bg-surface p-5">
+            <s.icon className="h-5 w-5 text-secondary" />
+            <p className="mt-3 font-mono text-xs text-secondary">0{i + 1}</p>
             <h2 className="mt-0.5 font-display font-bold">{s.title}</h2>
-            <p className="mt-1.5 text-sm text-muted">{s.body}</p>
+            <p className="mt-1.5 text-sm text-secondary">{s.body}</p>
           </div>
         ))}
       </div>
@@ -125,7 +125,7 @@ export default function SubmitPage() {
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
           Payout terms
         </h2>
-        <div className="overflow-x-auto rounded-2xl border border-line">
+        <div className="overflow-x-auto rounded-2xl border border-hairline">
           <table className="w-full text-sm">
             <tbody>
               {[
@@ -135,9 +135,9 @@ export default function SubmitPage() {
                 ["Time to live", "5–7 working days after arrival"],
                 ["Payout", "Instant balance credit on sale; withdraw any time"],
               ].map(([k, v]) => (
-                <tr key={k} className="border-b border-line last:border-0">
+                <tr key={k} className="border-b border-hairline last:border-0">
                   <td className="px-4 py-3 font-semibold">{k}</td>
-                  <td className="px-4 py-3 text-muted">{v}</td>
+                  <td className="px-4 py-3 text-secondary">{v}</td>
                 </tr>
               ))}
             </tbody>
@@ -152,10 +152,10 @@ export default function SubmitPage() {
         </h2>
         <form onSubmit={submit} className="space-y-4">
           {cards.map((card, i) => (
-            <fieldset key={i} className="rounded-2xl border border-line bg-surface p-5">
+            <fieldset key={i} className="rounded-2xl border border-hairline bg-surface p-5">
               <legend className="sr-only">Card {i + 1}</legend>
               <div className="mb-3 flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-widest text-muted">
+                <p className="text-xs font-bold uppercase tracking-widest text-secondary">
                   Card {i + 1}
                 </p>
                 {cards.length > 1 && (
@@ -163,7 +163,7 @@ export default function SubmitPage() {
                     type="button"
                     aria-label={`Remove card ${i + 1}`}
                     onClick={() => setCards((cs) => cs.filter((_, j) => j !== i))}
-                    className="text-muted hover:text-poke-red"
+                    className="text-secondary hover:text-danger"
                   >
                     <XIcon className="h-4 w-4" />
                   </button>
@@ -173,14 +173,14 @@ export default function SubmitPage() {
                 <SubmitField label="Card name" required value={card.name} onChange={(v) => patchCard(i, { name: v })} placeholder="Umbreon Gold Star" />
                 <SubmitField label="Set" required value={card.set} onChange={(v) => patchCard(i, { set: v })} placeholder="POP Series 5" />
                 <div>
-                  <label htmlFor={`gc-${i}`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+                  <label htmlFor={`gc-${i}`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
                     Grade company
                   </label>
                   <select
                     id={`gc-${i}`}
                     value={card.gradeCompany}
                     onChange={(e) => patchCard(i, { gradeCompany: e.target.value as GradeCompany })}
-                    className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm"
                   >
                     {(["PSA", "CGC", "BGS"] as const).map((g) => (
                       <option key={g}>{g}</option>
@@ -190,10 +190,10 @@ export default function SubmitPage() {
                 <SubmitField label="Grade" required value={card.grade} onChange={(v) => patchCard(i, { grade: v })} placeholder="9.5" pattern="\d{1,2}(\.5)?" title="e.g. 8, 9.5, 10" />
               </div>
               <div className="mt-4">
-                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
                   Photos
                 </p>
-                <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-line px-4 py-6 text-sm text-muted transition-colors hover:border-primary hover:text-foreground">
+                <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-hairline px-4 py-6 text-sm text-secondary transition-colors hover:border-accent hover:text-primary">
                   <input type="file" accept="image/*" multiple className="sr-only" />
                   Upload front &amp; back photos (UI only)
                 </label>
@@ -205,14 +205,14 @@ export default function SubmitPage() {
             <button
               type="button"
               onClick={() => setCards((cs) => [...cs, { ...EMPTY_CARD }])}
-              className="rounded-xl border border-line px-5 py-2.5 text-sm font-bold hover:bg-surface-raised"
+              className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt"
             >
               + Add another card
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
+              className="rounded-xl bg-accent px-6 py-2.5 text-sm font-bold text-accent-text-on disabled:opacity-60"
             >
               {busy ? "Submitting…" : `Submit ${cards.length} card${cards.length === 1 ? "" : "s"}`}
             </button>
@@ -221,7 +221,7 @@ export default function SubmitPage() {
       </section>
 
       {/* status tracker */}
-      <section className="mt-14 border-t border-line pt-10" aria-label="Track a submission">
+      <section className="mt-14 border-t border-hairline pt-10" aria-label="Track a submission">
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
           Track a submission
         </h2>
@@ -235,18 +235,18 @@ export default function SubmitPage() {
             onChange={(e) => setTrackRef(e.target.value)}
             required
             placeholder="SUB-XXXXXX"
-            className="flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-primary"
+            className="flex-1 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-accent"
           />
           <button
             type="submit"
             disabled={tracking}
-            className="rounded-xl border border-line px-6 py-2.5 text-sm font-bold hover:bg-surface-raised disabled:opacity-60"
+            className="rounded-xl border border-hairline px-6 py-2.5 text-sm font-bold hover:bg-surface-alt disabled:opacity-60"
           >
             {tracking ? "Checking…" : "Check status"}
           </button>
         </form>
         {trackError && (
-          <p role="alert" className="mt-3 text-sm text-poke-red">
+          <p role="alert" className="mt-3 text-sm text-danger">
             {trackError}
           </p>
         )}
@@ -259,16 +259,16 @@ export default function SubmitPage() {
                   <div className="flex flex-col items-center">
                     <span
                       className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                        done ? "bg-primary text-primary-foreground" : "bg-surface-raised text-muted"
+                        done ? "bg-accent text-accent-text-on" : "bg-surface-alt text-secondary"
                       }`}
                     >
                       {done ? <CheckIcon className="h-4 w-4" /> : i + 1}
                     </span>
                     {i < STAGES.length - 1 && (
-                      <span className={`h-8 w-px ${i < tracked.stage ? "bg-primary" : "bg-line"}`} />
+                      <span className={`h-8 w-px ${i < tracked.stage ? "bg-accent" : "bg-line"}`} />
                     )}
                   </div>
-                  <p className={`pt-1.5 font-semibold ${done ? "" : "text-muted"}`}>
+                  <p className={`pt-1.5 font-semibold ${done ? "" : "text-secondary"}`}>
                     {stage}
                   </p>
                 </li>
@@ -295,7 +295,7 @@ function SubmitField({
   const id = `sub-${label.toLowerCase().replace(/\s/g, "-")}-${uid}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
         {label}
       </label>
       <input
@@ -303,7 +303,7 @@ function SubmitField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         {...props}
-        className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+        className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm outline-none focus:border-accent"
       />
     </div>
   );

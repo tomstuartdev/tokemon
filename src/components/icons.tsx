@@ -1,11 +1,20 @@
 export function PokeballMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <circle cx="16" cy="16" r="14" fill="#fff" />
-      <path d="M2 16a14 14 0 0 1 28 0Z" fill="#e5484d" />
-      <rect x="2" y="14.5" width="28" height="3" fill="#0b132b" />
-      <circle cx="16" cy="16" r="5" fill="#0b132b" />
-      <circle cx="16" cy="16" r="3" fill="#fff" />
+      {/* Classic inner mark stays theme-stable; black hairline reads on light, blends on dark. */}
+      <circle cx="16" cy="16" r="14" fill="var(--accent-text-on)" />
+      <path d="M2 16a14 14 0 0 1 28 0Z" fill="var(--live)" />
+      <rect x="2" y="14.5" width="28" height="3" fill="black" />
+      <circle cx="16" cy="16" r="5" fill="black" />
+      <circle cx="16" cy="16" r="3" fill="var(--accent-text-on)" />
+      <circle
+        cx="16"
+        cy="16"
+        r="14"
+        fill="none"
+        stroke="black"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }

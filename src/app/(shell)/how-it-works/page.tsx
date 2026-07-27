@@ -31,7 +31,7 @@ const FAQS = [
   },
   {
     q: "How much does redemption cost and how long does it take?",
-    a: "Physical redemption costs £14.99 for tracked, insured UK shipping and takes 5–10 working days. The token is burned when the card ships.",
+    a: "Physical redemption includes a tracked, insured shipping fee (about $15 / equivalent in your currency) and takes 5–10 working days. The token is burned when the card ships.",
   },
   {
     q: "How are cards graded?",
@@ -53,20 +53,20 @@ export default function HowItWorksPage() {
       <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
         How Tokemon works
       </h1>
-      <p className="mt-3 text-lg text-muted">
+      <p className="mt-3 text-lg text-secondary">
         Real graded cards. Real ownership. The rip is just the fun part.
       </p>
 
       {/* 3 steps */}
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {STEPS.map((step, i) => (
-          <div key={step.title} className="rounded-2xl border border-line bg-surface p-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-              <step.icon className="h-5 w-5 text-primary" />
+          <div key={step.title} className="rounded-2xl border border-hairline bg-surface p-6">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-alt">
+              <step.icon className="h-5 w-5 text-secondary" />
             </div>
-            <p className="mt-4 font-mono text-xs text-muted">0{i + 1}</p>
+            <p className="mt-4 font-mono text-xs text-secondary">0{i + 1}</p>
             <h2 className="mt-1 font-display text-lg font-bold">{step.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
+            <p className="mt-2 text-sm leading-relaxed text-secondary">{step.body}</p>
           </div>
         ))}
       </div>
@@ -76,7 +76,7 @@ export default function HowItWorksPage() {
         <h2 className="font-display text-2xl font-bold tracking-tight">
           Odds &amp; fairness
         </h2>
-        <p className="mt-3 leading-relaxed text-muted">
+        <p className="mt-3 leading-relaxed text-secondary">
           Every pack publishes its full odds table before you buy — the exact
           probability of each rarity tier and the cards still in the pool. Your
           pull is decided the moment your order is placed, using the published
@@ -89,10 +89,10 @@ export default function HowItWorksPage() {
             <Link
               key={p.id}
               href={`/pokeballs/${p.slug}`}
-              className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:border-foreground/25"
+              className="flex items-center justify-between rounded-xl border border-hairline bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:border-primary/25"
             >
               {p.name} odds
-              <span className="font-mono text-xs text-muted">
+              <span className="font-mono text-xs text-secondary">
                 chase {pct(p.odds.find((o) => o.rarity === "chase")?.probability ?? 0)}
               </span>
             </Link>
@@ -103,7 +103,7 @@ export default function HowItWorksPage() {
       {/* FAQ */}
       <section className="mt-14" aria-label="Frequently asked questions">
         <h2 className="font-display text-2xl font-bold tracking-tight">FAQ</h2>
-        <div className="mt-5 divide-y divide-line rounded-2xl border border-line">
+        <div className="mt-5 divide-y divide-hairline rounded-2xl border border-hairline">
           {FAQS.map((faq) => (
             <FaqRow key={faq.q} {...faq} />
           ))}
@@ -113,14 +113,14 @@ export default function HowItWorksPage() {
       {/* CTA */}
       <section className="relative mt-14 overflow-hidden rounded-2xl">
         <div className="holo-foil absolute inset-0" />
-        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-0 bg-overlay" />
         <div className="relative flex flex-col items-center gap-4 px-6 py-12 text-center">
-          <h2 className="font-display text-3xl font-extrabold text-white">
+          <h2 className="font-display text-3xl font-extrabold text-accent-text-on">
             Ready for your first rip?
           </h2>
           <Link
             href="/pokeballs"
-            className="rounded-full bg-white px-8 py-3 font-bold text-[#0b132b] transition-transform hover:scale-[1.04]"
+            className="rounded-full bg-accent px-8 py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.04]"
           >
             Browse Pokéballs
           </Link>
@@ -141,10 +141,10 @@ function FaqRow({ q, a }: { q: string; a: string }) {
       >
         {q}
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-secondary transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open && <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{a}</p>}
+      {open && <p className="px-5 pb-5 text-sm leading-relaxed text-secondary">{a}</p>}
     </div>
   );
 }

@@ -9,13 +9,15 @@ import { toast } from "@/lib/store/toast";
 import { PackTile } from "@/components/pack";
 import { CardSlab } from "@/components/card-slab";
 import { CountdownTimer, ErrorBlock, LoadingBlock } from "@/components/misc";
-import { gbp } from "@/lib/format";
+
+import { useMoney } from "@/lib/use-money";
 
 export default function EventPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const money = useMoney();
   const { slug } = use(params);
   const [event, setEvent] = useState<TokemonEvent | null>(null);
   const [packs, setPacks] = useState<Pack[] | null>(null);
@@ -47,9 +49,9 @@ export default function EventPage({
   if (!event || !packs) return <LoadingBlock label="Loading event…" />;
 
   const statusStyle = {
-    live: "bg-poke-red/15 text-poke-red",
-    upcoming: "bg-accent/15 text-accent",
-    ended: "bg-surface-raised text-muted",
+    live: "bg-live/15 text-live",
+    upcoming: "bg-surface-alt text-secondary",
+    ended: "bg-surface-alt text-muted",
   }[event.status];
 
   function notifyMe(e: FormEvent<HTMLFormElement>) {
@@ -63,7 +65,7 @@ export default function EventPage({
       {/* hero */}
       <section className="relative overflow-hidden rounded-2xl">
         <div className="holo-foil absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--overlay)] via-[color:color-mix(in_srgb,var(--overlay)_65%,transparent)] to-transparent" />
         <div className="relative p-8 sm:p-12">
           <span
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest ${statusStyle}`}
@@ -71,18 +73,18 @@ export default function EventPage({
             {event.status === "live" && <span className="live-dot" aria-hidden />}
             {event.status}
           </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white md:text-5xl">
+          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-accent-text-on md:text-5xl">
             {event.name}
           </h1>
-          <p className="mt-3 max-w-2xl text-white/80">{event.description}</p>
+          <p className="mt-3 max-w-2xl text-accent-text-on/80">{event.description}</p>
           {event.status !== "ended" && (
             <div className="mt-6">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/60">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-accent-text-on/60">
                 {event.status === "live" ? "Ends in" : "Starts in"}
               </p>
               <CountdownTimer
                 target={event.status === "live" ? event.endsAt : event.startsAt}
-                className="text-3xl font-bold text-white"
+                className="text-3xl font-bold text-accent-text-on"
               />
             </div>
           )}
@@ -91,9 +93,9 @@ export default function EventPage({
 
       {/* upcoming: notify capture */}
       {event.status === "upcoming" && (
-        <section className="mt-8 rounded-2xl border border-line bg-surface p-6">
+        <section className="mt-8 rounded-2xl border border-hairline bg-surface p-6">
           {notified ? (
-            <p className="font-semibold text-rarity-uncommon">
+            <p className="font-semibold text-success">
               You&apos;re on the list — see you at the drop.
             </p>
           ) : (
@@ -106,11 +108,11 @@ export default function EventPage({
                 type="email"
                 required
                 placeholder="you@example.com"
-                className="flex-1 rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                className="flex-1 rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm outline-none focus:border-accent"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-primary px-6 py-2.5 font-bold text-primary-foreground"
+                className="rounded-xl bg-accent px-6 py-2.5 font-bold text-accent-text-on"
               >
                 Notify me
               </button>
@@ -143,8 +145,8 @@ export default function EventPage({
             {topPulls.map((pull) => (
               <div key={pull.id} className="text-center">
                 <CardSlab card={pull.card} size="md" interactive />
-                <p className="mt-1.5 text-[11px] text-muted">
-                  @{pull.username} · {gbp(pull.card.estimatedValueGBP)}
+                <p className="mt-1.5 text-[11px] text-secondary">
+                  @{pull.username} · {money(pull.card.estimatedValueGBP)}
                 </p>
               </div>
             ))}

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Card, CardStatus } from "@/types";
-import { gbp } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { PokeballMark } from "./icons";
 
 export type SlabSize = "sm" | "md" | "lg" | "hero";
@@ -15,7 +15,7 @@ const SIZES: Record<
   sm: { w: "w-24", label: "px-1.5 py-0.5", grade: "text-[8px]", name: "text-[8px]", ball: "h-7 w-7" },
   md: { w: "w-32", label: "px-2 py-1", grade: "text-[9px]", name: "text-[9px]", ball: "h-10 w-10" },
   lg: { w: "w-44", label: "px-2.5 py-1.5", grade: "text-[11px]", name: "text-[11px]", ball: "h-14 w-14" },
-  hero: { w: "w-56 sm:w-64", label: "px-3 py-2", grade: "text-sm", name: "text-sm", ball: "h-20 w-20" },
+  hero: { w: "w-[min(22rem,90vw)] sm:w-64 md:w-72", label: "px-3 py-2", grade: "text-sm", name: "text-sm", ball: "h-20 w-20" },
 };
 
 const STATUS_LABEL: Partial<Record<CardStatus, string>> = {
@@ -48,6 +48,7 @@ export function CardSlab({
 }) {
   const s = SIZES[size];
   const reduced = useReducedMotion();
+  const money = useMoney();
   const statusLabel = showStatus ? STATUS_LABEL[card.status] : undefined;
 
   return (
@@ -58,25 +59,27 @@ export function CardSlab({
           : undefined
       }
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className={`relative ${s.w} h-fit shrink-0 rounded-xl border border-foreground/20 bg-gradient-to-b from-foreground/15 to-foreground/5 p-1.5 backdrop-blur-sm ${className}`}
+      className={`relative ${s.w} h-fit shrink-0 rounded-xl border border-hairline bg-surface p-1.5 ${className}`}
       style={
         glow
-          ? { boxShadow: `0 0 ${size === "hero" ? 44 : 18}px -2px ${rarityColor(card.rarity)}55, 0 8px 24px -8px rgb(0 0 0 / 0.4)` }
-          : { boxShadow: "0 8px 24px -8px rgb(0 0 0 / 0.4)" }
+          ? {
+              boxShadow: `0 0 ${size === "hero" ? 44 : 18}px -2px ${rarityColor(card.rarity)}55`,
+            }
+          : undefined
       }
     >
       {/* grade label bar */}
-      <div className={`mb-1.5 rounded-sm border border-black/10 bg-grade-label ${s.label}`}>
-        <p className={`truncate font-bold uppercase tracking-wide text-black ${s.name}`}>
+      <div className={`mb-1.5 rounded-sm border border-hairline bg-surface-alt ${s.label}`}>
+        <p className={`truncate font-bold uppercase tracking-wide text-primary ${s.name}`}>
           {card.name}
         </p>
-        <p className={`font-mono font-extrabold text-poke-red ${s.grade}`}>
+        <p className={`font-mono font-extrabold text-primary ${s.grade}`}>
           {card.gradeCompany} {card.grade}
         </p>
       </div>
       {/* card body — real TCG art when matched, otherwise gradient placeholder */}
       <div
-        className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-sm border border-white/10"
+        className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-sm border border-hairline"
         style={
           card.imageUrl
             ? undefined
@@ -92,7 +95,7 @@ export function CardSlab({
             fill
             sizes={
               size === "hero"
-                ? "256px"
+                ? "(max-width: 640px) 90vw, 288px"
                 : size === "lg"
                   ? "176px"
                   : size === "md"
@@ -106,12 +109,12 @@ export function CardSlab({
         )}
       </div>
       {showValue && (
-        <p className="mt-1.5 text-center font-mono text-xs font-semibold">
-          {gbp(card.estimatedValueGBP)}
+        <p className="mt-1.5 text-center font-mono text-xs font-semibold text-primary">
+          {money(card.estimatedValueGBP)}
         </p>
       )}
       {statusLabel && (
-        <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-overlay px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-foreground shadow">
+        <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-hairline bg-surface-alt px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-secondary">
           {statusLabel}
         </span>
       )}

@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Listing } from "@/types";
 import { getListings, type ListingFilters } from "@/lib/api/listings";
-import { gbp, relativeTime } from "@/lib/format";
+import { relativeTime } from "@/lib/format";
+import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
 
 export default function MarketplacePage() {
+  const money = useMoney();
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
@@ -48,7 +50,7 @@ export default function MarketplacePage() {
       <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
         Marketplace
       </h1>
-      <p className="mt-2 text-muted">
+      <p className="mt-2 text-secondary">
         Peer-to-peer trading of vaulted, tokenised cards. Every listing backed
         by the real slab.
       </p>
@@ -60,7 +62,7 @@ export default function MarketplacePage() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search card name…"
           aria-label="Search listings"
-          className="w-full max-w-xs rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+          className="w-full max-w-xs rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent"
         />
         <Select label="Set" value={set} onChange={setSet} options={["all", ...sets]} />
         <Select label="Rarity" value={rarity} onChange={setRarity} options={["all", "common", "uncommon", "rare", "ultra", "chase"]} />
@@ -74,8 +76,8 @@ export default function MarketplacePage() {
             ({ newest: "Newest", price_asc: "Price ↑", price_desc: "Price ↓", grade: "Grade" })[o] ?? o
           }
         />
-        <label className="flex items-center gap-2 text-xs font-semibold text-muted">
-          Max {gbp(maxPrice)}
+        <label className="flex items-center gap-2 text-xs font-semibold text-secondary">
+          Max {money(maxPrice)}
           <input
             type="range"
             min={10}
@@ -84,7 +86,7 @@ export default function MarketplacePage() {
             value={maxPrice}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
             aria-label="Maximum price"
-            className="accent-[var(--primary)]"
+            className="accent-[var(--accent)]"
           />
         </label>
       </div>
@@ -107,16 +109,22 @@ export default function MarketplacePage() {
               <Link
                 key={l.id}
                 href={`/marketplace/${l.id}`}
-                className="flex flex-col items-center rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-foreground/25"
+                className="flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-strong"
               >
-                <CardSlab card={l.card} size="md" interactive />
-                <p className="mt-3 w-full truncate text-center text-sm font-semibold">
-                  {l.card.name}
-                </p>
-                <p className="font-mono text-base font-bold">{gbp(l.priceGBP)}</p>
-                <p className="text-xs text-muted">
-                  @{l.sellerUsername} · {relativeTime(l.listedAt)}
-                </p>
+                <div className="flex justify-center bg-surface p-4">
+                  <CardSlab card={l.card} size="md" interactive glow={false} />
+                </div>
+                <div className="border-t border-hairline bg-surface-alt px-3 py-3">
+                  <p className="truncate text-sm font-semibold text-primary">
+                    {l.card.name}
+                  </p>
+                  <p className="font-mono text-base font-bold text-primary">
+                    {money(l.priceGBP)}
+                  </p>
+                  <p className="text-xs text-secondary">
+                    @{l.sellerUsername} · {relativeTime(l.listedAt)}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -141,13 +149,13 @@ function Select({
 }) {
   const id = `mkt-${label.toLowerCase().replace(/\s/g, "-")}`;
   return (
-    <label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold text-muted">
+    <label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold text-secondary">
       {label}
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-sm text-foreground"
+        className="rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-sm text-primary"
       >
         {options.map((o) => (
           <option key={o} value={o}>

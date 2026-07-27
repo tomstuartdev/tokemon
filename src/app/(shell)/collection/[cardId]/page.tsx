@@ -12,7 +12,9 @@ import {
 import { getProfile } from "@/lib/api/auth";
 import type { OwnedCard } from "@/lib/mock/db";
 import { useHydratedSession } from "@/lib/store/session";
-import { gbp, shortDate } from "@/lib/format";
+import { shortDate } from "@/lib/format";
+import { convertFromUsd, convertToUsd, useCurrency } from "@/lib/store/currency";
+import { useMoney } from "@/lib/use-money";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
 import { ConfirmModal } from "@/components/confirm-modal";
@@ -41,6 +43,8 @@ export default function OwnedCardPage({
 }: {
   params: Promise<{ cardId: string }>;
 }) {
+  const money = useMoney();
+  const currency = useCurrency((s) => s.currency);
   const { cardId } = use(params);
   const router = useRouter();
   const { user, hydrated, patchUser } = useHydratedSession();
@@ -85,7 +89,7 @@ export default function OwnedCardPage({
       const { creditedGBP } = await sellBack(card.id);
       const fresh = await getProfile();
       if (fresh) patchUser({ balanceGBP: fresh.balanceGBP });
-      toast(`${gbp(creditedGBP)} credited instantly.`, {
+      toast(`${money(creditedGBP)} credited instantly.`, {
         action: { label: "Open another pack", href: "/pokeballs" },
       });
       router.push("/collection");
@@ -98,18 +102,19 @@ export default function OwnedCardPage({
 
   async function doList() {
     if (!card) return;
-    const price = Number(listPrice);
-    if (!price || price <= 0) {
+    const priceDisplay = Number(listPrice);
+    if (!priceDisplay || priceDisplay <= 0) {
       toast("Enter a valid price.", { tone: "error" });
       return;
     }
+    const priceUsd = +convertToUsd(priceDisplay, currency).toFixed(2);
     setBusy(true);
     // optimistic
     setCard({ ...card, status: "listed" });
     setModal(null);
     try {
-      await listCard(card.id, price);
-      toast(`${card.name} listed for ${gbp(price)}.`, {
+      await listCard(card.id, priceUsd);
+      toast(`${card.name} listed for ${money(priceUsd)}.`, {
         action: { label: "View marketplace", href: "/marketplace" },
       });
     } catch (e) {
@@ -142,16 +147,16 @@ export default function OwnedCardPage({
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/collection" className="text-sm font-semibold text-muted hover:text-foreground">
+      <Link href="/collection" className="text-sm font-semibold text-secondary hover:text-primary">
         ← My Collection
       </Link>
 
       <div className="mt-6 grid items-start gap-10 md:grid-cols-[auto_1fr]">
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex w-full flex-col items-center gap-4 md:w-auto md:items-start">
           <CardSlab card={card} size="hero" showStatus />
           <button
             onClick={() => setShowShare((s) => !s)}
-            className="text-sm font-semibold text-primary hover:underline"
+            className="text-sm font-semibold text-link hover:underline"
           >
             {showShare ? "Hide share image" : "Share this card"}
           </button>
@@ -162,52 +167,52 @@ export default function OwnedCardPage({
           <h1 className="font-display text-3xl font-extrabold tracking-tight">
             {card.name}
           </h1>
-          <p className="mt-1 text-muted">
+          <p className="mt-1 text-secondary">
             {card.set} · {card.gradeCompany} {card.grade}
           </p>
 
           <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-muted">
+            <div className="rounded-xl border border-hairline bg-surface p-4">
+              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
                 Vault serial
               </dt>
               <dd className="mt-1 font-mono font-bold">{card.serial}</dd>
             </div>
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-muted">
+            <div className="rounded-xl border border-hairline bg-surface p-4">
+              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
                 Provenance
               </dt>
               <dd className="mt-1">
                 {card.provenance} · {shortDate(card.acquiredAt)}
               </dd>
             </div>
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-muted">
+            <div className="rounded-xl border border-hairline bg-surface p-4">
+              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
                 Estimated value
               </dt>
               <dd className="mt-1 font-mono text-lg font-bold">
-                {gbp(card.estimatedValueGBP)}
+                {money(card.estimatedValueGBP)}
               </dd>
             </div>
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-muted">
+            <div className="rounded-xl border border-hairline bg-surface p-4">
+              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
                 Instant buyback
               </dt>
               <dd className="mt-1 font-mono text-lg font-bold text-primary">
-                {gbp(card.buybackOfferGBP)}
+                {money(card.buybackOfferGBP)}
               </dd>
             </div>
           </dl>
 
-          <div className="mt-4 rounded-xl border border-line bg-surface p-4">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-muted">
+          <div className="mt-4 rounded-xl border border-hairline bg-surface p-4">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-secondary">
               30-day value
             </p>
             <Sparkline points={history} showAxis />
           </div>
 
           {pendingRedemption && (
-            <p className="mt-4 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
+            <p className="mt-4 rounded-xl border border-strong bg-surface-alt px-4 py-3 text-sm text-secondary">
               Redemption in progress — tracking ref{" "}
               <span className="font-mono font-bold">{card.trackingRef}</span>.
               The card ships within 5–10 working days.
@@ -218,14 +223,14 @@ export default function OwnedCardPage({
             <button
               onClick={() => setModal("sell")}
               disabled={!vaulted}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
+              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-accent-text-on disabled:opacity-50"
             >
-              Sell back {gbp(card.buybackOfferGBP)}
+              Sell back {money(card.buybackOfferGBP)}
             </button>
             {listed ? (
               <button
                 onClick={() => setModal("delist")}
-                className="rounded-xl border border-line px-5 py-2.5 text-sm font-bold hover:bg-surface-raised"
+                className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt"
               >
                 Delist
               </button>
@@ -233,7 +238,7 @@ export default function OwnedCardPage({
               <button
                 onClick={() => setModal("list")}
                 disabled={!vaulted}
-                className="rounded-xl border border-line px-5 py-2.5 text-sm font-bold hover:bg-surface-raised disabled:opacity-50"
+                className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt disabled:opacity-50"
               >
                 List on marketplace
               </button>
@@ -241,7 +246,7 @@ export default function OwnedCardPage({
             <Link
               href={`/redeem/${card.id}`}
               aria-disabled={!vaulted}
-              className={`rounded-xl border border-line px-5 py-2.5 text-sm font-bold hover:bg-surface-raised ${
+              className={`rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt ${
                 !vaulted ? "pointer-events-none opacity-50" : ""
               }`}
             >
@@ -254,15 +259,15 @@ export default function OwnedCardPage({
       <ConfirmModal
         open={modal === "sell"}
         title="Instant sell-back"
-        confirmLabel={`Sell for ${gbp(card.buybackOfferGBP)}`}
+        confirmLabel={`Sell for ${money(card.buybackOfferGBP)}`}
         busy={busy}
         onConfirm={doSell}
         onClose={() => setModal(null)}
       >
         <p>
-          <strong className="text-foreground">{card.name}</strong> leaves your
+          <strong className="text-primary">{card.name}</strong> leaves your
           vault and{" "}
-          <strong className="text-foreground">{gbp(card.buybackOfferGBP)}</strong>{" "}
+          <strong className="text-primary">{money(card.buybackOfferGBP)}</strong>{" "}
           is credited instantly. This can&apos;t be undone.
         </p>
       </ConfirmModal>
@@ -277,7 +282,7 @@ export default function OwnedCardPage({
       >
         <div className="space-y-3">
           <label htmlFor="detail-list-price" className="block text-xs font-bold uppercase tracking-wider">
-            Your price (GBP)
+            Your price ({currency})
           </label>
           <input
             id="detail-list-price"
@@ -286,13 +291,13 @@ export default function OwnedCardPage({
             step="0.01"
             value={listPrice}
             onChange={(e) => setListPrice(e.target.value)}
-            placeholder={String(card.estimatedValueGBP)}
-            className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 font-mono text-sm text-foreground outline-none focus:border-primary"
+            placeholder={String(+convertFromUsd(card.estimatedValueGBP, currency).toFixed(2))}
+            className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 font-mono text-sm text-primary outline-none focus:border-accent"
           />
           <p className="text-xs">
-            Suggested: {gbp(card.estimatedValueGBP)} · Fee preview:{" "}
+            Suggested: {money(card.estimatedValueGBP)} · Fee preview:{" "}
             {listPrice && Number(listPrice) > 0
-              ? `${gbp(Number(listPrice) * 0.05)} (5%)`
+              ? `${money(convertToUsd(Number(listPrice) * 0.05, currency))} (5%)`
               : "5% of sale price"}
           </p>
         </div>
@@ -307,7 +312,7 @@ export default function OwnedCardPage({
         onConfirm={doDelist}
         onClose={() => setModal(null)}
       >
-        <p>Remove <strong className="text-foreground">{card.name}</strong> from the marketplace and return it to your vault.</p>
+        <p>Remove <strong className="text-primary">{card.name}</strong> from the marketplace and return it to your vault.</p>
       </ConfirmModal>
     </div>
   );

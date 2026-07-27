@@ -74,7 +74,7 @@ function AuthInner() {
         <p className="font-display text-xl font-bold">
           Creating your vault wallet…
         </p>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-secondary">
           Setting up secure custody for your cards.
         </p>
       </main>
@@ -89,8 +89,8 @@ function AuthInner() {
           <span className="font-display text-xl font-extrabold">Tokemon</span>
         </Link>
 
-        <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-surface-raised p-1" role="tablist">
+        <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
+          <div className="mb-6 grid grid-cols-2 rounded-xl bg-surface-alt p-1" role="tablist">
             {(["signup", "login"] as const).map((m) => (
               <button
                 key={m}
@@ -101,7 +101,7 @@ function AuthInner() {
                   setError(null);
                 }}
                 className={`rounded-lg py-2 text-sm font-bold transition-colors ${
-                  mode === m ? "bg-primary text-primary-foreground" : "text-muted"
+                  mode === m ? "bg-accent text-accent-text-on" : "text-secondary"
                 }`}
               >
                 {m === "signup" ? "Sign up" : "Log in"}
@@ -126,7 +126,7 @@ function AuthInner() {
             )}
 
             {error && (
-              <p role="alert" className="rounded-lg border border-poke-red/40 bg-poke-red/10 px-3 py-2 text-sm text-poke-red">
+              <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
                 {error}
               </p>
             )}
@@ -134,13 +134,13 @@ function AuthInner() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground transition-transform hover:scale-[1.01] disabled:opacity-60"
+              className="w-full rounded-xl bg-accent py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.01] disabled:opacity-60"
             >
               {busy ? "Working…" : mode === "signup" ? "Create account" : "Log in"}
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-muted">
+          <div className="my-5 flex items-center gap-3 text-xs text-secondary">
             <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
           </div>
 
@@ -150,7 +150,7 @@ function AuthInner() {
                 key={provider}
                 disabled
                 title="Coming soon"
-                className="rounded-xl border border-line py-2.5 text-sm font-semibold text-muted opacity-60"
+                className="rounded-xl border border-hairline py-2.5 text-sm font-semibold text-secondary opacity-60"
               >
                 {provider}
               </button>
@@ -158,7 +158,7 @@ function AuthInner() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-muted">
+        <p className="mt-6 text-center text-xs text-secondary">
           Mock auth — no real credentials are stored. 18+ only.
         </p>
       </div>
@@ -177,15 +177,15 @@ function Field({
   const id = `field-${props.name}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-secondary">
         {label}
       </label>
       <input
         id={id}
         {...props}
-        className="w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-primary"
+        className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-accent"
       />
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-secondary">{hint}</p>}
     </div>
   );
 }

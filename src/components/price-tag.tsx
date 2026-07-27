@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { gbp } from "@/lib/format";
+import { useCurrency } from "@/lib/store/currency";
+import { money } from "@/lib/format";
 
-/** Mono-font GBP price, optionally counting up on mount. */
+/** Mono-font price, optionally counting up on mount. Values are USD internally. */
 export function PriceTag({
   value,
   countUp = false,
@@ -16,29 +17,38 @@ export function PriceTag({
   className?: string;
   duration?: number;
 }) {
+  const currency = useCurrency((s) => s.currency);
+  const hydrate = useCurrency((s) => s.hydrate);
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(countUp && !reduced ? 0 : value);
+  const [progress, setProgress] = useState(countUp && !reduced ? 0 : 1);
   const raf = useRef<number>(0);
 
   useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  useEffect(() => {
     if (!countUp || reduced) {
-      setDisplay(value);
+      setProgress(1);
       return;
     }
+    setProgress(0);
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(value * eased);
+      setProgress(1 - Math.pow(1 - t, 3));
       if (t < 1) raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf.current);
-  }, [value, countUp, duration, reduced]);
+  }, [value, countUp, duration, reduced, currency]);
 
   return (
     <span className={`font-mono tabular-nums ${className}`}>
-      {gbp(display, { decimals: value % 1 === 0 ? 0 : 2 })}
+      {money(value * progress, {
+        currency,
+        decimals: value % 1 === 0 ? 0 : 2,
+      })}
     </span>
   );
 }
