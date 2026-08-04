@@ -192,7 +192,7 @@ function CheckoutInner() {
               </div>
             ) : (
               <p className="text-sm text-secondary">
-                {money(total)} will be taken from your Tokemon balance of{" "}
+                {money(total)} will be taken from your Catcha balance of{" "}
                 <span className="font-mono font-bold text-primary">{money(user.balanceGBP)}</span>.
               </p>
             )}

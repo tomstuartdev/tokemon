@@ -35,7 +35,7 @@ export function PackArt({
     >
       <div className="flex h-full flex-col items-center justify-between rounded-xl border border-accent-text-on/30 p-4">
         <span className="rounded bg-overlay px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-widest text-accent-text-on">
-          Tokemon
+          Catcha
         </span>
         <PokeballMark className="h-1/3 w-1/3" />
         <span className="rounded bg-overlay px-1.5 py-0.5 text-center font-display text-sm font-extrabold uppercase leading-tight text-accent-text-on">

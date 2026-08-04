@@ -106,7 +106,7 @@ export default function RipPage({
         href="/"
         className="absolute left-5 top-5 z-20 flex items-center gap-2 text-sm font-semibold text-secondary hover:text-primary"
       >
-        <PokeballMark className="h-5 w-5" /> Tokemon
+        <PokeballMark className="h-5 w-5" /> Catcha
       </Link>
       {totalPacks > 1 && stage !== "loading" && (
         <p className="absolute right-5 top-5 z-20 font-mono text-sm text-secondary">

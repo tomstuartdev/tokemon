@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, use, useCallback, useEffect, useState } from "react";
-import type { Pack, Pull, TokemonEvent } from "@/types";
+import type { Pack, Pull, CatchaEvent } from "@/types";
 import { getEvent } from "@/lib/api/community";
 import { getPacks } from "@/lib/api/packs";
 import { getPulls } from "@/lib/api/pulls";
@@ -19,7 +19,7 @@ export default function EventPage({
 }) {
   const money = useMoney();
   const { slug } = use(params);
-  const [event, setEvent] = useState<TokemonEvent | null>(null);
+  const [event, setEvent] = useState<CatchaEvent | null>(null);
   const [packs, setPacks] = useState<Pack[] | null>(null);
   const [topPulls, setTopPulls] = useState<Pull[]>([]);
   const [error, setError] = useState<string | null>(null);

@@ -1,4 +1,4 @@
-# Tokemon
+# Catcha
 
 Tokenised Pokémon card marketplace UI — buy Pokéballs, rip them open, vault graded cards, sell back instantly, list on the marketplace, or redeem for physical shipping.
 
@@ -41,7 +41,7 @@ Open [http://localhost:3001](http://localhost:3001).
 3. Checkout — use any card number **not** ending in `0000`  
 4. Rip → sell back or keep → `/collection` → list on marketplace  
 
-Session and vault state persist in the browser (`sessionStorage` / `localStorage`). Display currency defaults to **USD**; switch USD / GBP / EUR from the sidebar or top bar (stored as `tokemon-currency`).
+Session and vault state persist in the browser (`sessionStorage` / `localStorage`). Display currency defaults to **USD**; switch USD / GBP / EUR from the sidebar or top bar (stored as `catcha-currency`).
 
 ## Project layout
 

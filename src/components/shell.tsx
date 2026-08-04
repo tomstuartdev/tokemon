@@ -46,7 +46,7 @@ export function AnnouncementBanner() {
   const [dismissed, setDismissed] = useState<boolean | null>(null);
   useEffect(() => {
     try {
-      setDismissed(sessionStorage.getItem("tokemon-rip-ticker") === "1");
+      setDismissed(sessionStorage.getItem("catcha-rip-ticker") === "1");
     } catch {
       setDismissed(false);
     }
@@ -61,7 +61,7 @@ export function AnnouncementBanner() {
         onClick={() => {
           setDismissed(true);
           try {
-            sessionStorage.setItem("tokemon-rip-ticker", "1");
+            sessionStorage.setItem("catcha-rip-ticker", "1");
           } catch {
             /* fine */
           }
@@ -264,7 +264,7 @@ export function TopBar() {
           <Link href="/" className="flex items-center gap-2.5 md:px-3.5">
             <PokeballMark className="h-7 w-7 shrink-0" />
             <span className="font-display text-lg font-extrabold tracking-tight">
-              Tokemon
+              Catcha
             </span>
           </Link>
         </div>
@@ -381,7 +381,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-6 py-10 text-sm text-secondary sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <PokeballMark className="h-5 w-5" />
-          <span className="font-display font-bold text-primary">Tokemon</span>
+          <span className="font-display font-bold text-primary">Catcha</span>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
           <Link href="/how-it-works" className="hover:text-primary">How it works</Link>
@@ -390,7 +390,7 @@ export function Footer() {
           <Link href="#" className="hover:text-primary">Privacy</Link>
           <Link href="#" className="hover:text-primary">Support</Link>
         </nav>
-        <p>© {new Date().getFullYear()} Tokemon · 18+</p>
+        <p>© {new Date().getFullYear()} Catcha · 18+</p>
       </div>
     </footer>
   );

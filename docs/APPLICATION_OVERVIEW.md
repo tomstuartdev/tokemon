@@ -1,4 +1,4 @@
-# Tokemon — Application Overview for Backend Work
+# Catcha — Application Overview for Backend Work
 
 > **Audience:** Claude / Cursor agents building the live backend.  
 > **Current state:** Frontend-only Next.js app with a typed mock API layer. No real auth, payments, database, vault, or wallets yet.  
@@ -8,7 +8,7 @@
 
 ## 1. Product (one paragraph)
 
-Tokemon is a tokenised Pokémon card platform. Users buy digital **Pokéballs** (packs), rip them in an animated reveal, and receive **tokenised cards** backed by real graded slabs held in a vault. Cards can be kept, sold back instantly (~85% of estimated value → balance credit), listed on a peer marketplace, or redeemed for physical shipping. There is also a consignment flow (“Submit my cards”), live pulls feed, events, and leaderboard.
+Catcha is a tokenised Pokémon card platform. Users buy digital **Pokéballs** (packs), rip them in an animated reveal, and receive **tokenised cards** backed by real graded slabs held in a vault. Cards can be kept, sold back instantly (~85% of estimated value → balance credit), listed on a peer marketplace, or redeemed for physical shipping. There is also a consignment flow (“Submit my cards”), live pulls feed, events, and leaderboard.
 
 **Stack today:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind 4 + Framer Motion + Zustand. Dev server conventionally on port **3001**.
 
@@ -90,7 +90,7 @@ Defined in `src/types/index.ts`:
 | `Order` | `pack_purchase` \| `marketplace_buy` \| `buyback` \| `redemption` |
 | `UserProfile` | id, username, email, `balanceGBP` |
 | `RipState` | Per-order reveal queue: pre-rolled `cardIds`, `revealedCount`, `pullIds` |
-| `TokemonEvent` | Timed pack drops |
+| `CatchaEvent` | Timed pack drops |
 | `Submission` | Consignment ref + stage pipeline |
 | `LeaderboardEntry` / `HomeStats` | Aggregates |
 
@@ -168,10 +168,10 @@ All under `src/lib/api/`. Errors use `ApiError` (`not_found` | `unauthorized` | 
 
 | Store / key | Purpose | Live replacement |
 |-------------|---------|------------------|
-| Zustand `useSession` + `sessionStorage` (`tokemon-session`) | Mock logged-in user | Real session cookie / JWT; hydrate from `getProfile` |
-| `localStorage` `tokemon-db-v1` | Entire mutable mock DB | **Delete** — becomes Postgres/Supabase |
-| `localStorage` `tokemon-theme` | Light/dark preference | Keep client-side |
-| `sessionStorage` `tokemon-banner` | Announcement dismiss | Keep / optional user prefs |
+| Zustand `useSession` + `sessionStorage` (`catcha-session`) | Mock logged-in user | Real session cookie / JWT; hydrate from `getProfile` |
+| `localStorage` `catcha-db-v1` | Entire mutable mock DB | **Delete** — becomes Postgres/Supabase |
+| `localStorage` `catcha-theme` | Light/dark preference | Keep client-side |
+| `sessionStorage` `catcha-banner` | Announcement dismiss | Keep / optional user prefs |
 | Zustand toasts | Ephemeral UI | Keep |
 
 ---

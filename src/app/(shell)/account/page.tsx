@@ -75,7 +75,7 @@ function AccountInner() {
         {tab === "settings" && <SettingsTab onDeleted={() => {
           signOut();
           try {
-            localStorage.removeItem("tokemon-db-v1");
+            localStorage.removeItem("catcha-db-v1");
           } catch { /* fine */ }
           toast("Account deleted. See you around, trainer.");
           router.push("/");

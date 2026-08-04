@@ -86,7 +86,7 @@ function AuthInner() {
       <div className="w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
           <PokeballMark className="h-8 w-8" />
-          <span className="font-display text-xl font-extrabold">Tokemon</span>
+          <span className="font-display text-xl font-extrabold">Catcha</span>
         </Link>
 
         <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
@@ -121,7 +121,7 @@ function AuthInner() {
                 name="dob"
                 type="date"
                 required
-                hint="You must be 18 or over to use Tokemon."
+                hint="You must be 18 or over to use Catcha."
               />
             )}
 

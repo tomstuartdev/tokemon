@@ -5,7 +5,7 @@ import type {
   Pack,
   Pull,
   Rarity,
-  TokemonEvent,
+  CatchaEvent,
 } from "@/types";
 import { CARD_IMAGES } from "@/lib/mock/card-images";
 
@@ -277,7 +277,7 @@ export const PACKS: Pack[] = [
 
 const DAY = 86_400_000;
 
-export function buildEvents(): TokemonEvent[] {
+export function buildEvents(): CatchaEvent[] {
   const now = Date.now();
   return [
     {

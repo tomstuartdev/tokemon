@@ -31,7 +31,7 @@ export function ThemeToggle() {
     const next = (theme ?? effectiveTheme()) === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try {
-      localStorage.setItem("tokemon-theme", next);
+      localStorage.setItem("catcha-theme", next);
     } catch {
       /* storage unavailable — theme still toggles */
     }

@@ -15,7 +15,7 @@ export async function signUp(input: {
     throw new ApiError("Please enter your date of birth", "invalid");
   }
   if (age < 18) {
-    throw new ApiError("You must be 18 or over to use Tokemon", "invalid");
+    throw new ApiError("You must be 18 or over to use Catcha", "invalid");
   }
   const user: UserProfile = {
     id: uid("user"),

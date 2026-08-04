@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import type { UserProfile } from "@/types";
 
-const KEY = "tokemon-session";
+const KEY = "catcha-session";
 
 interface SessionState {
   user: UserProfile | null;

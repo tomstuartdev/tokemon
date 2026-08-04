@@ -80,7 +80,7 @@ export default function CampaignPage({
       <header className="flex items-center justify-between px-5 py-4">
         <span className="flex items-center gap-2">
           <PokeballMark className="h-6 w-6" />
-          <span className="font-display font-extrabold">Tokemon</span>
+          <span className="font-display font-extrabold">Catcha</span>
         </span>
         <div className="flex items-center gap-3">
           <CurrencySelect compact />
@@ -186,7 +186,7 @@ export default function CampaignPage({
           ))}
         </div>
         <p className="mt-6 text-center text-xs text-secondary">
-          Tokemon is 18+. Not affiliated with The Pokémon Company.
+          Catcha is 18+. Not affiliated with The Pokémon Company.
         </p>
       </section>
 

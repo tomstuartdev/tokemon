@@ -114,7 +114,7 @@ export default function PackDetailPage({
           )}
 
           <p className="mt-4 text-xs text-secondary">
-            18+ only. Every card is backed by a graded card in the Tokemon
+            18+ only. Every card is backed by a graded card in the Catcha
             vault.{" "}
             <Link href="/how-it-works#odds" className="text-link hover:underline">
               How fairness works

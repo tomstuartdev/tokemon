@@ -11,7 +11,7 @@ const bodyFont = Google_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Tokemon — Tokenised Pokémon Card Marketplace",
+  title: "Catcha — Tokenised Pokémon Card Marketplace",
   description:
     "Buy Pokéballs, rip them open and pull tokenised cards backed by real graded cards in a vault. Keep, sell back, trade or redeem.",
 };
@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 /** Applies a persisted theme before first paint. When unset, CSS follows
  *  prefers-color-scheme via :root:not([data-theme]). */
-const themeInitScript = `try{var t=localStorage.getItem("tokemon-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+const themeInitScript = `try{var t=localStorage.getItem("catcha-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 
 export default function RootLayout({
   children,

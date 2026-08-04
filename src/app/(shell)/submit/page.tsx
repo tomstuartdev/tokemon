@@ -98,7 +98,7 @@ export default function SubmitPage() {
     <div className="mx-auto max-w-3xl">
       {/* explainer hero */}
       <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-        Turn your cards into Tokemon
+        Turn your cards into Catcha
       </h1>
       <p className="mt-3 text-lg text-secondary">
         Submit your graded cards, ship them to the vault, and trade them as

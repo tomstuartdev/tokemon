@@ -40,7 +40,7 @@ interface DbState {
   txns: BalanceTxn[];
 }
 
-const KEY = "tokemon-db-v1";
+const KEY = "catcha-db-v1";
 
 const EMPTY: DbState = {
   user: null,

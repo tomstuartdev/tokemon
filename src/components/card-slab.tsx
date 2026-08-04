@@ -28,7 +28,7 @@ export function rarityColor(rarity: Card["rarity"]): string {
   return `var(--rarity-${rarity})`;
 }
 
-/** The atomic visual unit of Tokemon: a graded card slab. */
+/** The atomic visual unit of Catcha: a graded card slab. */
 export function CardSlab({
   card,
   size = "md",

@@ -71,7 +71,7 @@ export interface LeaderboardEntry {
   joinedAt: string;
 }
 
-export interface TokemonEvent {
+export interface CatchaEvent {
   id: string;
   slug: string;
   name: string;

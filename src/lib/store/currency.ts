@@ -21,7 +21,7 @@ const FROM_USD: Record<CurrencyCode, number> = {
   EUR: 0.92,
 };
 
-const KEY = "tokemon-currency";
+const KEY = "catcha-currency";
 
 interface CurrencyState {
   currency: CurrencyCode;

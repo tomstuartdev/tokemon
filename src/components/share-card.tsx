@@ -140,7 +140,7 @@ export function ShareCardGenerator({
     ctx.textAlign = "center";
     ctx.fillStyle = textPrimary;
     ctx.font = "800 64px system-ui, sans-serif";
-    ctx.fillText("PULLED ON TOKEMON", W / 2, 150);
+    ctx.fillText("PULLED ON CATCHA", W / 2, 150);
     ctx.fillStyle = textSecondary;
     ctx.font = "600 34px system-ui, sans-serif";
     ctx.fillText(`@${username}`, W / 2, 205);
@@ -150,7 +150,7 @@ export function ShareCardGenerator({
     ctx.fillText(money(card.estimatedValueGBP), W / 2, sy + slabH + 110);
     ctx.fillStyle = textSecondary;
     ctx.font = "600 28px system-ui, sans-serif";
-    ctx.fillText("ESTIMATED VALUE · TOKEMON.APP", W / 2, sy + slabH + 160);
+    ctx.fillText("ESTIMATED VALUE · CATCHA.APP", W / 2, sy + slabH + 160);
   }, [card, username, money]);
 
   useEffect(() => {
@@ -165,7 +165,7 @@ export function ShareCardGenerator({
     if (!canvas) return;
     try {
       const a = document.createElement("a");
-      a.download = `tokemon-pull-${card.name.toLowerCase().replace(/\s+/g, "-")}.png`;
+      a.download = `catcha-pull-${card.name.toLowerCase().replace(/\s+/g, "-")}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     } catch {
@@ -179,11 +179,11 @@ export function ShareCardGenerator({
     try {
       canvas.toBlob(async (blob) => {
         if (!blob) return;
-        const file = new File([blob], "tokemon-pull.png", { type: "image/png" });
+        const file = new File([blob], "catcha-pull.png", { type: "image/png" });
         try {
           await navigator.share({
-            title: "My Tokemon pull",
-            text: `I just pulled ${card.name} (${card.gradeCompany} ${card.grade}) on Tokemon!`,
+            title: "My Catcha pull",
+            text: `I just pulled ${card.name} (${card.gradeCompany} ${card.grade}) on Catcha!`,
             files: [file],
           });
         } catch {

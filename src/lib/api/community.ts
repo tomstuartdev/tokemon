@@ -1,4 +1,4 @@
-import type { HomeStats, LeaderboardEntry, Submission, TokemonEvent } from "@/types";
+import type { HomeStats, LeaderboardEntry, Submission, CatchaEvent } from "@/types";
 import { buildEvents, buildLeaderboard } from "@/lib/mock/seed";
 import { loadDb, saveDb } from "@/lib/mock/db";
 import { ApiError, delay } from "./util";
@@ -17,12 +17,12 @@ export async function getLeaderboard(
   return entries;
 }
 
-export async function getEvents(): Promise<TokemonEvent[]> {
+export async function getEvents(): Promise<CatchaEvent[]> {
   await delay();
   return buildEvents();
 }
 
-export async function getEvent(slug: string): Promise<TokemonEvent> {
+export async function getEvent(slug: string): Promise<CatchaEvent> {
   await delay();
   const event = buildEvents().find((e) => e.slug === slug);
   if (!event) throw new ApiError("Event not found", "not_found");

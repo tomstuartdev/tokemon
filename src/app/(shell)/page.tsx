@@ -25,7 +25,7 @@ export default function HomePage() {
 
   useEffect(load, [load]);
 
-  if (error) return <ErrorBlock message="Couldn't load Tokemon." onRetry={load} />;
+  if (error) return <ErrorBlock message="Couldn't load Catcha." onRetry={load} />;
   if (!packs) return <LoadingBlock label="Loading the vault…" />;
 
   return (

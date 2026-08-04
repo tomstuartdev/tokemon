@@ -159,7 +159,7 @@ export default function RedeemPage({
                   <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                   The token is burned — the card{" "}
                   <strong>permanently leaves the vault</strong> and can no
-                  longer be sold on Tokemon.
+                  longer be sold on Catcha.
                 </li>
               </ul>
               <button

@@ -27,7 +27,7 @@ const STEPS = [
 const FAQS = [
   {
     q: "Who holds the physical cards?",
-    a: "Every tokenised card is backed 1:1 by a graded card held in Tokemon's insured vault. The vault serial on your card matches the physical slab.",
+    a: "Every tokenised card is backed 1:1 by a graded card held in Catcha's insured vault. The vault serial on your card matches the physical slab.",
   },
   {
     q: "How much does redemption cost and how long does it take?",
@@ -43,7 +43,7 @@ const FAQS = [
   },
   {
     q: "Is there an age requirement?",
-    a: "Yes. Tokemon is strictly 18+. Date of birth is checked at sign-up.",
+    a: "Yes. Catcha is strictly 18+. Date of birth is checked at sign-up.",
   },
 ];
 
@@ -51,7 +51,7 @@ export default function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
-        How Tokemon works
+        How Catcha works
       </h1>
       <p className="mt-3 text-lg text-secondary">
         Real graded cards. Real ownership. The rip is just the fun part.
