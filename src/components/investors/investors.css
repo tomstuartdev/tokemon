@@ -1,0 +1,58 @@
+/* Dataroom shell — inherits Catcha platform tokens from globals.css.
+   Keeps layout isolation without inventing a second brand palette. */
+.investors-root {
+  --inv-ink: var(--text-primary);
+  --inv-body: var(--text-secondary);
+  --inv-muted: var(--text-muted);
+  --inv-page: var(--bg-page);
+  --inv-panel: var(--bg-surface);
+  --inv-border: var(--border-hairline);
+  --inv-amber: #b45309;
+  --inv-amber-bg: color-mix(in srgb, #fcd34d 18%, var(--bg-surface));
+  --inv-amber-border: color-mix(in srgb, #fcd34d 55%, var(--border-hairline));
+  --inv-sidebar: 15rem; /* 240px — matches main shell w-60 */
+  --font-inv-display: var(--font-body), system-ui, sans-serif;
+  --font-inv-body: var(--font-body), system-ui, sans-serif;
+  --font-inv-mono: var(--font-body), system-ui, sans-serif;
+
+  color: var(--text-secondary);
+  background: var(--bg-page);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.55;
+  min-height: 100dvh;
+}
+
+.investors-root a:focus-visible,
+.investors-root button:focus-visible,
+.investors-root input:focus-visible,
+.investors-root summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Accent rule — same purple family as platform CTAs / foil */
+.investors-root .inv-accent-bar {
+  background: var(--accent);
+}
+
+.investors-root .inv-cta {
+  background: var(--accent);
+  color: var(--accent-text-on);
+}
+
+.investors-root .inv-cta:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.investors-root .inv-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .investors-root .inv-cta {
+    transition: none;
+  }
+}
