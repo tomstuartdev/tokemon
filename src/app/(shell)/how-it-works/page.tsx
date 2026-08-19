@@ -20,7 +20,7 @@ const STEPS = [
   {
     icon: VaultIcon,
     title: "Own the card",
-    body: "Keep it vaulted, sell it back instantly at 85% of estimated value, list it on the marketplace, or redeem the physical slab to your door.",
+    body: "Keep it vaulted, sell it back instantly for a stated buyback amount, list it on the marketplace, or redeem the physical slab to your door.",
   },
 ];
 
@@ -39,7 +39,7 @@ const FAQS = [
   },
   {
     q: "How does instant buyback work?",
-    a: "Every card has a standing buyback offer of roughly 85% of estimated market value. Tap sell-back and the credit hits your balance instantly.",
+    a: "Every card has a standing buyback offer shown as a concrete amount on the sell button. Tap sell-back and the credit hits your balance instantly.",
   },
   {
     q: "Is there an age requirement?",

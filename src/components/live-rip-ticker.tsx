@@ -5,12 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Pull } from "@/types";
 import { getPulls } from "@/lib/api/pulls";
-import { useMoney } from "@/lib/use-money";
 import { PokeballMark } from "./icons";
 import { rarityColor } from "./card-slab";
+import { Money } from "./money";
 
 function RipItem({ pull, inert }: { pull: Pull; inert?: boolean }) {
-  const money = useMoney();
   const { card } = pull;
 
   return (
@@ -51,8 +50,8 @@ function RipItem({ pull, inert }: { pull: Pull; inert?: boolean }) {
         >
           {card.gradeCompany} {card.grade}
         </span>
-        <span className="font-mono text-[11px] font-semibold text-secondary">
-          {money(card.estimatedValueGBP)}
+        <span className="text-[11px] font-semibold text-secondary">
+          <Money value={card.estimatedValueGBP} />
         </span>
         <span className="text-[11px] text-muted">@{pull.username}</span>
       </span>

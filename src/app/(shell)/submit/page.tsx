@@ -102,7 +102,7 @@ export default function SubmitPage() {
       </h1>
       <p className="mt-3 text-lg text-secondary">
         Submit your graded cards, ship them to the vault, and trade them as
-        tokens — or cash out to buyers worldwide.
+        tokens — or sell to buyers worldwide.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -120,10 +120,10 @@ export default function SubmitPage() {
         ))}
       </div>
 
-      {/* payout terms */}
-      <section className="mt-12" aria-label="Payout terms">
+      {/* seller fee schedule */}
+      <section className="mt-12" aria-label="Seller fee schedule">
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
-          Payout terms
+          Seller fee schedule
         </h2>
         <div className="overflow-x-auto rounded-2xl border border-hairline">
           <table className="w-full text-sm">
@@ -133,7 +133,7 @@ export default function SubmitPage() {
                 ["Grading handling", "None — already-graded cards only"],
                 ["Verification & vaulting", "Free"],
                 ["Time to live", "5–7 working days after arrival"],
-                ["Payout", "Instant balance credit on sale; withdraw any time"],
+                ["Sale credit", "Instant balance credit on sale; withdraw any time"],
               ].map(([k, v]) => (
                 <tr key={k} className="border-b border-hairline last:border-0">
                   <td className="px-4 py-3 font-semibold">{k}</td>

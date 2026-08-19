@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Pack } from "@/types";
 import { getPacks } from "@/lib/api/packs";
 import { getEvents } from "@/lib/api/community";
 import { PackTile } from "@/components/pack";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
-import { useMoney } from "@/lib/use-money";
+import { Money } from "@/components/money";
 
 type Filter = "all" | "live" | "under25" | "chase";
 
 export default function PokeballsPage() {
-  const money = useMoney();
-  const FILTERS: { id: Filter; label: string }[] = [
+  const FILTERS: { id: Filter; label: ReactNode }[] = [
     { id: "all", label: "All" },
     { id: "live", label: "Live events" },
-    { id: "under25", label: `Under ${money(25)}` },
+    { id: "under25", label: <>Under <Money value={25} /></> },
     { id: "chase", label: "Chase heavy" },
   ];
   const [packs, setPacks] = useState<Pack[] | null>(null);

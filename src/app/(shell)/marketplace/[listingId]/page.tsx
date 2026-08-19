@@ -7,8 +7,8 @@ import type { Listing } from "@/types";
 import { getListing } from "@/lib/api/listings";
 import { useHydratedSession } from "@/lib/store/session";
 import { relativeTime, shortDate } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { Sparkline } from "@/components/sparkline";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
@@ -29,7 +29,6 @@ export default function ListingPage({
 }: {
   params: Promise<{ listingId: string }>;
 }) {
-  const money = useMoney();
   const { listingId } = use(params);
   const router = useRouter();
   const { user } = useHydratedSession();
@@ -80,9 +79,11 @@ export default function ListingPage({
             {relativeTime(listing.listedAt)}
           </p>
 
-          <p className="mt-6 font-mono text-4xl font-bold">{money(listing.priceGBP)}</p>
+          <p className="mt-6 text-4xl font-bold">
+            <Money value={listing.priceGBP} />
+          </p>
           <p className="mt-1 text-xs text-secondary">
-            Estimated value {money(listing.card.estimatedValueGBP)}
+            Estimated value <Money value={listing.card.estimatedValueGBP} />
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -98,7 +99,7 @@ export default function ListingPage({
                 onClick={() => router.push(buyHref)}
                 className="rounded-xl bg-accent px-8 py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.02]"
               >
-                Buy now — {money(listing.priceGBP)}
+                Buy now — <Money value={listing.priceGBP} />
               </button>
             )}
             <button
@@ -137,7 +138,9 @@ export default function ListingPage({
                   <td className="px-4 py-3 font-mono">
                     {listing.card.gradeCompany} {c.grade}
                   </td>
-                  <td className="px-4 py-3 font-mono font-bold">{money(c.price)}</td>
+                  <td className="px-4 py-3 font-bold">
+                    <Money value={c.price} />
+                  </td>
                 </tr>
               ))}
             </tbody>

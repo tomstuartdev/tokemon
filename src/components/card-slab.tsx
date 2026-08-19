@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { Card, CardStatus } from "@/types";
-import { useMoney } from "@/lib/use-money";
+import { rarityCssVar } from "@/lib/design/rarity";
+import { MOTION, useReducedMotion } from "@/lib/design/motion";
+import { Money } from "@/components/money";
 import { PokeballMark } from "./icons";
 
 export type SlabSize = "sm" | "md" | "lg" | "hero";
@@ -24,8 +26,9 @@ const STATUS_LABEL: Partial<Record<CardStatus, string>> = {
   shipped: "Shipped",
 };
 
+/** @deprecated Prefer `rarityCssVar` from `@/lib/design/rarity`. */
 export function rarityColor(rarity: Card["rarity"]): string {
-  return `var(--rarity-${rarity})`;
+  return rarityCssVar(rarity);
 }
 
 /** The atomic visual unit of Catcha: a graded card slab. */
@@ -48,7 +51,6 @@ export function CardSlab({
 }) {
   const s = SIZES[size];
   const reduced = useReducedMotion();
-  const money = useMoney();
   const statusLabel = showStatus ? STATUS_LABEL[card.status] : undefined;
 
   return (
@@ -58,12 +60,12 @@ export function CardSlab({
           ? { scale: 1.04, rotate: -1.2, y: -4 }
           : undefined
       }
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      transition={MOTION.easing.springHover}
       className={`relative ${s.w} h-fit shrink-0 rounded-xl border border-hairline bg-surface p-1.5 ${className}`}
       style={
         glow
           ? {
-              boxShadow: `0 0 ${size === "hero" ? 44 : 18}px -2px ${rarityColor(card.rarity)}55`,
+              boxShadow: `0 0 ${size === "hero" ? 44 : 18}px -2px ${rarityCssVar(card.rarity)}55`,
             }
           : undefined
       }
@@ -109,8 +111,8 @@ export function CardSlab({
         )}
       </div>
       {showValue && (
-        <p className="mt-1.5 text-center font-mono text-xs font-semibold text-primary">
-          {money(card.estimatedValueGBP)}
+        <p className="mt-1.5 text-center text-xs font-semibold text-primary">
+          <Money value={card.estimatedValueGBP} />
         </p>
       )}
       {statusLabel && (
@@ -138,7 +140,7 @@ export function RarityGlow({
     <div
       className={className}
       style={{
-        boxShadow: `0 0 ${28 * intensity}px ${4 * intensity}px ${rarityColor(rarity)}66`,
+        boxShadow: `0 0 ${28 * intensity}px ${4 * intensity}px ${rarityCssVar(rarity)}66`,
         borderRadius: "inherit",
       }}
     >

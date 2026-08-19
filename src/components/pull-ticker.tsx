@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Pull } from "@/types";
 import { getPulls } from "@/lib/api/pulls";
 import { relativeTime } from "@/lib/format";
+import { MOTION } from "@/lib/design/motion";
 import { CardSlab } from "./card-slab";
 import { LiveDot, LoadingBlock, ErrorBlock } from "./misc";
 
@@ -77,7 +78,7 @@ export function PullTicker({
                     : { opacity: 0, x: -40, scale: 0.9 }
                 }
                 animate={{ opacity: 1, x: 0, scale: 1 }}
-                transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                transition={MOTION.easing.springSnappy}
               >
                 <Link
                   href={`/pull/${pull.id}`}

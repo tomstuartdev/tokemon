@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useHydratedSession } from "@/lib/store/session";
-import { useMoney } from "@/lib/use-money";
+import { Money } from "./money";
 import { CurrencySelect } from "./currency-select";
 import { ThemeToggle } from "./theme-toggle";
 import {
@@ -76,16 +76,15 @@ export function AnnouncementBanner() {
 
 export function AuthButtons() {
   const { user, hydrated, signOut } = useHydratedSession();
-  const money = useMoney();
   if (!hydrated) return <div className="h-9 w-36" aria-hidden />;
   if (user) {
     return (
       <div className="flex items-center gap-2">
         <Link
           href="/account?tab=balance"
-          className="rounded-lg border border-hairline px-3 py-2 font-mono text-xs font-semibold hover:bg-surface-alt"
+          className="rounded-lg border border-hairline px-3 py-2 text-xs font-semibold hover:bg-surface-alt"
         >
-          {money(user.balanceGBP)}
+          <Money value={user.balanceGBP} />
         </Link>
         <Link
           href="/account"
@@ -127,7 +126,6 @@ function AccountMenu() {
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { user, hydrated, signOut } = useHydratedSession();
-  const money = useMoney();
 
   useEffect(() => {
     setOpen(false);
@@ -212,8 +210,8 @@ function AccountMenu() {
                   className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-surface-alt"
                 >
                   <span>Balance</span>
-                  <span className="font-mono text-xs text-secondary">
-                    {money(user.balanceGBP)}
+                  <span className="text-xs text-secondary">
+                    <Money value={user.balanceGBP} />
                   </span>
                 </Link>
                 <button

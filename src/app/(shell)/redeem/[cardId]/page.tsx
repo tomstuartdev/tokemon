@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { getOwnedCard, redeemCard } from "@/lib/api/collection";
 import type { OwnedCard } from "@/lib/mock/db";
 import { useHydratedSession } from "@/lib/store/session";
+import { redeemLabel } from "@/lib/copy/register";
 
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { CheckIcon, TruckIcon } from "@/components/icons";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
@@ -26,7 +27,6 @@ export default function RedeemPage({
 }: {
   params: Promise<{ cardId: string }>;
 }) {
-  const money = useMoney();
   const { cardId } = use(params);
   const router = useRouter();
   const { user, hydrated } = useHydratedSession();
@@ -110,7 +110,7 @@ export default function RedeemPage({
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="font-display text-3xl font-extrabold tracking-tight">
-        Redeem physical card
+        {redeemLabel("heading")}
       </h1>
 
       {/* progress */}
@@ -149,7 +149,11 @@ export default function RedeemPage({
               <ul className="mt-5 space-y-3 text-sm">
                 <li className="flex items-start gap-3">
                   <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
-                  Shipping fee <strong>{money(14.99)}</strong>, tracked and insured.
+                  Shipping fee{" "}
+                  <strong>
+                    <Money value={14.99} />
+                  </strong>
+                  , tracked and insured.
                 </li>
                 <li className="flex items-start gap-3">
                   <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
@@ -227,7 +231,9 @@ export default function RedeemPage({
               </div>
               <div className="flex justify-between gap-4 border-t border-hairline pt-3">
                 <dt className="text-secondary">Shipping fee</dt>
-                <dd className="font-mono font-bold">{money(14.99)}</dd>
+                <dd className="font-bold">
+                  <Money value={14.99} />
+                </dd>
               </div>
             </dl>
             <div className="mt-6 flex justify-between">

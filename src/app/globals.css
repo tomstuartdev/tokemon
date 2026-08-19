@@ -26,12 +26,19 @@
   --toggle-off: #d9d9d7;
   --overlay: rgba(0, 0, 0, 0.5);
 
-  /* Rarity accents — same in both themes */
+  /* S1 rarity — CS grey → blue → purple → pink → gold (see lib/design/rarity.ts) */
   --rarity-common: #6b7688;
-  --rarity-uncommon: #4a9e7f;
-  --rarity-rare: #4a7bd4;
-  --rarity-ultra: #9b59d0;
+  --rarity-uncommon: #4a7bd4;
+  --rarity-rare: #9b59d0;
+  --rarity-ultra: #e45bb0;
   --rarity-chase: #e8b33d;
+
+  /* Motion tokens (mirrored in lib/design/motion.ts) */
+  --motion-fast: 150ms;
+  --motion-base: 280ms;
+  --motion-deliberate: 450ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
@@ -110,15 +117,34 @@
   --color-rarity-rare: var(--rarity-rare);
   --color-rarity-ultra: var(--rarity-ultra);
   --color-rarity-chase: var(--rarity-chase);
-  --font-sans: var(--font-body);
-  --font-display: var(--font-body);
-  --font-mono: var(--font-body);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
 body {
   background: var(--bg-page);
   color: var(--text-primary);
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display-face), var(--font-body), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono-face), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-deliberate: 0ms;
+  }
 }
 
 /* Visible keyboard focus everywhere */
@@ -177,7 +203,7 @@ body {
     ),
     linear-gradient(180deg, var(--bg-surface-alt) 0%, var(--bg-page) 100%);
   background-size: 300% 300%, 100% 100%;
-  animation: foil-sweep 9s ease-in-out infinite;
+  animation: foil-sweep 9s var(--motion-ease-standard) infinite;
 }
 
 @keyframes foil-sweep {

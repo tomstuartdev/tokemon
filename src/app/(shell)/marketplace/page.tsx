@@ -5,12 +5,11 @@ import Link from "next/link";
 import type { Listing } from "@/types";
 import { getListings, type ListingFilters } from "@/lib/api/listings";
 import { relativeTime } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
 
 export default function MarketplacePage() {
-  const money = useMoney();
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
@@ -77,7 +76,7 @@ export default function MarketplacePage() {
           }
         />
         <label className="flex items-center gap-2 text-xs font-semibold text-secondary">
-          Max {money(maxPrice)}
+          Max <Money value={maxPrice} />
           <input
             type="range"
             min={10}
@@ -118,8 +117,8 @@ export default function MarketplacePage() {
                   <p className="truncate text-sm font-semibold text-primary">
                     {l.card.name}
                   </p>
-                  <p className="font-mono text-base font-bold text-primary">
-                    {money(l.priceGBP)}
+                  <p className="text-base font-bold text-primary">
+                    <Money value={l.priceGBP} />
                   </p>
                   <p className="text-xs text-secondary">
                     @{l.sellerUsername} · {relativeTime(l.listedAt)}

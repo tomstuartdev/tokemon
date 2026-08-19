@@ -165,7 +165,7 @@ export function Content() {
           no shipping risk, reduced counterfeit exposure, 24/7 liquidity,
           transparent price discovery — is strong; traditional collectors still
           make up the bulk of volume and remain sceptical of on-chain custody.
-          Winning that cohort is the open seat {brand.name} is built for.
+          Capturing that cohort is the open seat {brand.name} is built for.
         </p>
       </section>
 
@@ -199,15 +199,15 @@ export function Content() {
         </article>
       </section>
 
-      <section aria-labelledby="winners">
+      <section aria-labelledby="category-leaders">
         <h2
-          id="winners"
+          id="category-leaders"
           className="font-[family-name:var(--font-inv-display)] text-xl font-semibold tracking-tight text-[var(--inv-ink)]"
         >
           Where {brand.name} sits
         </h2>
         <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-[var(--inv-body)]">
-          Likely winners earn trust from traditional collectors (not only crypto
+          Likely leaders earn trust from traditional collectors (not only crypto
           natives), navigate category IP carefully, build utility beyond pure
           speculation, and survive regulatory scrutiny as tokenised RWA volumes
           scale. {brand.name}&apos;s wedge versus Courtyard / Collector Crypt is

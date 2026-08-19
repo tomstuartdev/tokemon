@@ -12,8 +12,10 @@ import { useHydratedSession } from "@/lib/store/session";
 
 import { convertFromUsd, convertToUsd, useCurrency } from "@/lib/store/currency";
 import { useMoney } from "@/lib/use-money";
+import { redeemLabel } from "@/lib/copy/register";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareCardGenerator } from "@/components/share-card";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
@@ -87,7 +89,7 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
       setSold(true);
       setModal(null);
       toast(`${money(creditedGBP)} credited instantly.`, {
-        action: { label: "Re-roll: open another pack?", href: "/pokeballs" },
+        action: { label: "Rip another", href: "/pokeballs" },
       });
     } catch (e) {
       toast(e instanceof Error ? e.message : "Buyback failed.", { tone: "error" });
@@ -152,11 +154,11 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
             >
               <div>
                 <p className="font-display text-lg font-bold text-accent">
-                  Instant sell-back — {money(pull.card.buybackOfferGBP)}
+                  Instant sell-back — <Money value={pull.card.buybackOfferGBP} />
                 </p>
                 <p className="mt-0.5 text-sm text-secondary">
-                  {money(pull.card.buybackOfferGBP)} credited instantly. No fees,
-                  no waiting.
+                  <Money value={pull.card.buybackOfferGBP} /> credited instantly. No
+                  fees, no waiting.
                 </p>
               </div>
               <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
@@ -201,9 +203,12 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
               className="group flex w-full items-center justify-between rounded-2xl border border-hairline bg-surface p-5 transition-colors hover:border-primary/25"
             >
               <div>
-                <p className="font-display text-lg font-bold">Redeem physical card</p>
+                <p className="font-display text-lg font-bold">
+                  {redeemLabel("heading")}
+                </p>
                 <p className="mt-0.5 text-sm text-secondary">
-                  Ship the real slab to your door. {money(14.99)}, 5–10 working days.
+                  Ship the real slab to your door. <Money value={14.99} />, 5–10
+                  working days.
                 </p>
               </div>
               <ArrowRight className="h-5 w-5 shrink-0 text-secondary transition-transform group-hover:translate-x-1" />
@@ -212,7 +217,7 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         ) : sold ? (
           <div className="flex flex-col items-start justify-center gap-4 rounded-2xl border border-hairline bg-surface p-8">
             <p className="font-display text-xl font-bold">
-              Sold back for {money(pull.card.buybackOfferGBP)}
+              Sold back for <Money value={pull.card.buybackOfferGBP} />
             </p>
             <p className="text-sm text-secondary">
               Credit is in your balance. Fancy another rip?
@@ -230,14 +235,20 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
               @{pull.username} pulled this from {pack?.name ?? "a Pokéball"}
             </p>
             <p className="text-sm text-secondary">
-              Estimated value {money(pull.card.estimatedValueGBP)}. The same pool
-              is live right now.
+              Estimated value <Money value={pull.card.estimatedValueGBP} />. The
+              same pool is live right now.
             </p>
             <Link
               href={pack ? `/pokeballs/${pack.slug}` : "/pokeballs"}
               className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.02]"
             >
-              Grab this pack{pack ? ` — ${money(pack.priceGBP)}` : ""}
+              Grab this pack
+              {pack ? (
+                <>
+                  {" "}
+                  — <Money value={pack.priceGBP} />
+                </>
+              ) : null}
             </Link>
           </div>
         )}
@@ -255,7 +266,9 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         <p>
           <strong className="text-primary">{pull.card.name}</strong> leaves
           your vault and{" "}
-          <strong className="text-primary">{money(pull.card.buybackOfferGBP)}</strong>{" "}
+          <strong className="text-primary">
+            <Money value={pull.card.buybackOfferGBP} />
+          </strong>{" "}
           is credited to your balance instantly. This can&apos;t be undone.
         </p>
       </ConfirmModal>
@@ -284,10 +297,16 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
             className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 font-mono text-sm text-primary outline-none focus:border-accent"
           />
           <p className="text-xs">
-            Suggested: {money(suggested)} (estimated value) · Fee preview:{" "}
-            {listPrice && Number(listPrice) > 0
-              ? `${money(convertToUsd(Number(listPrice) * 0.05, currency))} (5%)`
-              : "5% of sale price"}
+            Suggested: <Money value={suggested} /> (estimated value) · Fee
+            preview:{" "}
+            {listPrice && Number(listPrice) > 0 ? (
+              <>
+                <Money value={convertToUsd(Number(listPrice) * 0.05, currency)} />{" "}
+                (5%)
+              </>
+            ) : (
+              "5% of sale price"
+            )}
           </p>
         </div>
       </ConfirmModal>

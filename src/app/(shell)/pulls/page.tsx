@@ -7,12 +7,11 @@ import type { Pull } from "@/types";
 import { getPulls, injectRandomPull } from "@/lib/api/pulls";
 import { PACKS } from "@/lib/mock/seed";
 import { relativeTime } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LiveDot, LoadingBlock } from "@/components/misc";
 
 export default function PullsPage() {
-  const money = useMoney();
   const [pulls, setPulls] = useState<Pull[] | null>(null);
   const [error, setError] = useState(false);
   const [chaseOnly, setChaseOnly] = useState(false);
@@ -122,8 +121,8 @@ export default function PullsPage() {
                           {relativeTime(pull.pulledAt)}
                         </p>
                       </div>
-                      <p className="shrink-0 font-mono text-lg font-bold">
-                        {money(pull.card.estimatedValueGBP)}
+                      <p className="shrink-0 text-lg font-bold">
+                        <Money value={pull.card.estimatedValueGBP} />
                       </p>
                     </Link>
                   </motion.li>

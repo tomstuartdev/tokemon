@@ -211,6 +211,7 @@ export const PACKS: Pack[] = [
     }),
     topHits: topHits(FL, 3),
     heroGradient: ["#f97316", "#facc15"],
+    coverImageUrl: "/pack-art/fire-and-lightning.png",
   },
   {
     id: "pack-2",
@@ -230,6 +231,7 @@ export const PACKS: Pack[] = [
     }),
     topHits: topHits(BS, 3),
     heroGradient: ["#60a5fa", "#818cf8"],
+    coverImageUrl: "/pack-art/base-set-revival.png",
     eventId: "event-1",
   },
   {
@@ -250,6 +252,7 @@ export const PACKS: Pack[] = [
     }),
     topHits: topHits(EV, 3),
     heroGradient: ["#c084fc", "#f472b6"],
+    coverImageUrl: "/pack-art/eeveelution-vault.png",
   },
   {
     id: "pack-4",
@@ -270,6 +273,7 @@ export const PACKS: Pack[] = [
     }),
     topHits: topHits(VH, 3),
     heroGradient: ["#2dd4bf", "#0ea5e9"],
+    coverImageUrl: "/pack-art/vintage-holos.png",
   },
 ];
 

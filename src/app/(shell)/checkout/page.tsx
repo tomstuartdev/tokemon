@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
+import { FormEvent, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Listing, Pack } from "@/types";
 import { getPack } from "@/lib/api/packs";
@@ -9,9 +9,9 @@ import { createPackOrder } from "@/lib/api/orders";
 import { useHydratedSession } from "@/lib/store/session";
 import { getProfile } from "@/lib/api/auth";
 
-import { useMoney } from "@/lib/use-money";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { PackArt } from "@/components/pack";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
@@ -26,7 +26,6 @@ export default function CheckoutPage() {
 type PayMethod = "card" | "balance" | "crypto";
 
 function CheckoutInner() {
-  const money = useMoney();
   const router = useRouter();
   const search = useSearchParams();
   const { user, hydrated, patchUser } = useHydratedSession();
@@ -139,15 +138,17 @@ function CheckoutInner() {
                 {pack ? `Pokéball × ${qty}` : `Listing from @${listing!.sellerUsername}`}
               </p>
               {pack && (
-                <p className="mt-1 font-mono text-sm">
-                  {qty} × {money(pack.priceGBP)}
+                <p className="mt-1 text-sm">
+                  {qty} × <Money value={pack.priceGBP} />
                 </p>
               )}
             </div>
           </div>
           <div className="mt-6 flex justify-between border-t border-hairline pt-4">
             <span className="font-semibold">Total</span>
-            <span className="font-mono text-xl font-bold">{money(total)}</span>
+            <span className="text-xl font-bold">
+              <Money value={total} />
+            </span>
           </div>
         </section>
 
@@ -157,9 +158,17 @@ function CheckoutInner() {
             {(
               [
                 { id: "card", label: "Card", disabled: false },
-                { id: "balance", label: `Balance (${money(user.balanceGBP)})`, disabled: !balanceCovers },
+                {
+                  id: "balance",
+                  label: (
+                    <>
+                      Balance (<Money value={user.balanceGBP} />)
+                    </>
+                  ),
+                  disabled: !balanceCovers,
+                },
                 { id: "crypto", label: "Crypto", disabled: true },
-              ] as { id: PayMethod; label: string; disabled: boolean }[]
+              ] as { id: PayMethod; label: ReactNode; disabled: boolean }[]
             ).map((m) => (
               <button
                 key={m.id}
@@ -192,8 +201,11 @@ function CheckoutInner() {
               </div>
             ) : (
               <p className="text-sm text-secondary">
-                {money(total)} will be taken from your Catcha balance of{" "}
-                <span className="font-mono font-bold text-primary">{money(user.balanceGBP)}</span>.
+                <Money value={total} /> will be taken from your Catcha balance of{" "}
+                <span className="font-bold text-primary">
+                  <Money value={user.balanceGBP} />
+                </span>
+                .
               </p>
             )}
 
@@ -208,7 +220,13 @@ function CheckoutInner() {
               disabled={processing}
               className="mt-6 w-full rounded-xl bg-accent py-3.5 font-bold text-accent-text-on transition-transform hover:scale-[1.01] disabled:opacity-60"
             >
-              {processing ? "Processing payment…" : `Pay ${money(total)}`}
+              {processing ? (
+                "Processing payment…"
+              ) : (
+                <>
+                  Pay <Money value={total} />
+                </>
+              )}
             </button>
             <p className="mt-3 text-center text-xs text-secondary">
               Mock checkout — no real payment is taken.

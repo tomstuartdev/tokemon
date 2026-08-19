@@ -15,8 +15,10 @@ import { useHydratedSession } from "@/lib/store/session";
 import { shortDate } from "@/lib/format";
 import { convertFromUsd, convertToUsd, useCurrency } from "@/lib/store/currency";
 import { useMoney } from "@/lib/use-money";
+import { redeemLabel } from "@/lib/copy/register";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareCardGenerator } from "@/components/share-card";
 import { Sparkline } from "@/components/sparkline";
@@ -190,16 +192,16 @@ export default function OwnedCardPage({
               <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
                 Estimated value
               </dt>
-              <dd className="mt-1 font-mono text-lg font-bold">
-                {money(card.estimatedValueGBP)}
+              <dd className="mt-1 text-lg font-bold">
+                <Money value={card.estimatedValueGBP} />
               </dd>
             </div>
             <div className="rounded-xl border border-hairline bg-surface p-4">
               <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
                 Instant buyback
               </dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-primary">
-                {money(card.buybackOfferGBP)}
+              <dd className="mt-1 text-lg font-bold text-primary">
+                <Money value={card.buybackOfferGBP} />
               </dd>
             </div>
           </dl>
@@ -225,7 +227,7 @@ export default function OwnedCardPage({
               disabled={!vaulted}
               className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-accent-text-on disabled:opacity-50"
             >
-              Sell back {money(card.buybackOfferGBP)}
+              Sell back <Money value={card.buybackOfferGBP} />
             </button>
             {listed ? (
               <button
@@ -250,7 +252,7 @@ export default function OwnedCardPage({
                 !vaulted ? "pointer-events-none opacity-50" : ""
               }`}
             >
-              Redeem physical
+              {redeemLabel("cta")}
             </Link>
           </div>
         </div>
@@ -267,7 +269,9 @@ export default function OwnedCardPage({
         <p>
           <strong className="text-primary">{card.name}</strong> leaves your
           vault and{" "}
-          <strong className="text-primary">{money(card.buybackOfferGBP)}</strong>{" "}
+          <strong className="text-primary">
+            <Money value={card.buybackOfferGBP} />
+          </strong>{" "}
           is credited instantly. This can&apos;t be undone.
         </p>
       </ConfirmModal>
@@ -295,10 +299,14 @@ export default function OwnedCardPage({
             className="w-full rounded-xl border border-hairline bg-input px-3.5 py-2.5 font-mono text-sm text-primary outline-none focus:border-accent"
           />
           <p className="text-xs">
-            Suggested: {money(card.estimatedValueGBP)} · Fee preview:{" "}
-            {listPrice && Number(listPrice) > 0
-              ? `${money(convertToUsd(Number(listPrice) * 0.05, currency))} (5%)`
-              : "5% of sale price"}
+            Suggested: <Money value={card.estimatedValueGBP} /> · Fee preview:{" "}
+            {listPrice && Number(listPrice) > 0 ? (
+              <>
+                <Money value={convertToUsd(Number(listPrice) * 0.05, currency)} /> (5%)
+              </>
+            ) : (
+              "5% of sale price"
+            )}
           </p>
         </div>
       </ConfirmModal>

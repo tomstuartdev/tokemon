@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Card } from "@/types";
-
+import { RARITY_HEX } from "@/lib/design/rarity";
 import { useMoney } from "@/lib/use-money";
 
 /** Renders a 1080×1350 share image on a canvas — the acquisition loop. */
@@ -44,11 +44,11 @@ export function ShareCardGenerator({
     ctx.fillRect(0, 0, W, H);
 
     const rarityHex: Record<Card["rarity"], string> = {
-      common: token("--rarity-common", "#6b7688"),
-      uncommon: token("--rarity-uncommon", "#4a9e7f"),
-      rare: token("--rarity-rare", "#4a7bd4"),
-      ultra: token("--rarity-ultra", "#9b59d0"),
-      chase: token("--rarity-chase", "#e8b33d"),
+      common: token("--rarity-common", RARITY_HEX.common),
+      uncommon: token("--rarity-uncommon", RARITY_HEX.uncommon),
+      rare: token("--rarity-rare", RARITY_HEX.rare),
+      ultra: token("--rarity-ultra", RARITY_HEX.ultra),
+      chase: token("--rarity-chase", RARITY_HEX.chase),
     };
     const glowColor = rarityHex[card.rarity];
     const glow = ctx.createRadialGradient(W / 2, 620, 60, W / 2, 620, 520);

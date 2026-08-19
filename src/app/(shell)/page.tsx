@@ -5,9 +5,9 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Pack } from "@/types";
 import { getPacks } from "@/lib/api/packs";
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
-import { PackTile } from "@/components/pack";
+import { Money } from "@/components/money";
+import { PackArt, PackTile } from "@/components/pack";
 import { PullTicker } from "@/components/pull-ticker";
 import { StatStrip } from "@/components/stat-strip";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
@@ -48,7 +48,6 @@ export default function HomePage() {
 }
 
 function HeroCarousel({ packs }: { packs: Pack[] }) {
-  const money = useMoney();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
@@ -94,11 +93,17 @@ function HeroCarousel({ packs }: { packs: Pack[] }) {
                 href={`/pokeballs/${pack.slug}`}
                 className="mt-7 inline-block rounded-full bg-accent px-6 py-2.5 font-semibold text-accent-text-on transition-transform hover:scale-[1.04]"
               >
-                Rip Now — {money(pack.priceGBP)}
+                Rip Now — <Money value={pack.priceGBP} />
               </Link>
             </div>
 
-            <FloatingSlabs pack={pack} />
+            {pack.coverImageUrl ? (
+              <div className="relative z-10 mx-auto hidden w-48 md:block lg:w-56">
+                <PackArt pack={pack} float />
+              </div>
+            ) : (
+              <FloatingSlabs pack={pack} />
+            )}
           </div>
         </motion.div>
       </AnimatePresence>

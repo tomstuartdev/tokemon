@@ -1,25 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { Pack } from "@/types";
 import { pct } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
+import { useReducedMotion } from "@/lib/design/motion";
 import { useState } from "react";
 import { CardSlab } from "./card-slab";
+import { Money } from "./money";
 import { ChevronDown, PokeballMark } from "./icons";
 
-/** Sealed pack render — gradient wrapper with pokéball mark. */
+/** Sealed pack render — cover art when available, else gradient + mark. */
 export function PackArt({
   pack,
   className = "",
   float = false,
 }: {
-  pack: Pick<Pack, "name" | "heroGradient">;
+  pack: Pick<Pack, "name" | "heroGradient" | "coverImageUrl">;
   className?: string;
   float?: boolean;
 }) {
   const reduced = useReducedMotion();
+  const cover = pack.coverImageUrl;
+
   return (
     <motion.div
       animate={
@@ -28,26 +31,43 @@ export function PackArt({
           : undefined
       }
       transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      className={`relative aspect-[3/4.2] rounded-2xl border border-hairline p-4 ${className}`}
-      style={{
-        background: `linear-gradient(160deg, ${pack.heroGradient[0]}, ${pack.heroGradient[1]})`,
-      }}
+      className={`relative aspect-[3/4.2] overflow-hidden rounded-2xl ${
+        cover
+          ? "border-0 bg-transparent p-0 drop-shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+          : "border border-hairline p-4"
+      } ${className}`}
+      style={
+        cover
+          ? undefined
+          : {
+              background: `linear-gradient(160deg, ${pack.heroGradient[0]}, ${pack.heroGradient[1]})`,
+            }
+      }
     >
-      <div className="flex h-full flex-col items-center justify-between rounded-xl border border-accent-text-on/30 p-4">
-        <span className="rounded bg-overlay px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-widest text-accent-text-on">
-          Catcha
-        </span>
-        <PokeballMark className="h-1/3 w-1/3" />
-        <span className="rounded bg-overlay px-1.5 py-0.5 text-center font-display text-sm font-extrabold uppercase leading-tight text-accent-text-on">
-          {pack.name}
-        </span>
-      </div>
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={cover}
+          alt={`${pack.name} pack`}
+          className="h-full w-full object-contain"
+          draggable={false}
+        />
+      ) : (
+        <div className="flex h-full flex-col items-center justify-between rounded-xl border border-accent-text-on/30 p-4">
+          <span className="rounded bg-overlay px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-widest text-accent-text-on">
+            Catcha
+          </span>
+          <PokeballMark className="h-1/3 w-1/3" />
+          <span className="rounded bg-overlay px-1.5 py-0.5 text-center font-display text-sm font-extrabold uppercase leading-tight text-accent-text-on">
+            {pack.name}
+          </span>
+        </div>
+      )}
     </motion.div>
   );
 }
 
 export function PackTile({ pack }: { pack: Pack }) {
-  const money = useMoney();
   const remainingPct = pack.totalRemaining / pack.totalSupply;
   return (
     <Link
@@ -63,7 +83,9 @@ export function PackTile({ pack }: { pack: Pack }) {
             {pack.name}
           </h3>
           <p className="mt-0.5 truncate text-sm text-secondary">{pack.tagline}</p>
-          <p className="mt-2 font-mono text-lg font-bold text-primary">{money(pack.priceGBP)}</p>
+          <p className="mt-2 text-lg font-bold text-primary">
+            <Money value={pack.priceGBP} />
+          </p>
           {pack.soldOut ? (
             <span className="mt-3 inline-block rounded-lg border border-hairline px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
               Sold out — Notify me
@@ -157,7 +179,6 @@ function PackOddsRow({
   pool: { id: string; name: string; estimatedValueGBP: number }[];
   onToggle: () => void;
 }) {
-  const money = useMoney();
   return (
     <>
       <tr
@@ -204,8 +225,8 @@ function PackOddsRow({
                 {pool.map((c) => (
                   <li key={c.id} className="flex justify-between gap-3">
                     <span className="truncate">{c.name}</span>
-                    <span className="font-mono text-secondary">
-                      {money(c.estimatedValueGBP)}
+                    <span className="text-secondary">
+                      <Money value={c.estimatedValueGBP} />
                     </span>
                   </li>
                 ))}

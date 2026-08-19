@@ -40,7 +40,7 @@ export function Content() {
           {/* TODO(data): Y1 revenue from model */}
           <Stat label="Y1 revenue" value="$X.XM" hint="Base case" />
           {/* TODO(data): gross margin from model */}
-          <Stat label="Gross margin" value="XX%" hint="After COGS / payout" />
+          <Stat label="Gross margin" value="XX%" hint="After COGS / buybacks" />
           {/* TODO(data): contribution breakeven month */}
           <Stat label="Contribution breakeven" value="MXX" hint="Month index" />
         </div>

@@ -8,8 +8,8 @@ import { getPack } from "@/lib/api/packs";
 import { cardsInPool } from "@/lib/mock/seed";
 import { useHydratedSession } from "@/lib/store/session";
 
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { OddsTable, PackArt } from "@/components/pack";
 import { PullTicker } from "@/components/pull-ticker";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
@@ -19,7 +19,6 @@ export default function PackDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const money = useMoney();
   const { slug } = use(params);
   const router = useRouter();
   const { user } = useHydratedSession();
@@ -67,7 +66,9 @@ export default function PackDetailPage({
           </h1>
           <p className="mt-2 text-lg text-secondary">{pack.tagline}</p>
 
-          <p className="mt-6 font-mono text-3xl font-bold">{money(pack.priceGBP)}</p>
+          <p className="mt-6 text-3xl font-bold">
+            <Money value={pack.priceGBP} />
+          </p>
           <p className="mt-1 font-mono text-xs text-secondary">
             {pack.totalRemaining.toLocaleString()} of{" "}
             {pack.totalSupply.toLocaleString()} remaining
@@ -108,7 +109,7 @@ export default function PackDetailPage({
                 onClick={() => router.push(ctaHref)}
                 className="flex-1 rounded-xl bg-accent px-8 py-3.5 text-center font-bold text-accent-text-on transition-transform hover:scale-[1.02] sm:flex-none"
               >
-                Rip Now — {money(pack.priceGBP * qty)}
+                Rip Now — <Money value={pack.priceGBP * qty} />
               </button>
             </div>
           )}

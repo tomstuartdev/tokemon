@@ -7,9 +7,9 @@ import type { Pack, Pull } from "@/types";
 import { getPacks } from "@/lib/api/packs";
 import { getPulls, injectRandomPull } from "@/lib/api/pulls";
 import { relativeTime } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
 import { PackArt } from "@/components/pack";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { CurrencySelect } from "@/components/currency-select";
 import { BallIcon, BoltIcon, PokeballMark, ShieldIcon, VaultIcon } from "@/components/icons";
 import { ErrorBlock, LiveDot, LoadingBlock } from "@/components/misc";
@@ -19,7 +19,6 @@ export default function CampaignPage({
 }: {
   params: Promise<{ campaign: string }>;
 }) {
-  const money = useMoney();
   const { campaign } = use(params);
   const [pack, setPack] = useState<Pack | null>(null);
   const [pulls, setPulls] = useState<Pull[]>([]);
@@ -111,7 +110,7 @@ export default function CampaignPage({
               href={ctaHref}
               className="mt-8 inline-block rounded-full bg-accent px-8 py-4 text-lg font-bold text-accent-text-on transition-transform hover:scale-[1.03]"
             >
-              Open a Pokéball — {money(pack.priceGBP)}
+              Open a Pokéball — <Money value={pack.priceGBP} />
             </Link>
             <p className="mt-3 text-xs text-secondary">
               Real graded cards · published odds · instant buyback
@@ -174,7 +173,7 @@ export default function CampaignPage({
           {[
             { icon: VaultIcon, title: "Vaulted & insured", body: "Every token backed 1:1 by a graded card in secure custody." },
             { icon: ShieldIcon, title: "Authenticated grading", body: "PSA, CGC and BGS slabs only. Serial-matched to your token." },
-            { icon: BoltIcon, title: "Instant buyback", body: "Change your mind? Sell back instantly at 85% of value." },
+            { icon: BoltIcon, title: "Instant buyback", body: "Change your mind? Sell back instantly for the stated buyback amount." },
           ].map((t) => (
             <div key={t.title} className="flex gap-3">
               <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-secondary" />
@@ -196,7 +195,7 @@ export default function CampaignPage({
           href={ctaHref}
           className="block rounded-xl bg-accent py-3.5 text-center font-bold text-accent-text-on"
         >
-          Open a Pokéball — {money(pack.priceGBP)}
+          Open a Pokéball — <Money value={pack.priceGBP} />
         </Link>
       </div>
     </main>

@@ -9,13 +9,11 @@ import { useHydratedSession } from "@/lib/store/session";
 import { CardSlab } from "@/components/card-slab";
 import { PriceTag } from "@/components/price-tag";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
-
-import { useMoney } from "@/lib/use-money";
+import { Money } from "@/components/money";
 
 type SortKey = "value" | "recency" | "grade";
 
 export default function CollectionPage() {
-  const money = useMoney();
   const router = useRouter();
   const { user, hydrated } = useHydratedSession();
   const [cards, setCards] = useState<OwnedCard[] | null>(null);
@@ -88,7 +86,9 @@ export default function CollectionPage() {
             <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">
               Balance
             </p>
-            <p className="font-mono text-xl font-bold">{money(user!.balanceGBP)}</p>
+            <p className="text-xl font-bold">
+              <Money value={user!.balanceGBP} />
+            </p>
             <div className="mt-1 flex gap-2 text-[11px] font-semibold">
               <button
                 disabled

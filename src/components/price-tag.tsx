@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { motionDuration, useReducedMotion } from "@/lib/design/motion";
 import { useCurrency } from "@/lib/store/currency";
-import { money } from "@/lib/format";
+import { Money } from "@/components/money";
 
-/** Mono-font price, optionally counting up on mount. Values are USD internally. */
+/** Mono-font price via `<Money>`, optionally counting up on mount. Values are USD internally. */
 export function PriceTag({
   value,
   countUp = false,
   className = "",
-  duration = 1200,
+  duration,
 }: {
   value: number;
   countUp?: boolean;
@@ -20,6 +20,7 @@ export function PriceTag({
   const currency = useCurrency((s) => s.currency);
   const hydrate = useCurrency((s) => s.hydrate);
   const reduced = useReducedMotion();
+  const animMs = duration ?? motionDuration("countUp", reduced);
   const [progress, setProgress] = useState(countUp && !reduced ? 0 : 1);
   const raf = useRef<number>(0);
 
@@ -28,27 +29,20 @@ export function PriceTag({
   }, [hydrate]);
 
   useEffect(() => {
-    if (!countUp || reduced) {
+    if (!countUp || reduced || animMs <= 0) {
       setProgress(1);
       return;
     }
     setProgress(0);
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = Math.min(1, (now - start) / animMs);
       setProgress(1 - Math.pow(1 - t, 3));
       if (t < 1) raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf.current);
-  }, [value, countUp, duration, reduced, currency]);
+  }, [value, countUp, animMs, reduced, currency]);
 
-  return (
-    <span className={`font-mono tabular-nums ${className}`}>
-      {money(value * progress, {
-        currency,
-        decimals: value % 1 === 0 ? 0 : 2,
-      })}
-    </span>
-  );
+  return <Money value={value * progress} className={className} />;
 }

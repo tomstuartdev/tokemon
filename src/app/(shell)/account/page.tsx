@@ -9,9 +9,9 @@ import { updateProfile } from "@/lib/api/auth";
 import type { BalanceTxn } from "@/lib/mock/db";
 import { useHydratedSession } from "@/lib/store/session";
 import { shortDate } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
 import { toast } from "@/lib/store/toast";
 import { ConfirmModal } from "@/components/confirm-modal";
+import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
 
 const TABS = ["profile", "orders", "balance", "settings"] as const;
@@ -162,7 +162,6 @@ const ORDER_LABEL: Record<Order["type"], string> = {
 };
 
 function OrdersTab() {
-  const money = useMoney();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(() => {
@@ -203,7 +202,9 @@ function OrdersTab() {
                 {o.qty && o.qty > 1 ? ` ×${o.qty}` : ""}
               </td>
               <td className="px-4 py-3 text-secondary">{shortDate(o.createdAt)}</td>
-              <td className="px-4 py-3 font-mono">{money(o.amountGBP)}</td>
+              <td className="px-4 py-3">
+                <Money value={o.amountGBP} />
+              </td>
               <td className="px-4 py-3">
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
@@ -226,7 +227,6 @@ function OrdersTab() {
 }
 
 function BalanceTab({ balance }: { balance: number }) {
-  const money = useMoney();
   const [txns, setTxns] = useState<BalanceTxn[] | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(() => {
@@ -241,7 +241,9 @@ function BalanceTab({ balance }: { balance: number }) {
         <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">
           Available balance
         </p>
-        <p className="mt-1 font-mono text-3xl font-bold">{money(balance)}</p>
+        <p className="mt-1 text-3xl font-bold">
+          <Money value={balance} />
+        </p>
         <p className="mt-2 text-xs text-secondary">
           Balance comes from instant buybacks. Spend it on packs at checkout.
         </p>
@@ -262,10 +264,10 @@ function BalanceTab({ balance }: { balance: number }) {
                 <p className="text-xs text-secondary">{shortDate(t.createdAt)}</p>
               </div>
               <span
-                className={`font-mono font-bold ${t.amountGBP >= 0 ? "text-rarity-uncommon" : ""}`}
+                className={`font-bold ${t.amountGBP >= 0 ? "text-rarity-uncommon" : ""}`}
               >
                 {t.amountGBP >= 0 ? "+" : ""}
-                {money(t.amountGBP)}
+                <Money value={t.amountGBP} />
               </span>
             </li>
           ))}

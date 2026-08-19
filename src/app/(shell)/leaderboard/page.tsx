@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { LeaderboardEntry } from "@/types";
 import { getLeaderboard } from "@/lib/api/community";
 import { shortDate } from "@/lib/format";
-import { useMoney } from "@/lib/use-money";
 import { CardSlab } from "@/components/card-slab";
+import { Money } from "@/components/money";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 import { AnimatePresence, motion } from "framer-motion";
 import { XIcon } from "@/components/icons";
@@ -13,7 +13,6 @@ import { XIcon } from "@/components/icons";
 type Period = "week" | "all";
 
 export default function LeaderboardPage() {
-  const money = useMoney();
   const [period, setPeriod] = useState<Period>("week");
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
   const [error, setError] = useState(false);
@@ -80,7 +79,9 @@ export default function LeaderboardPage() {
                   </span>
                   <Avatar hue={e.avatar} size={isFirst ? 64 : 52} username={e.username} />
                   <p className="mt-2 font-display font-bold">@{e.username}</p>
-                  <p className="font-mono text-sm text-secondary">{money(e.portfolioValueGBP)}</p>
+                  <p className="text-sm text-secondary">
+                    <Money value={e.portfolioValueGBP} />
+                  </p>
                   <div className="mt-4">
                     <CardSlab card={e.bestPull} size={isFirst ? "md" : "sm"} />
                   </div>
@@ -122,8 +123,8 @@ export default function LeaderboardPage() {
                       {e.bestPull.name}
                     </td>
                     <td className="px-4 py-3 font-mono">{e.totalPulls}</td>
-                    <td className="px-4 py-3 font-mono font-bold">
-                      {money(e.portfolioValueGBP)}
+                    <td className="px-4 py-3 font-bold">
+                      <Money value={e.portfolioValueGBP} />
                     </td>
                   </tr>
                 ))}
@@ -184,7 +185,9 @@ export default function LeaderboardPage() {
                 </div>
                 <div className="rounded-xl bg-surface p-3">
                   <dt className="text-[10px] uppercase tracking-widest text-secondary">Portfolio</dt>
-                  <dd className="font-mono text-lg font-bold">{money(selected.portfolioValueGBP)}</dd>
+                  <dd className="text-lg font-bold">
+                    <Money value={selected.portfolioValueGBP} />
+                  </dd>
                 </div>
               </dl>
             </motion.div>

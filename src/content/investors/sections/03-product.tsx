@@ -107,7 +107,7 @@ export function Content() {
               Pack economics simulator
             </h3>
             <p className="mt-2 max-w-md text-sm text-secondary">
-              Explore tier odds, floor value, and expected payout under the
+              Explore tier odds, floor value, and expected credit under the
               current pool assumptions.
             </p>
           </div>

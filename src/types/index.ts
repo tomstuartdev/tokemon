@@ -39,6 +39,8 @@ export interface Pack {
   odds: PackOdds[];
   topHits: Card[];
   heroGradient: [string, string];
+  /** Optional sealed-pack cover art (public URL). */
+  coverImageUrl?: string;
   eventId?: string;
   soldOut?: boolean;
 }

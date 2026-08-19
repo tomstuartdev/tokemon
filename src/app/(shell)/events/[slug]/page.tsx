@@ -9,15 +9,13 @@ import { toast } from "@/lib/store/toast";
 import { PackTile } from "@/components/pack";
 import { CardSlab } from "@/components/card-slab";
 import { CountdownTimer, ErrorBlock, LoadingBlock } from "@/components/misc";
-
-import { useMoney } from "@/lib/use-money";
+import { Money } from "@/components/money";
 
 export default function EventPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const money = useMoney();
   const { slug } = use(params);
   const [event, setEvent] = useState<CatchaEvent | null>(null);
   const [packs, setPacks] = useState<Pack[] | null>(null);
@@ -146,7 +144,8 @@ export default function EventPage({
               <div key={pull.id} className="text-center">
                 <CardSlab card={pull.card} size="md" interactive />
                 <p className="mt-1.5 text-[11px] text-secondary">
-                  @{pull.username} · {money(pull.card.estimatedValueGBP)}
+                  @{pull.username} ·{" "}
+                  <Money value={pull.card.estimatedValueGBP} />
                 </p>
               </div>
             ))}
