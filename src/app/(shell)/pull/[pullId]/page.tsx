@@ -6,20 +6,20 @@ import { useSearchParams } from "next/navigation";
 import type { Pull } from "@/types";
 import { getPull } from "@/lib/api/pulls";
 import { getOwnedCard, listCard, sellBack } from "@/lib/api/collection";
+import { getJurisdictionConfig } from "@/lib/api/jurisdiction";
 import { getProfile } from "@/lib/api/auth";
 import { PACKS } from "@/lib/mock/seed";
 import { useHydratedSession } from "@/lib/store/session";
 
 import { convertFromUsd, convertToUsd, useCurrency } from "@/lib/store/currency";
 import { useMoney } from "@/lib/use-money";
-import { redeemLabel } from "@/lib/copy/register";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
 import { Money } from "@/components/money";
+import { PostRevealFork } from "@/components/post-reveal-fork";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareCardGenerator } from "@/components/share-card";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
-import { ArrowRight } from "@/components/icons";
 
 export default function PullPage({
   params,
@@ -43,6 +43,7 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
   const [pull, setPull] = useState<Pull | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [owned, setOwned] = useState<boolean | null>(null);
+  const [buybackEnabled, setBuybackEnabled] = useState<boolean | null>(null);
   const [showShare, setShowShare] = useState(search.get("share") === "1");
   const [modal, setModal] = useState<"sell" | "list" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,9 +53,10 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
 
   const load = useCallback(() => {
     setError(null);
-    getPull(pullId)
-      .then(async (p) => {
+    Promise.all([getPull(pullId), getJurisdictionConfig()])
+      .then(async ([p, jurisdiction]) => {
         setPull(p);
+        setBuybackEnabled(jurisdiction.buybackEnabled);
         if (p.userId && p.card.id.startsWith("owned")) {
           try {
             const c = await getOwnedCard(p.card.id);
@@ -73,14 +75,16 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
   useEffect(load, [load]);
 
   if (error) return <ErrorBlock message={error} onRetry={load} />;
-  if (!pull || owned === null) return <LoadingBlock label="Loading pull…" />;
+  if (!pull || owned === null || buybackEnabled === null) {
+    return <LoadingBlock label="Loading pull…" />;
+  }
 
   const isOwner = Boolean(user && pull.userId === user.id && owned);
   const pack = PACKS.find((p) => p.id === pull.packId);
   const suggested = pull.card.estimatedValueGBP;
 
   async function confirmSell() {
-    if (!pull) return;
+    if (!pull || !buybackEnabled) return;
     setBusy(true);
     try {
       const { creditedGBP } = await sellBack(pull.card.id);
@@ -146,87 +150,29 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         </div>
 
         {isOwner && !sold ? (
-          <div className="space-y-3" aria-label="Your options">
-            {/* 1 — instant sell back, the flywheel */}
-            <button
-              onClick={() => setModal("sell")}
-              className="group flex w-full items-center justify-between rounded-2xl border-2 border-accent bg-accent-soft p-5 text-left transition-colors hover:bg-accent-soft"
-            >
-              <div>
-                <p className="font-display text-lg font-bold text-accent">
-                  Instant sell-back — <Money value={pull.card.buybackOfferGBP} />
-                </p>
-                <p className="mt-0.5 text-sm text-secondary">
-                  <Money value={pull.card.buybackOfferGBP} /> credited instantly. No
-                  fees, no waiting.
-                </p>
-              </div>
-              <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
-            </button>
-
-            {/* 2 — keep */}
-            <Link
-              href="/collection"
-              className="group flex w-full items-center justify-between rounded-2xl border border-hairline bg-surface p-5 transition-colors hover:border-primary/25"
-            >
-              <div>
-                <p className="font-display text-lg font-bold">Keep in vault</p>
-                <p className="mt-0.5 text-sm text-secondary">
-                  Already safe in your collection. View it any time.
-                </p>
-              </div>
-              <ArrowRight className="h-5 w-5 shrink-0 text-secondary transition-transform group-hover:translate-x-1" />
-            </Link>
-
-            {/* 3 — list */}
-            <button
-              onClick={() => !listed && setModal("list")}
-              disabled={listed}
-              className="group flex w-full items-center justify-between rounded-2xl border border-hairline bg-surface p-5 text-left transition-colors hover:border-primary/25 disabled:opacity-60"
-            >
-              <div>
-                <p className="font-display text-lg font-bold">
-                  {listed ? "Listed on marketplace" : "List on marketplace"}
-                </p>
-                <p className="mt-0.5 text-sm text-secondary">
-                  {listed
-                    ? "Manage it from your collection."
-                    : "Set your price. 5% fee on sale."}
-                </p>
-              </div>
-              <ArrowRight className="h-5 w-5 shrink-0 text-secondary transition-transform group-hover:translate-x-1" />
-            </button>
-
-            {/* 4 — redeem */}
-            <Link
-              href={`/redeem/${pull.card.id}`}
-              className="group flex w-full items-center justify-between rounded-2xl border border-hairline bg-surface p-5 transition-colors hover:border-primary/25"
-            >
-              <div>
-                <p className="font-display text-lg font-bold">
-                  {redeemLabel("heading")}
-                </p>
-                <p className="mt-0.5 text-sm text-secondary">
-                  Ship the real slab to your door. <Money value={14.99} />, 5–10
-                  working days.
-                </p>
-              </div>
-              <ArrowRight className="h-5 w-5 shrink-0 text-secondary transition-transform group-hover:translate-x-1" />
-            </Link>
-          </div>
+          <PostRevealFork
+            card={pull.card}
+            buybackEnabled={buybackEnabled}
+            balanceGBP={user!.balanceGBP}
+            listed={listed}
+            onSell={() => setModal("sell")}
+            onList={() => setModal("list")}
+          />
         ) : sold ? (
           <div className="flex flex-col items-start justify-center gap-4 rounded-2xl border border-hairline bg-surface p-8">
             <p className="font-display text-xl font-bold">
               Sold back for <Money value={pull.card.buybackOfferGBP} />
             </p>
             <p className="text-sm text-secondary">
-              Credit is in your balance. Fancy another rip?
+              Credit is in your balance (
+              <Money value={user?.balanceGBP ?? 0} />
+              ). Fancy another rip?
             </p>
             <Link
               href="/pokeballs"
               className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on"
             >
-              Open another pack
+              Rip another
             </Link>
           </div>
         ) : (
@@ -254,10 +200,9 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         )}
       </div>
 
-      {/* sell confirm */}
       <ConfirmModal
         open={modal === "sell"}
-        title="Instant sell-back"
+        title="Instant sell"
         confirmLabel={`Sell for ${money(pull.card.buybackOfferGBP)}`}
         busy={busy}
         onConfirm={confirmSell}
@@ -273,7 +218,6 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         </p>
       </ConfirmModal>
 
-      {/* list modal */}
       <ConfirmModal
         open={modal === "list"}
         title="List on marketplace"
@@ -283,7 +227,10 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         onClose={() => setModal(null)}
       >
         <div className="space-y-3">
-          <label htmlFor="list-price" className="block text-xs font-bold uppercase tracking-wider">
+          <label
+            htmlFor="list-price"
+            className="block text-xs font-bold uppercase tracking-wider"
+          >
             Your price ({currency})
           </label>
           <input
@@ -301,7 +248,9 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
             preview:{" "}
             {listPrice && Number(listPrice) > 0 ? (
               <>
-                <Money value={convertToUsd(Number(listPrice) * 0.05, currency)} />{" "}
+                <Money
+                  value={convertToUsd(Number(listPrice) * 0.05, currency)}
+                />{" "}
                 (5%)
               </>
             ) : (

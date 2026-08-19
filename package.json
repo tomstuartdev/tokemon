@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint && npm run lint:copy",
-    "lint:copy": "node scripts/check-copy-register.mjs"
+    "lint:copy": "node scripts/check-copy-register.mjs",
+    "test": "node --experimental-strip-types --test src/lib/jurisdiction/post-reveal-fork.test.ts"
   },
   "dependencies": {
     "framer-motion": "^12.42.2",

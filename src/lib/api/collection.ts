@@ -1,6 +1,10 @@
 import type { Listing } from "@/types";
 import { loadDb, saveDb, uid, type BalanceTxn, type OwnedCard } from "@/lib/mock/db";
 import { ApiError, delay } from "./util";
+import {
+  readBuybackOverride,
+  resolveJurisdictionConfig,
+} from "@/lib/jurisdiction/territories";
 
 export async function getCollection(): Promise<OwnedCard[]> {
   await delay();
@@ -17,6 +21,13 @@ export async function getOwnedCard(id: string): Promise<OwnedCard> {
 /** Instant buyback: card leaves the vault, balance credited. */
 export async function sellBack(cardId: string): Promise<{ creditedGBP: number }> {
   await delay();
+  const jurisdiction = resolveJurisdictionConfig(readBuybackOverride());
+  if (!jurisdiction.buybackEnabled) {
+    throw new ApiError(
+      "Instant sell isn't available in your region.",
+      "invalid",
+    );
+  }
   const db = loadDb();
   const card = db.collection.find((c) => c.id === cardId);
   if (!card || !db.user) throw new ApiError("Card not found", "not_found");
