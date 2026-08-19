@@ -7,9 +7,11 @@ import { getCollection } from "@/lib/api/collection";
 import type { OwnedCard } from "@/lib/mock/db";
 import { useHydratedSession } from "@/lib/store/session";
 import { CardSlab } from "@/components/card-slab";
+import { CustodyTrustStrip } from "@/components/custody-trust-strip";
 import { PriceTag } from "@/components/price-tag";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
 import { Money } from "@/components/money";
+import { VAULT_FILTER_STATUSES } from "@/lib/vault/status";
 
 type SortKey = "value" | "recency" | "grade";
 
@@ -69,10 +71,11 @@ export default function CollectionPage() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
-            My Collection
+            My vault
           </h1>
           <p className="mt-2 text-secondary">
-            {cards.length} card{cards.length === 1 ? "" : "s"} vaulted
+            {cards.length} card{cards.length === 1 ? "" : "s"} · nothing ships
+            unless you redeem
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -105,11 +108,13 @@ export default function CollectionPage() {
         </div>
       </div>
 
+      <CustodyTrustStrip className="mt-8" />
+
       {cards.length === 0 ? (
         <div className="mt-10">
           <EmptyState
             title="Your vault is empty"
-            message="Rip open a Pokéball and your pulls land here — vaulted, tradable and redeemable."
+            message="Rip open a Pokéball and pulls land here — vaulted by default, tradable, and redeemable when you choose."
             ctaLabel="Browse Pokéballs"
             ctaHref="/pokeballs"
           />
@@ -119,7 +124,7 @@ export default function CollectionPage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <FilterSelect label="Rarity" value={rarity} onChange={setRarity} options={["all", "common", "uncommon", "rare", "ultra", "chase"]} />
             <FilterSelect label="Set" value={set} onChange={setSet} options={["all", ...sets]} />
-            <FilterSelect label="Status" value={status} onChange={setStatus} options={["all", "vaulted", "listed", "redemption_pending"]} />
+            <FilterSelect label="Status" value={status} onChange={setStatus} options={["all", ...VAULT_FILTER_STATUSES]} />
             <FilterSelect label="Sort" value={sort} onChange={(v) => setSort(v as SortKey)} options={["recency", "value", "grade"]} />
           </div>
 

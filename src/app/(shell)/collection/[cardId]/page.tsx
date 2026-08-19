@@ -18,11 +18,14 @@ import { useMoney } from "@/lib/use-money";
 import { redeemLabel } from "@/lib/copy/register";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
+import { CustodyTrustStrip } from "@/components/custody-trust-strip";
 import { Money } from "@/components/money";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareCardGenerator } from "@/components/share-card";
 import { Sparkline } from "@/components/sparkline";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
+import { VAULT_STATUS_LABEL } from "@/lib/vault/status";
+import { REDEMPTION_TERMS } from "@/lib/redemption/terms";
 
 /** Page-load timestamp — keeps render pure while anchoring mock history to "now". */
 const LOADED_AT = Date.now();
@@ -146,11 +149,12 @@ export default function OwnedCardPage({
   const vaulted = card.status === "vaulted";
   const listed = card.status === "listed";
   const pendingRedemption = card.status === "redemption_pending";
+  const shipped = card.status === "shipped";
 
   return (
     <div className="mx-auto max-w-5xl">
       <Link href="/collection" className="text-sm font-semibold text-secondary hover:text-primary">
-        ← My Collection
+        ← My vault
       </Link>
 
       <div className="mt-6 grid items-start gap-10 md:grid-cols-[auto_1fr]">
@@ -170,8 +174,11 @@ export default function OwnedCardPage({
             {card.name}
           </h1>
           <p className="mt-1 text-secondary">
-            {card.set} · {card.gradeCompany} {card.grade}
+            {card.set} · {card.gradeCompany} {card.grade} ·{" "}
+            {VAULT_STATUS_LABEL[card.status]}
           </p>
+
+          <CustodyTrustStrip compact className="mt-4" />
 
           <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
             <div className="rounded-xl border border-hairline bg-surface p-4">
@@ -215,9 +222,17 @@ export default function OwnedCardPage({
 
           {pendingRedemption && (
             <p className="mt-4 rounded-xl border border-strong bg-surface-alt px-4 py-3 text-sm text-secondary">
-              Redemption in progress — tracking ref{" "}
+              {VAULT_STATUS_LABEL.redemption_pending}. Tracking ref{" "}
               <span className="font-mono font-bold">{card.trackingRef}</span>.
-              The card ships within 5–10 working days.
+              When {REDEMPTION_TERMS.custodianName} ships the slab, the token is
+              retired.
+            </p>
+          )}
+
+          {shipped && (
+            <p className="mt-4 rounded-xl border border-strong bg-surface-alt px-4 py-3 text-sm text-secondary">
+              {VAULT_STATUS_LABEL.shipped}. Physical custody left the vault —
+              Catcha no longer lists this serial as tradable inventory.
             </p>
           )}
 

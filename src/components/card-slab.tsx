@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import type { Card, CardStatus } from "@/types";
+import type { Card } from "@/types";
 import { rarityCssVar } from "@/lib/design/rarity";
 import { MOTION, useReducedMotion } from "@/lib/design/motion";
+import { VAULT_STATUS_LABEL } from "@/lib/vault/status";
 import { Money } from "@/components/money";
 import { PokeballMark } from "./icons";
 
@@ -20,11 +21,7 @@ const SIZES: Record<
   hero: { w: "w-[min(22rem,90vw)] sm:w-64 md:w-72", label: "px-3 py-2", grade: "text-sm", name: "text-sm", ball: "h-20 w-20" },
 };
 
-const STATUS_LABEL: Partial<Record<CardStatus, string>> = {
-  listed: "Listed",
-  redemption_pending: "Redemption pending",
-  shipped: "Shipped",
-};
+const STATUS_LABEL = VAULT_STATUS_LABEL;
 
 /** @deprecated Prefer `rarityCssVar` from `@/lib/design/rarity`. */
 export function rarityColor(rarity: Card["rarity"]): string {

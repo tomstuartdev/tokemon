@@ -5,6 +5,7 @@ import {
   readBuybackOverride,
   resolveJurisdictionConfig,
 } from "@/lib/jurisdiction/territories";
+import { REDEMPTION_TERMS } from "@/lib/redemption/terms";
 
 export async function getCollection(): Promise<OwnedCard[]> {
   await delay();
@@ -109,7 +110,7 @@ export async function redeemCard(
     d.orders.unshift({
       id: uid("order"),
       type: "redemption",
-      amountGBP: 14.99,
+      amountGBP: REDEMPTION_TERMS.shippingFeeGBP,
       status: "complete",
       createdAt: new Date().toISOString(),
       ref: cardId,

@@ -10,6 +10,10 @@ import {
 } from "@/lib/jurisdiction/post-reveal-layout";
 import { Money } from "@/components/money";
 import { ArrowRight } from "@/components/icons";
+import {
+  REDEMPTION_TERMS,
+  redemptionDeliveryCopy,
+} from "@/lib/redemption/terms";
 
 type Props = {
   card: Card;
@@ -151,8 +155,9 @@ function ForkOption({
             {redeemLabel("heading")}
           </p>
           <p className="mt-0.5 text-sm text-secondary">
-            Physical slab to your door. <Money value={14.99} />, 5–10 working
-            days.
+            Physical slab to your door.{" "}
+            <Money value={REDEMPTION_TERMS.shippingFeeGBP} />,{" "}
+            {redemptionDeliveryCopy()}.
           </p>
         </div>
         <ArrowRight className="h-5 w-5 shrink-0 text-secondary transition-transform group-hover:translate-x-1" />
