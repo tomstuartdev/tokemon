@@ -36,6 +36,8 @@ export interface Pack {
   cardsPerPack: number;
   totalRemaining: number;
   totalSupply: number;
+  /** Published odds version — must match the record the rip engine rolls. */
+  oddsVersion: number;
   odds: PackOdds[];
   topHits: Card[];
   heroGradient: [string, string];
@@ -92,6 +94,10 @@ export interface Order {
   createdAt: string;
   ref?: string;
   qty?: number;
+  /** Odds table version rolled for this purchase (pack purchases). */
+  oddsVersion?: number;
+  /** Whether the pre-purchase odds panel was expanded before pay — audit. */
+  oddsPanelOpened?: boolean;
 }
 
 export interface UserProfile {
@@ -108,6 +114,8 @@ export interface RipState {
   cardIds: string[];
   revealedCount: number;
   pullIds: string[];
+  /** Snapshot of odds version at roll time (absent on legacy mock rips). */
+  oddsVersion?: number;
 }
 
 export interface Submission {

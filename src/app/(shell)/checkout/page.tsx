@@ -12,6 +12,7 @@ import { getProfile } from "@/lib/api/auth";
 import { toast } from "@/lib/store/toast";
 import { CardSlab } from "@/components/card-slab";
 import { Money } from "@/components/money";
+import { readOddsPanelOpened } from "@/components/odds-disclosure";
 import { PackArt } from "@/components/pack";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
@@ -91,11 +92,15 @@ function CheckoutInner() {
           qty,
           paymentMethod: method === "balance" ? "balance" : "card",
           cardNumber,
+          oddsPanelOpened: readOddsPanelOpened(pack.slug),
         });
         if (method === "balance") {
           patchUser({ balanceGBP: +(user!.balanceGBP - total).toFixed(2) });
         }
         if (ref) console.log(`[analytics] purchase completed, campaign ref: ${ref}`);
+        console.log(
+          `[audit] pack_purchase order=${order.id} oddsVersion=${order.oddsVersion} oddsPanelOpened=${order.oddsPanelOpened}`,
+        );
         router.push(`/rip/${order.id}`);
       } else if (listing) {
         await buyListing(listing.id, method === "balance" ? "balance" : "card");

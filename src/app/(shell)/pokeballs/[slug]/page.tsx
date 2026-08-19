@@ -3,14 +3,14 @@
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Pack, Rarity } from "@/types";
+import type { Pack } from "@/types";
 import { getPack } from "@/lib/api/packs";
-import { cardsInPool } from "@/lib/mock/seed";
 import { useHydratedSession } from "@/lib/store/session";
 
 import { CardSlab } from "@/components/card-slab";
 import { Money } from "@/components/money";
-import { OddsTable, PackArt } from "@/components/pack";
+import { OddsDisclosurePanel } from "@/components/odds-disclosure";
+import { PackArt } from "@/components/pack";
 import { PullTicker } from "@/components/pull-ticker";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 
@@ -46,7 +46,6 @@ export default function PackDetailPage({
   return (
     <div className="space-y-12">
       <div className="grid gap-10 md:grid-cols-[0.9fr_1.1fr]">
-        {/* pack render */}
         <div
           className="relative flex items-center justify-center overflow-hidden rounded-2xl p-10"
           style={{
@@ -56,7 +55,6 @@ export default function PackDetailPage({
           <PackArt pack={pack} float className="w-52 sm:w-60" />
         </div>
 
-        {/* buy panel */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-widest text-secondary">
             Pokéball · 1 card per ball
@@ -124,18 +122,8 @@ export default function PackDetailPage({
         </div>
       </div>
 
-      {/* odds table — mandatory, prominent */}
-      <section aria-label="Pull odds">
-        <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
-          Published odds
-        </h2>
-        <OddsTable
-          pack={pack}
-          poolByRarity={(rarity) => cardsInPool(pack.slug, rarity as Rarity)}
-        />
-      </section>
+      <OddsDisclosurePanel pack={pack} />
 
-      {/* top hits */}
       <section aria-label="Top hits still in pool">
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
           Top hits still in the pool

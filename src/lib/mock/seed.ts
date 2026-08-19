@@ -202,6 +202,7 @@ export const PACKS: Pack[] = [
     cardsPerPack: 1,
     totalSupply: 2500,
     totalRemaining: 1184,
+    oddsVersion: 1,
     odds: mkOdds(FL, {
       common: 0.5,
       uncommon: 0.28,
@@ -222,6 +223,7 @@ export const PACKS: Pack[] = [
     cardsPerPack: 1,
     totalSupply: 1500,
     totalRemaining: 421,
+    oddsVersion: 1,
     odds: mkOdds(BS, {
       common: 0.44,
       uncommon: 0.3,
@@ -243,6 +245,7 @@ export const PACKS: Pack[] = [
     cardsPerPack: 1,
     totalSupply: 1000,
     totalRemaining: 267,
+    oddsVersion: 1,
     odds: mkOdds(EV, {
       common: 0.4,
       uncommon: 0.3,
@@ -264,6 +267,7 @@ export const PACKS: Pack[] = [
     totalSupply: 3000,
     totalRemaining: 0,
     soldOut: true,
+    oddsVersion: 1,
     odds: mkOdds(VH, {
       common: 0.55,
       uncommon: 0.27,
