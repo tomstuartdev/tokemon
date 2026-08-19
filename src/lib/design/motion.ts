@@ -50,17 +50,26 @@ export function motionIntensity(rarity: Rarity): number {
  */
 export { useReducedMotion } from "framer-motion";
 
-/** Durations collapsed for reduced-motion paths. */
+/** Durations collapsed for reduced-motion / fast-mode paths. */
 export function motionDuration(
   key: keyof typeof MOTION.duration,
-  reduced: boolean | null | undefined,
+  opts?: boolean | null | { reduced?: boolean | null; fast?: boolean },
 ): number {
+  const reduced =
+    typeof opts === "object" && opts !== null ? opts.reduced : opts;
+  const fast = typeof opts === "object" && opts !== null ? opts.fast : false;
+
   if (reduced) {
     if (key === "instant") return 0;
-    if (key === "revealTear") return 200;
-    if (key === "revealPayoff") return 300;
+    if (key === "revealTear") return 120;
+    if (key === "revealPayoff") return 180;
     if (key === "countUp") return 0;
     return MOTION.duration.fast;
   }
-  return MOTION.duration[key];
+
+  const base = MOTION.duration[key];
+  if (fast && (key === "revealTear" || key === "revealPayoff" || key === "countUp")) {
+    return Math.round(base * 0.28);
+  }
+  return base;
 }

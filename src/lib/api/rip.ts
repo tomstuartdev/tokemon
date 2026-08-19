@@ -5,7 +5,12 @@ import { ApiError, delay } from "./util";
 
 export interface RipView {
   rip: RipState;
-  pack: { slug: string; name: string; heroGradient: [string, string] };
+  pack: {
+    slug: string;
+    name: string;
+    heroGradient: [string, string];
+    coverImageUrl?: string;
+  };
   /** Cards in reveal order; only revealed + next are sent to the client. */
   nextCard: Card | null;
   revealedPulls: Pull[];
@@ -26,7 +31,12 @@ export async function getRip(orderId: string): Promise<RipView> {
     .filter((p): p is Pull => Boolean(p));
   return {
     rip,
-    pack: { slug: pack.slug, name: pack.name, heroGradient: pack.heroGradient },
+    pack: {
+      slug: pack.slug,
+      name: pack.name,
+      heroGradient: pack.heroGradient,
+      coverImageUrl: pack.coverImageUrl,
+    },
     nextCard,
     revealedPulls,
   };
