@@ -9,8 +9,8 @@ import { BallIcon, BoltIcon, ChevronDown, VaultIcon } from "@/components/icons";
 const STEPS = [
   {
     icon: BallIcon,
-    title: "Buy a Pokéball",
-    body: "Pick a pack, see the exact odds before you pay. Every ball contains one tokenised card backed by a real graded card in our vault.",
+    title: "Play a Machine",
+    body: "Pick a machine, see the exact odds before you pay. Every play returns one tokenised card backed by a real graded card in our vault.",
   },
   {
     icon: BoltIcon,
@@ -88,7 +88,7 @@ export default function HowItWorksPage() {
           {PACKS.map((p) => (
             <Link
               key={p.id}
-              href={`/pokeballs/${p.slug}`}
+              href={`/machines/${p.slug}`}
               className="flex items-center justify-between rounded-xl border border-hairline bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:border-primary/25"
             >
               {p.name} odds
@@ -119,10 +119,10 @@ export default function HowItWorksPage() {
             Ready for your first rip?
           </h2>
           <Link
-            href="/pokeballs"
+            href="/machines"
             className="rounded-full bg-accent px-8 py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.04]"
           >
-            Browse Pokéballs
+            Browse Machines
           </Link>
         </div>
       </section>

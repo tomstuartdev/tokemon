@@ -93,7 +93,7 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
       setSold(true);
       setModal(null);
       toast(`${money(creditedGBP)} credited instantly.`, {
-        action: { label: "Rip another", href: "/pokeballs" },
+        action: { label: "Rip another", href: "/machines" },
       });
     } catch (e) {
       toast(e instanceof Error ? e.message : "Buyback failed.", { tone: "error" });
@@ -169,7 +169,7 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
               ). Fancy another rip?
             </p>
             <Link
-              href="/pokeballs"
+              href="/machines"
               className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on"
             >
               Rip another
@@ -178,14 +178,14 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
         ) : (
           <div className="flex flex-col items-start justify-center gap-4 rounded-2xl border border-hairline bg-surface p-8">
             <p className="font-display text-xl font-bold">
-              @{pull.username} pulled this from {pack?.name ?? "a Pokéball"}
+              @{pull.username} pulled this from {pack?.name ?? "a machine"}
             </p>
             <p className="text-sm text-secondary">
               Estimated value <Money value={pull.card.estimatedValueGBP} />. The
               same pool is live right now.
             </p>
             <Link
-              href={pack ? `/pokeballs/${pack.slug}` : "/pokeballs"}
+              href={pack ? `/machines/${pack.slug}` : "/machines"}
               className="rounded-xl bg-accent px-6 py-3 font-bold text-accent-text-on transition-transform hover:scale-[1.02]"
             >
               Grab this pack

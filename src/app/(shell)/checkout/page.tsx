@@ -140,7 +140,7 @@ function CheckoutInner() {
                 {pack ? pack.name : listing!.card.name}
               </p>
               <p className="text-sm text-secondary">
-                {pack ? `Pokéball × ${qty}` : `Listing from @${listing!.sellerUsername}`}
+                {pack ? `Machine × ${qty}` : `Listing from @${listing!.sellerUsername}`}
               </p>
               {pack && (
                 <p className="mt-1 text-sm">

@@ -101,6 +101,11 @@
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
   --color-muted: var(--text-muted);
+  /* shadcn-compatible aliases used by /components/ui */
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --color-muted-foreground: var(--text-secondary);
+  --color-ring: var(--accent);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-text-on: var(--accent-text-on);
@@ -132,6 +137,10 @@ body {
 .font-display {
   font-family: var(--font-display-face), var(--font-body), ui-sans-serif, system-ui,
     sans-serif;
+}
+
+.font-hero-serif {
+  font-family: var(--font-hero-serif), ui-serif, Georgia, serif;
 }
 
 .font-mono {

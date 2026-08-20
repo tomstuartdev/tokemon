@@ -210,7 +210,7 @@ export const PACKS: Pack[] = [
       ultra: 0.055,
       chase: 0.015,
     }),
-    topHits: topHits(FL, 3),
+    topHits: topHits(FL, 12),
     heroGradient: ["#f97316", "#facc15"],
     coverImageUrl: "/pack-art/fire-and-lightning.png",
   },
@@ -231,7 +231,7 @@ export const PACKS: Pack[] = [
       ultra: 0.07,
       chase: 0.02,
     }),
-    topHits: topHits(BS, 3),
+    topHits: topHits(BS, 12),
     heroGradient: ["#60a5fa", "#818cf8"],
     coverImageUrl: "/pack-art/base-set-revival.png",
     eventId: "event-1",
@@ -240,7 +240,7 @@ export const PACKS: Pack[] = [
     id: "pack-3",
     slug: EV,
     name: "Eeveelution Vault",
-    tagline: "Every evolution. One ball.",
+    tagline: "Every evolution. One play.",
     priceGBP: 49.99,
     cardsPerPack: 1,
     totalSupply: 1000,
@@ -253,7 +253,7 @@ export const PACKS: Pack[] = [
       ultra: 0.09,
       chase: 0.03,
     }),
-    topHits: topHits(EV, 3),
+    topHits: topHits(EV, 12),
     heroGradient: ["#c084fc", "#f472b6"],
     coverImageUrl: "/pack-art/eeveelution-vault.png",
   },
@@ -275,7 +275,7 @@ export const PACKS: Pack[] = [
       ultra: 0.04,
       chase: 0.01,
     }),
-    topHits: topHits(VH, 3),
+    topHits: topHits(VH, 12),
     heroGradient: ["#2dd4bf", "#0ea5e9"],
     coverImageUrl: "/pack-art/vintage-holos.png",
   },
@@ -359,7 +359,7 @@ export function buildPulls(count = 40): Pull[] {
 
 /* ---------------------------- Listings ------------------------------ */
 
-export function buildListings(count = 25): Listing[] {
+export function buildListings(count = 48): Listing[] {
   const r = mulberry32(4242);
   const now = Date.now();
   // favour mid/high tier cards for the marketplace

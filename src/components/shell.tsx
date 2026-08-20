@@ -1,40 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { MessageCircle, X } from "lucide-react";
 import { useHydratedSession } from "@/lib/store/session";
 import { Money } from "./money";
 import { CurrencySelect } from "./currency-select";
 import { ThemeToggle } from "./theme-toggle";
 import {
   BallIcon,
-  BoltIcon,
-  ChevronDown,
   GridIcon,
   HomeIcon,
-  PokeballMark,
-  SparkIcon,
   TagIcon,
-  TrophyIcon,
   UserIcon,
   XIcon,
 } from "./icons";
 import { LiveRipTicker } from "./live-rip-ticker";
+import { cn } from "@/lib/utils";
 
-const NAV = [
-  { label: "Home", href: "/", icon: HomeIcon },
-  { label: "Pokéballs", href: "/pokeballs", icon: BallIcon },
-  { label: "Marketplace", href: "/marketplace", icon: TagIcon },
-  { label: "My Collection", href: "/collection", icon: GridIcon },
-  { label: "Leaderboard", href: "/leaderboard", icon: TrophyIcon },
+function CatchaLogo({ className }: { className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/catcha.svg"
+      alt="Catcha"
+      className={cn("h-4 w-auto sm:h-[1.125rem]", className)}
+    />
+  );
+}
+
+function SocialGithub({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M12 2C6.477 2 2 6.486 2 12.021c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.866-.014-1.7-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.467-1.11-1.467-.908-.621.069-.608.069-.608 1.003.071 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.021C22 6.486 17.523 2 12 2Z" />
+    </svg>
+  );
+}
+
+function SocialInstagram({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.75-.88a1.12 1.12 0 1 1 0 2.24 1.12 1.12 0 0 1 0-2.24Z" />
+    </svg>
+  );
+}
+
+const NAV: { label: string; href: string; live?: boolean }[] = [
+  { label: "All Items", href: "/marketplace" },
+  { label: "Live Pulls", href: "/pulls", live: true },
+  { label: "Market Trends", href: "/leaderboard" },
+  { label: "My Collection", href: "/collection" },
+];
+
+const MENU_EXTRA: { label: string; href: string; live?: boolean }[] = [
+  { label: "Home", href: "/" },
+  { label: "Machines", href: "/machines" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Submit cards", href: "/submit" },
+  { label: "Account", href: "/account" },
 ];
 
 const MOBILE_NAV = [
   { label: "Home", href: "/", icon: HomeIcon },
-  { label: "Packs", href: "/pokeballs", icon: BallIcon },
   { label: "Market", href: "/marketplace", icon: TagIcon },
-  { label: "Collection", href: "/collection", icon: GridIcon },
+  { label: "Machines", href: "/machines", icon: BallIcon },
+  { label: "Vault", href: "/collection", icon: GridIcon },
   { label: "Profile", href: "/account", icon: UserIcon },
 ];
 
@@ -42,7 +73,17 @@ function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+function NavDivider({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn("w-px shrink-0 self-stretch bg-white/10", className)}
+      aria-hidden
+    />
+  );
+}
+
 export function AnnouncementBanner() {
+  const pathname = usePathname();
   const [dismissed, setDismissed] = useState<boolean | null>(null);
   useEffect(() => {
     try {
@@ -51,7 +92,8 @@ export function AnnouncementBanner() {
       setDismissed(false);
     }
   }, []);
-  if (dismissed !== false) return null;
+  // Home hero owns the first viewport — keep the ticker off that surface.
+  if (pathname === "/" || dismissed !== false) return null;
   return (
     <div className="relative border-b border-hairline bg-surface pr-10">
       <LiveRipTicker />
@@ -76,26 +118,25 @@ export function AnnouncementBanner() {
 
 export function AuthButtons() {
   const { user, hydrated, signOut } = useHydratedSession();
-  if (!hydrated) return <div className="h-9 w-36" aria-hidden />;
+  if (!hydrated) return <div className="h-8 w-28" aria-hidden />;
   if (user) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <Link
           href="/account?tab=balance"
-          className="rounded-lg border border-hairline px-3 py-2 text-xs font-semibold hover:bg-surface-alt"
+          className="text-xs font-semibold uppercase tracking-wide text-white/80 hover:text-white"
         >
           <Money value={user.balanceGBP} />
         </Link>
         <Link
           href="/account"
-          className="flex items-center gap-2 rounded-lg border border-hairline px-3 py-2 text-sm font-semibold hover:bg-surface-alt"
+          className="max-w-28 truncate text-xs font-semibold uppercase tracking-wide text-white hover:text-white/80"
         >
-          <UserIcon className="h-4 w-4" />
-          <span className="max-w-24 truncate">{user.username}</span>
+          {user.username}
         </Link>
         <button
           onClick={signOut}
-          className="rounded-lg px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-alt hover:text-primary"
+          className="text-xs font-semibold uppercase tracking-wide text-white/55 hover:text-white"
         >
           Sign out
         </button>
@@ -103,250 +144,221 @@ export function AuthButtons() {
     );
   }
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        href="/auth?mode=login"
-        className="rounded-lg px-4 py-2 text-sm font-semibold text-primary/90 hover:bg-surface-alt"
+    <Link
+      href="/auth?mode=login"
+      className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-white hover:text-white/75"
+    >
+      Sign up / Log in
+    </Link>
+  );
+}
+
+function MobileNavDrawer({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const pathname = usePathname();
+  useEffect(() => {
+    onClose();
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!open) return null;
+  const links = [...NAV, ...MENU_EXTRA];
+  return (
+    <div className="fixed inset-0 z-50">
+      <button
+        type="button"
+        aria-label="Close menu"
+        className="absolute inset-0 bg-black/60"
+        onClick={onClose}
+      />
+      <nav
+        aria-label="Menu"
+        className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col border-l border-white/10 bg-black p-6 text-white shadow-2xl"
       >
-        Log in
-      </Link>
-      <Link
-        href="/auth?mode=signup"
-        className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-text-on transition-transform hover:scale-[1.03]"
-      >
-        Sign up
-      </Link>
+        <div className="mb-6 flex items-center justify-between">
+          <CatchaLogo className="h-5" />
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={onClose}
+            className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <ul className="space-y-1">
+          {links.map(({ label, href, live }) => (
+            <li key={href + label}>
+              <Link
+                href={href}
+                onClick={onClose}
+                aria-current={isActive(pathname, href) ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold uppercase tracking-wide",
+                  isActive(pathname, href)
+                    ? "bg-white/10 text-white"
+                    : "text-white/70 hover:bg-white/5 hover:text-white",
+                )}
+              >
+                {label}
+                {live && (
+                  <span className="rounded-full bg-[#ff5a1f] px-2 py-0.5 text-[9px] font-bold tracking-wider text-white">
+                    LIVE
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto space-y-3 border-t border-white/10 pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
+              Currency
+            </span>
+            <CurrencySelect compact />
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
+              Theme
+            </span>
+            <ThemeToggle />
+          </div>
+        </div>
+      </nav>
     </div>
   );
 }
 
-/** Compact account / settings menu for the mobile top bar. */
-function AccountMenu() {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-  const { user, hydrated, signOut } = useHydratedSession();
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(e: PointerEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  if (!hydrated) return <div className="h-9 w-24" aria-hidden />;
+function NavSearch() {
+  const [q, setQ] = useState("");
+  const router = useRouter();
 
   return (
-    <div className="relative" ref={rootRef}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-lg border border-hairline px-3 py-2 text-sm font-semibold hover:bg-surface-alt"
+    <form
+      role="search"
+      className="flex h-full min-w-0 flex-1 items-center gap-3 px-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const query = q.trim();
+        router.push(
+          query ? `/marketplace?q=${encodeURIComponent(query)}` : "/marketplace",
+        );
+      }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="h-4 w-4 shrink-0 text-white"
+        aria-hidden
       >
-        <UserIcon className="h-4 w-4 shrink-0" />
-        <span className="max-w-28 truncate">
-          {user ? user.username : "Account"}
-        </span>
-        <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-secondary transition-transform ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 z-50 mt-2 w-56 origin-top-right rounded-xl border border-hairline bg-surface p-2"
-        >
-          <div className="space-y-0.5 border-b border-hairline px-1 pb-2">
-            <div className="flex items-center justify-between gap-3 px-0.5 py-1">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                Currency
-              </span>
-              <CurrencySelect compact />
-            </div>
-            <div className="flex items-center justify-between gap-3 px-0.5 py-1">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                Theme
-              </span>
-              <ThemeToggle />
-            </div>
-          </div>
-
-          <div className="space-y-0.5 pt-1.5">
-            {user ? (
-              <>
-                <Link
-                  role="menuitem"
-                  href="/account"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-surface-alt"
-                >
-                  <UserIcon className="h-4 w-4" />
-                  Account
-                </Link>
-                <Link
-                  role="menuitem"
-                  href="/account?tab=balance"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-surface-alt"
-                >
-                  <span>Balance</span>
-                  <span className="text-xs text-secondary">
-                    <Money value={user.balanceGBP} />
-                  </span>
-                </Link>
-                <button
-                  role="menuitem"
-                  type="button"
-                  onClick={() => {
-                    signOut();
-                    setOpen(false);
-                  }}
-                  className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-secondary hover:bg-surface-alt hover:text-primary"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  role="menuitem"
-                  href="/auth?mode=login"
-                  onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-surface-alt"
-                >
-                  Log in
-                </Link>
-                <Link
-                  role="menuitem"
-                  href="/auth?mode=signup"
-                  onClick={() => setOpen(false)}
-                  className="block rounded-lg bg-accent px-3 py-2.5 text-center text-sm font-bold text-accent-text-on"
-                >
-                  Sign up
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+      </svg>
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search by name or cert #"
+        className="h-full w-full min-w-0 bg-transparent text-sm text-white outline-none placeholder:text-white/35"
+        aria-label="Search by name or cert number"
+      />
+    </form>
   );
 }
 
 export function TopBar() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <header className="py-3.5">
-      <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-3 px-5 md:pl-0 md:pr-6">
-        {/* md: same column + padding as Sidebar so brand aligns with nav icons */}
-        <div className="min-w-0 md:w-60 md:shrink-0 md:px-3">
-          <Link href="/" className="flex items-center gap-2.5 md:px-3.5">
-            <PokeballMark className="h-7 w-7 shrink-0" />
-            <span className="font-display text-lg font-extrabold tracking-tight">
-              Catcha
-            </span>
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-black">
+      <div className="flex h-14 w-full items-stretch text-white">
+        <Link href="/" className="flex shrink-0 items-center px-4 sm:px-5">
+          <CatchaLogo />
+        </Link>
+
+        <NavDivider />
+
+        <div className="hidden min-w-0 flex-1 md:flex">
+          <NavSearch />
+        </div>
+
+        <NavDivider className="hidden md:block" />
+
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-5 px-5 lg:flex xl:gap-7 xl:px-7"
+        >
+          {NAV.map(({ label, href, live }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors",
+                isActive(pathname, href)
+                  ? "text-white"
+                  : "text-white/70 hover:text-white",
+              )}
+            >
+              {label}
+              {live && (
+                <span className="rounded-full bg-[#ff5a1f] px-1.5 py-0.5 text-[8px] font-bold tracking-wider text-white">
+                  LIVE
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+
+        <NavDivider className="hidden lg:block" />
+
+        <div className="flex items-center gap-3 px-3 sm:gap-4 sm:px-4">
+          <Link
+            href="/submit"
+            className="rounded-sm bg-accent px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text-on transition hover:bg-accent-hover sm:px-4"
+          >
+            Sell
           </Link>
+          <div className="hidden sm:block">
+            <AuthButtons />
+          </div>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <CurrencySelect compact />
-          <ThemeToggle />
-          <AuthButtons />
-        </div>
+        <NavDivider />
 
-        <div className="md:hidden">
-          <AccountMenu />
-        </div>
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          className="flex w-12 shrink-0 items-center justify-center text-white hover:bg-white/5 sm:w-14"
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {menuOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <span className="flex w-5 flex-col gap-1.5" aria-hidden>
+              <span className="h-px w-full bg-white" />
+              <span className="h-px w-full bg-white" />
+            </span>
+          )}
+        </button>
       </div>
+
+      <MobileNavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
     </header>
   );
 }
 
+/** @deprecated Sidebar removed — horizontal TopBar is the primary nav. */
 export function Sidebar() {
-  const pathname = usePathname();
-  return (
-    <aside className="sticky top-0 hidden w-60 shrink-0 flex-col self-start px-3 pb-6 md:flex">
-      <nav className="space-y-1" aria-label="Primary">
-        {NAV.map(({ label, href, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={isActive(pathname, href) ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
-              isActive(pathname, href)
-                ? "bg-accent-soft text-accent"
-                : "text-secondary hover:bg-surface-alt hover:text-primary"
-            }`}
-          >
-            <Icon className="h-4.5 w-4.5" />
-            {label}
-          </Link>
-        ))}
-        <Link
-          href="/pulls"
-          aria-current={isActive(pathname, "/pulls") ? "page" : undefined}
-          className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
-            isActive(pathname, "/pulls")
-              ? "bg-accent-soft text-accent"
-              : "text-secondary hover:bg-surface-alt hover:text-primary"
-          }`}
-        >
-          <BoltIcon className="h-4.5 w-4.5" />
-          Live Pulls
-          <span className="live-dot ml-auto" aria-hidden />
-        </Link>
-      </nav>
-
-      <div className="mt-6 border-t border-hairline pt-5">
-        <p className="mb-2 px-3.5 text-xs font-semibold uppercase tracking-widest text-secondary">
-          Events
-        </p>
-        <Link
-          href="/events/base-set-revival"
-          className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-secondary hover:bg-surface hover:text-primary"
-        >
-          <SparkIcon className="h-4.5 w-4.5" />
-          Base Set Revival
-        </Link>
-        <Link
-          href="/events/legends-never-fade"
-          className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-secondary hover:bg-surface hover:text-primary"
-        >
-          <SparkIcon className="h-4.5 w-4.5" />
-          Legends Never Fade
-        </Link>
-      </div>
-
-      <div className="mt-8 space-y-3 px-0.5">
-        <CurrencySelect />
-        <Link
-          href="/submit"
-          className="block rounded-xl bg-accent px-4 py-3 text-center text-sm font-bold text-accent-text-on transition-transform hover:scale-[1.02]"
-        >
-          Submit my cards
-        </Link>
-      </div>
-    </aside>
-  );
+  return null;
 }
 
 export function MobileTabBar() {
@@ -354,16 +366,17 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Mobile"
-      className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-hairline bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/10 bg-[#07040f]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       {MOBILE_NAV.map(({ label, href, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           aria-current={isActive(pathname, href) ? "page" : undefined}
-          className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium ${
-            isActive(pathname, href) ? "text-accent" : "text-secondary"
-          }`}
+          className={cn(
+            "flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium",
+            isActive(pathname, href) ? "text-white" : "text-white/55",
+          )}
         >
           <Icon className="h-5 w-5" />
           {label}
@@ -375,20 +388,102 @@ export function MobileTabBar() {
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-hairline">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-6 py-10 text-sm text-secondary sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <PokeballMark className="h-5 w-5" />
-          <span className="font-display font-bold text-primary">Catcha</span>
+    <footer className="mt-auto border-t border-white/10 bg-[#050308] text-white">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:px-8">
+        <div>
+          <Link href="/" className="inline-block">
+            <CatchaLogo className="h-5 sm:h-6" />
+          </Link>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
+            Graded cards, vaulted by default. Rip a machine, keep the slab in
+            custody, or redeem the physical when you want it in hand.
+          </p>
+          <div className="mt-6 flex items-center gap-3 text-white/70">
+            <a
+              href="https://github.com"
+              aria-label="GitHub"
+              className="rounded-lg p-2 hover:bg-white/10 hover:text-white"
+            >
+              <SocialGithub className="h-4 w-4" />
+            </a>
+            <a
+              href="https://instagram.com"
+              aria-label="Instagram"
+              className="rounded-lg p-2 hover:bg-white/10 hover:text-white"
+            >
+              <SocialInstagram className="h-4 w-4" />
+            </a>
+            <a
+              href="https://x.com"
+              aria-label="X"
+              className="rounded-lg p-2 text-sm font-bold hover:bg-white/10 hover:text-white"
+            >
+              𝕏
+            </a>
+            <a
+              href="https://discord.com"
+              aria-label="Discord"
+              className="rounded-lg p-2 hover:bg-white/10 hover:text-white"
+            >
+              <MessageCircle className="h-4 w-4" />
+            </a>
+          </div>
         </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
-          <Link href="/how-it-works" className="hover:text-primary">How it works</Link>
-          <Link href="/how-it-works#odds" className="hover:text-primary">Odds &amp; fairness</Link>
-          <Link href="#" className="hover:text-primary">Terms</Link>
-          <Link href="#" className="hover:text-primary">Privacy</Link>
-          <Link href="#" className="hover:text-primary">Support</Link>
-        </nav>
-        <p>© {new Date().getFullYear()} Catcha · 18+</p>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-white/40">
+            Quick Links
+          </p>
+          <nav className="mt-4 flex flex-col gap-2 text-sm text-white/70" aria-label="Footer">
+            <Link href="/marketplace" className="hover:text-white">
+              All Items
+            </Link>
+            <Link href="/pulls" className="hover:text-white">
+              Live Pulls
+            </Link>
+            <Link href="/leaderboard" className="hover:text-white">
+              Market Trends
+            </Link>
+            <Link href="/collection" className="hover:text-white">
+              My Collection
+            </Link>
+            <Link href="/machines" className="hover:text-white">
+              Machines
+            </Link>
+          </nav>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-white/40">
+            Support
+          </p>
+          <nav className="mt-4 flex flex-col gap-2 text-sm text-white/70" aria-label="Support">
+            <Link href="/how-it-works" className="hover:text-white">
+              How it works
+            </Link>
+            <Link href="#" className="hover:text-white">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="#" className="hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/how-it-works#odds" className="hover:text-white">
+              Odds &amp; fairness
+            </Link>
+          </nav>
+        </div>
+
+        <div className="flex items-start lg:justify-end">
+          <Link
+            href="/auth?mode=signup"
+            className="rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
+          >
+            Contact Us
+          </Link>
+        </div>
+      </div>
+      <div className="border-t border-white/10 px-6 py-4 text-center text-xs text-white/40">
+        © {new Date().getFullYear()} Catcha · 18+
       </div>
     </footer>
   );

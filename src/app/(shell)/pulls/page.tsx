@@ -116,7 +116,7 @@ export default function PullsPage() {
                           <span className="font-display">{pull.card.name}</span>
                         </p>
                         <p className="mt-0.5 text-sm text-secondary">
-                          {pack?.name ?? "Pokéball"} ·{" "}
+                          {pack?.name ?? "Machine"} ·{" "}
                           {pull.card.gradeCompany} {pull.card.grade} ·{" "}
                           {relativeTime(pull.pulledAt)}
                         </p>

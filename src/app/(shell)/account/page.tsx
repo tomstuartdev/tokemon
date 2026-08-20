@@ -177,8 +177,8 @@ function OrdersTab() {
       <EmptyState
         title="No orders yet"
         message="Your pack purchases, buybacks and redemptions will show here."
-        ctaLabel="Browse Pokéballs"
-        ctaHref="/pokeballs"
+        ctaLabel="Browse Machines"
+        ctaHref="/machines"
       />
     );
   }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans, Syne, IBM_Plex_Mono } from "next/font/google";
+import { Google_Sans, Syne, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import { Toaster } from "@/components/toast";
 import "./globals.css";
 
@@ -23,10 +23,17 @@ const monoFont = IBM_Plex_Mono({
   weight: ["400", "500", "600", "700"],
 });
 
+/** Editorial serif for featured-rail / marketing headings only. */
+const heroSerif = Instrument_Serif({
+  variable: "--font-hero-serif",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: "Catcha — Tokenised Pokémon Card Marketplace",
   description:
-    "Buy Pokéballs, rip them open and pull tokenised cards backed by real graded cards in a vault. Keep, sell back, trade or redeem.",
+    "Play machines, rip them open and pull tokenised cards backed by real graded cards in a vault. Keep, sell back, trade or redeem.",
 };
 
 export const viewport: Viewport = {
@@ -51,7 +58,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable} h-full antialiased`}
+      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable} ${heroSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

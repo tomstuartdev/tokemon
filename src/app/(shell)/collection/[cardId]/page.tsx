@@ -95,7 +95,7 @@ export default function OwnedCardPage({
       const fresh = await getProfile();
       if (fresh) patchUser({ balanceGBP: fresh.balanceGBP });
       toast(`${money(creditedGBP)} credited instantly.`, {
-        action: { label: "Open another pack", href: "/pokeballs" },
+        action: { label: "Open another pack", href: "/machines" },
       });
       router.push("/collection");
     } catch (e) {

@@ -69,7 +69,7 @@ export function PackTile({ pack }: { pack: Pack }) {
   const remainingPct = pack.totalRemaining / pack.totalSupply;
   return (
     <Link
-      href={`/pokeballs/${pack.slug}`}
+      href={`/machines/${pack.slug}`}
       className={`group block overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-strong ${
         pack.soldOut ? "opacity-60" : ""
       }`}

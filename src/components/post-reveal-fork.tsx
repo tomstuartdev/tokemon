@@ -98,7 +98,7 @@ export function PostRevealFork({
           </p>
         </div>
         <Link
-          href="/pokeballs"
+          href="/machines"
           className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-accent-text-on transition-transform hover:scale-[1.02]"
         >
           Rip another

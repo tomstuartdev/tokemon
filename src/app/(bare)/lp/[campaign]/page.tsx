@@ -71,7 +71,7 @@ export default function CampaignPage({
     );
   }
 
-  const ctaHref = `/pokeballs/${pack.slug}?ref=${encodeURIComponent(campaign)}`;
+  const ctaHref = `/machines/${pack.slug}?ref=${encodeURIComponent(campaign)}`;
 
   return (
     <main className="min-h-screen pb-24 md:pb-0">
@@ -110,7 +110,7 @@ export default function CampaignPage({
               href={ctaHref}
               className="mt-8 inline-block rounded-full bg-accent px-8 py-4 text-lg font-bold text-accent-text-on transition-transform hover:scale-[1.03]"
             >
-              Open a Pokéball — <Money value={pack.priceGBP} />
+              Play a Machine — <Money value={pack.priceGBP} />
             </Link>
             <p className="mt-3 text-xs text-secondary">
               Real graded cards · published odds · instant buyback
@@ -149,7 +149,7 @@ export default function CampaignPage({
       <section className="mx-auto max-w-5xl px-6 py-12">
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { icon: BallIcon, label: "Buy a Pokéball", sub: "Odds published up front" },
+            { icon: BallIcon, label: "Play a Machine", sub: "Odds published up front" },
             { icon: BoltIcon, label: "Rip it open", sub: "Live animated reveal" },
             { icon: VaultIcon, label: "Own the card", sub: "Keep, sell back or redeem" },
           ].map((s, i) => (
@@ -195,7 +195,7 @@ export default function CampaignPage({
           href={ctaHref}
           className="block rounded-xl bg-accent py-3.5 text-center font-bold text-accent-text-on"
         >
-          Open a Pokéball — <Money value={pack.priceGBP} />
+          Play a Machine — <Money value={pack.priceGBP} />
         </Link>
       </div>
     </main>

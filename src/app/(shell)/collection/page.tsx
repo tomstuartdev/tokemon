@@ -100,7 +100,7 @@ export default function CollectionPage() {
               >
                 Add funds
               </button>
-              <Link href="/pokeballs" className="text-link hover:underline">
+              <Link href="/machines" className="text-link hover:underline">
                 Spend on packs
               </Link>
             </div>
@@ -114,9 +114,9 @@ export default function CollectionPage() {
         <div className="mt-10">
           <EmptyState
             title="Your vault is empty"
-            message="Rip open a Pokéball and pulls land here — vaulted by default, tradable, and redeemable when you choose."
-            ctaLabel="Browse Pokéballs"
-            ctaHref="/pokeballs"
+            message="Play a machine and pulls land here — vaulted by default, tradable, and redeemable when you choose."
+            ctaLabel="Browse Machines"
+            ctaHref="/machines"
           />
         </div>
       ) : (

@@ -6,7 +6,7 @@ import { ApiError, delay } from "./util";
 let seedListings: Listing[] | null = null;
 
 function getSeed(): Listing[] {
-  if (!seedListings) seedListings = buildListings(25);
+  if (!seedListings) seedListings = buildListings(48);
   return seedListings;
 }
 

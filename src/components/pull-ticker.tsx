@@ -15,7 +15,7 @@ export function PullTicker({
   packId,
   title = "Just Pulled",
   linkLabel = "Grab a pack",
-  linkHref = "/pokeballs",
+  linkHref = "/machines",
 }: {
   packId?: string;
   title?: string;
