@@ -1,36 +1,90 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import type { Pull } from "@/types";
+import {
+  ChevronDown,
+  Filter,
+  Heart,
+  LayoutGrid,
+  List,
+  Search,
+  X,
+} from "lucide-react";
+import type { GradeCompany, Pull } from "@/types";
 import { getPulls, injectRandomPull } from "@/lib/api/pulls";
-import { PACKS } from "@/lib/mock/seed";
-import { relativeTime } from "@/lib/format";
-import { CardSlab } from "@/components/card-slab";
+import { HERO_SLABS } from "@/lib/mock/hero-slabs";
+import { RARITY_HEX } from "@/lib/design/rarity";
+import { HeroRadialBackground } from "@/components/ui/background-snippets";
 import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LiveDot, LoadingBlock } from "@/components/misc";
+import { cn } from "@/lib/utils";
+
+/** Temporary: cycle real slab photos until pull assets are wired. */
+const SLAB_SRCS = HERO_SLABS.map((s) => s.src);
+
+function slabSrcFor(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash + id.charCodeAt(i) * (i + 1)) % SLAB_SRCS.length;
+  }
+  return SLAB_SRCS[hash] ?? SLAB_SRCS[0];
+}
+
+type Category = "all" | "pokemon" | "basketball" | "baseball";
+type ViewMode = "grid" | "list";
+
+const CATEGORIES: {
+  id: Category;
+  label: string;
+  icon: "all" | "pokemon" | "basketball" | "baseball";
+}[] = [
+  { id: "all", label: "All Categories", icon: "all" },
+  { id: "pokemon", label: "Pokemon", icon: "pokemon" },
+  { id: "basketball", label: "Basketball", icon: "basketball" },
+  { id: "baseball", label: "Baseball", icon: "baseball" },
+];
+
+const GRADE_COMPANIES: GradeCompany[] = ["PSA", "CGC", "BGS"];
+const CARD_TYPES = ["Chase", "Ultra", "Rare", "Uncommon", "Common"] as const;
+
+const RARITY_FROM_TYPE: Record<(typeof CARD_TYPES)[number], string> = {
+  Chase: "chase",
+  Ultra: "ultra",
+  Rare: "rare",
+  Uncommon: "uncommon",
+  Common: "common",
+};
 
 export default function PullsPage() {
   const [pulls, setPulls] = useState<Pull[] | null>(null);
   const [error, setError] = useState(false);
-  const [chaseOnly, setChaseOnly] = useState(false);
-  // ids present on first load — anything newer animates in from the top
-  const [initialIds, setInitialIds] = useState<Set<string> | null>(null);
+  const [category, setCategory] = useState<Category>("pokemon");
+  const [search, setSearch] = useState("");
+  const [draftSearch, setDraftSearch] = useState("");
+  const [view, setView] = useState<ViewMode>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const [minValue, setMinValue] = useState("");
+  const [maxValue, setMaxValue] = useState("");
+  const [cardTypes, setCardTypes] = useState<string[]>([]);
+  const [typeQuery, setTypeQuery] = useState("");
+  const [gradeCompanies, setGradeCompanies] = useState<GradeCompany[]>([]);
+  const [openSections, setOpenSections] = useState({
+    value: true,
+    cardType: true,
+    gradeType: true,
+  });
 
   const load = useCallback(() => {
     setError(false);
-    getPulls({ chaseOnly, limit: 40 })
-      .then((data) => {
-        setPulls(data);
-        setInitialIds((prev) => prev ?? new Set(data.map((p) => p.id)));
-      })
+    getPulls({ limit: 40 })
+      .then(setPulls)
       .catch(() => setError(true));
-  }, [chaseOnly]);
+  }, []);
 
   useEffect(load, [load]);
 
-  // inject a fresh pull every 8–15s to keep the feed alive
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
@@ -40,7 +94,6 @@ export default function PullsPage() {
         const pull = injectRandomPull();
         setPulls((prev) => {
           if (!prev) return prev;
-          if (chaseOnly && pull.card.rarity !== "chase") return prev;
           return [pull, ...prev].slice(0, 50);
         });
         tick();
@@ -51,87 +104,590 @@ export default function PullsPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [chaseOnly]);
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!pulls) return null;
+    if (category === "basketball" || category === "baseball") return [];
+
+    const q = search.trim().toLowerCase();
+    return pulls.filter((p) => {
+      if (q) {
+        const hay = `${p.card.set} ${p.card.name} ${p.username}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (minValue && p.card.estimatedValueGBP < Number(minValue)) return false;
+      if (maxValue && p.card.estimatedValueGBP > Number(maxValue)) return false;
+      if (cardTypes.length > 0) {
+        const allowed = cardTypes.map(
+          (t) => RARITY_FROM_TYPE[t as keyof typeof RARITY_FROM_TYPE],
+        );
+        if (!allowed.includes(p.card.rarity)) return false;
+      }
+      if (
+        gradeCompanies.length > 0 &&
+        !gradeCompanies.includes(p.card.gradeCompany)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [pulls, category, search, minValue, maxValue, cardTypes, gradeCompanies]);
+
+  const activeFilterCount =
+    (minValue ? 1 : 0) +
+    (maxValue ? 1 : 0) +
+    cardTypes.length +
+    gradeCompanies.length;
+
+  function clearFilters() {
+    setMinValue("");
+    setMaxValue("");
+    setCardTypes([]);
+    setGradeCompanies([]);
+    setTypeQuery("");
+  }
+
+  function toggleType(t: string) {
+    setCardTypes((prev) =>
+      prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
+    );
+  }
+
+  function toggleGrade(g: GradeCompany) {
+    setGradeCompanies((prev) =>
+      prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g],
+    );
+  }
+
+  const visibleTypes = CARD_TYPES.filter((t) =>
+    t.toLowerCase().includes(typeQuery.toLowerCase()),
+  );
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight md:text-4xl">
-          Live pulls
-          <LiveDot />
-        </h1>
-        <div role="group" aria-label="Filter pulls" className="inline-flex rounded-xl bg-surface-alt p-1">
-          {[
-            { id: false, label: "All pulls" },
-            { id: true, label: "Chase only" },
-          ].map((f) => (
+    <HeroRadialBackground className="min-h-full text-white">
+      <div className="relative z-[1] w-full pb-16 pt-6">
+        <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Categories"
+          >
+            {CATEGORIES.map((c) => {
+              const active = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setCategory(c.id)}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition",
+                    active
+                      ? "border-white bg-white text-[#0b1220]"
+                      : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/25 hover:text-white",
+                  )}
+                >
+                  <CategoryIcon type={c.icon} active={active} />
+                  {c.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex h-12 items-center gap-2 rounded-xl border border-white/10 bg-[#0c0e14]/85 px-3 backdrop-blur-sm sm:gap-3 sm:px-4">
             <button
-              key={String(f.id)}
-              aria-pressed={chaseOnly === f.id}
-              onClick={() => setChaseOnly(f.id)}
-              className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
-                chaseOnly === f.id
-                  ? "bg-accent text-accent-text-on"
-                  : "text-secondary hover:text-primary"
-              }`}
+              type="button"
+              aria-label="Grid view"
+              aria-pressed={view === "grid"}
+              onClick={() => setView("grid")}
+              className={cn(
+                "rounded-lg p-2 transition",
+                view === "grid"
+                  ? "bg-white/10 text-white"
+                  : "text-white/45 hover:text-white",
+              )}
             >
-              {f.label}
+              <LayoutGrid className="h-4 w-4" />
             </button>
-          ))}
+
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <input
+                type="search"
+                value={draftSearch}
+                onChange={(e) => setDraftSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") setSearch(draftSearch.trim());
+                }}
+                placeholder="Search..."
+                aria-label="Search pulls"
+                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/35"
+              />
+              <button
+                type="button"
+                aria-label="Search"
+                onClick={() => setSearch(draftSearch.trim())}
+                className="rounded-lg p-2 text-white/45 transition hover:text-white"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              aria-label="List view"
+              aria-pressed={view === "list"}
+              onClick={() => setView("list")}
+              className={cn(
+                "rounded-lg p-2 transition",
+                view === "list"
+                  ? "bg-white/10 text-white"
+                  : "text-white/45 hover:text-white",
+              )}
+            >
+              <List className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              aria-label={filtersOpen ? "Hide filters" : "Show filters"}
+              aria-pressed={filtersOpen}
+              onClick={() => setFiltersOpen((o) => !o)}
+              className={cn(
+                "rounded-lg p-2 transition",
+                filtersOpen
+                  ? "bg-white text-[#0b1220]"
+                  : "text-white/45 hover:text-white",
+              )}
+            >
+              <Filter className="h-4 w-4" />
+            </button>
+          </div>
+
+          <p className="mt-4 flex items-center gap-3 text-sm text-white/45">
+            <LiveDot label="Live" />
+            {filtered == null
+              ? "…"
+              : `${filtered.length.toLocaleString()} Results`}
+          </p>
+        </div>
+
+        <div className="mt-4 w-full bg-black">
+          {error ? (
+            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+              <ErrorBlock message="Couldn't load the feed." onRetry={load} />
+            </div>
+          ) : filtered == null ? (
+            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+              <LoadingBlock label="Tuning into the feed…" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+              <EmptyState
+                title="No pulls match"
+                message={
+                  category === "basketball" || category === "baseball"
+                    ? "That category is coming soon. Browse Pokémon pulls for now."
+                    : "Loosen the filters — the next hit could land any second."
+                }
+                ctaLabel="Play a Machine"
+                ctaHref="/machines"
+              />
+            </div>
+          ) : view === "grid" ? (
+            <div className="grid w-full grid-cols-2 border-l border-t border-white/[0.08] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {filtered.map((p) => (
+                <PullCard key={p.id} pull={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex w-full flex-col border-t border-white/[0.08]">
+              {filtered.map((p) => (
+                <PullRow key={p.id} pull={p} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="mt-8">
-        {error ? (
-          <ErrorBlock message="Couldn't load the feed." onRetry={load} />
-        ) : !pulls ? (
-          <LoadingBlock label="Tuning into the feed…" />
-        ) : pulls.length === 0 ? (
-          <EmptyState
-            title="No chase pulls right now"
-            message="The big hits come when they come. Watch this space."
+      {filtersOpen && (
+        <div className="fixed inset-0 z-50">
+          <button
+            type="button"
+            aria-label="Close filters"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setFiltersOpen(false)}
           />
-        ) : (
-          <ul className="space-y-3">
-            <AnimatePresence initial={false}>
-              {pulls.map((pull) => {
-                const pack = PACKS.find((p) => p.id === pull.packId);
-                const isNew = initialIds ? !initialIds.has(pull.id) : false;
-                return (
-                  <motion.li
-                    key={pull.id}
-                    initial={isNew ? { opacity: 0, y: -24, scale: 0.98 } : false}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 240, damping: 22 }}
+          <aside
+            aria-label="Filters"
+            className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-white/10 bg-[#0c0e14] shadow-2xl sm:max-w-[20rem]"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+              <h2 className="font-display text-lg font-bold tracking-tight">
+                Filters
+              </h2>
+              <button
+                type="button"
+                aria-label="Close filters"
+                onClick={() => setFiltersOpen(false)}
+                className="rounded-lg p-1.5 text-white/50 transition hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-3 py-2">
+              <FilterSection
+                title="Estimated value"
+                open={openSections.value}
+                onToggle={() =>
+                  setOpenSections((s) => ({ ...s, value: !s.value }))
+                }
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  <FilterInput
+                    label="Min"
+                    value={minValue}
+                    onChange={setMinValue}
+                    placeholder="Min"
+                  />
+                  <FilterInput
+                    label="Max"
+                    value={maxValue}
+                    onChange={setMaxValue}
+                    placeholder="Max"
+                  />
+                </div>
+              </FilterSection>
+
+              <FilterSection
+                title="Card Type"
+                open={openSections.cardType}
+                onToggle={() =>
+                  setOpenSections((s) => ({ ...s, cardType: !s.cardType }))
+                }
+              >
+                <input
+                  type="search"
+                  value={typeQuery}
+                  onChange={(e) => setTypeQuery(e.target.value)}
+                  placeholder="Search..."
+                  aria-label="Search card types"
+                  className="mb-2 w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-sm text-white outline-none placeholder:text-white/35"
+                />
+                <ul className="max-h-40 space-y-1 overflow-y-auto">
+                  {visibleTypes.map((t) => (
+                    <li key={t}>
+                      <label className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
+                        <input
+                          type="checkbox"
+                          checked={cardTypes.includes(t)}
+                          onChange={() => toggleType(t)}
+                          className="accent-[var(--accent)]"
+                        />
+                        {t}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </FilterSection>
+
+              <FilterSection
+                title="Grade Type"
+                open={openSections.gradeType}
+                onToggle={() =>
+                  setOpenSections((s) => ({ ...s, gradeType: !s.gradeType }))
+                }
+                badge={
+                  gradeCompanies.length > 0 ? gradeCompanies.length : undefined
+                }
+              >
+                <label className="mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
+                  <input
+                    type="checkbox"
+                    checked={gradeCompanies.length === 0}
+                    onChange={() => setGradeCompanies([])}
+                    className="accent-[var(--accent)]"
+                  />
+                  All Cards
+                </label>
+                {GRADE_COMPANIES.map((g) => (
+                  <label
+                    key={g}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]"
                   >
-                    <Link
-                      href={`/pull/${pull.id}`}
-                      className="flex items-center gap-4 rounded-2xl border border-hairline bg-surface p-4 transition-colors hover:border-primary/25"
-                    >
-                      <CardSlab card={pull.card} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">
-                          @{pull.username} pulled{" "}
-                          <span className="font-display">{pull.card.name}</span>
-                        </p>
-                        <p className="mt-0.5 text-sm text-secondary">
-                          {pack?.name ?? "Machine"} ·{" "}
-                          {pull.card.gradeCompany} {pull.card.grade} ·{" "}
-                          {relativeTime(pull.pulledAt)}
-                        </p>
-                      </div>
-                      <p className="shrink-0 text-lg font-bold">
-                        <Money value={pull.card.estimatedValueGBP} />
-                      </p>
-                    </Link>
-                  </motion.li>
-                );
-              })}
-            </AnimatePresence>
-          </ul>
-        )}
+                    <input
+                      type="checkbox"
+                      checked={gradeCompanies.includes(g)}
+                      onChange={() => toggleGrade(g)}
+                      className="accent-[var(--accent)]"
+                    />
+                    {g}
+                  </label>
+                ))}
+              </FilterSection>
+            </div>
+
+            <div className="border-t border-white/10 p-3">
+              <button
+                type="button"
+                onClick={clearFilters}
+                disabled={activeFilterCount === 0}
+                className="w-full rounded-xl border border-white/15 py-2.5 text-sm font-semibold text-white/80 transition hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Clear Filters
+                {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+    </HeroRadialBackground>
+  );
+}
+
+function PullCard({ pull }: { pull: Pull }) {
+  const { card } = pull;
+  const title = `${card.set} ${card.name}`;
+  const rarityColor = RARITY_HEX[card.rarity];
+  const href = `/pull/${pull.id}`;
+
+  return (
+    <article className="group flex flex-col border-b border-r border-white/[0.08]">
+      <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden bg-black px-4 py-5 sm:px-6 sm:py-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: `radial-gradient(ellipse 95% 75% at 50% 100%, ${rarityColor}66 0%, ${rarityColor}22 38%, transparent 72%)`,
+          }}
+        />
+        <button
+          type="button"
+          aria-label={`Save ${card.name}`}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-white/70 transition hover:text-white"
+        >
+          <Heart className="h-5 w-5" strokeWidth={1.5} />
+        </button>
+        <Link
+          href={href}
+          className="relative z-[1] flex h-full w-full items-center justify-center"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={slabSrcFor(pull.id)}
+            alt={`${card.name} · ${card.gradeCompany} ${card.grade}`}
+            className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-[1.02]"
+            draggable={false}
+          />
+        </Link>
       </div>
+
+      <div className="flex flex-1 flex-col border-t border-white/[0.08] bg-[#121212] px-3 py-3 sm:px-4 sm:py-3.5">
+        <Link href={href} className="min-w-0">
+          <p className="line-clamp-2 text-sm font-medium leading-snug text-white">
+            {title}
+          </p>
+          <p className="mt-1.5 text-xs text-white/50">
+            {card.gradeCompany} {card.grade}
+          </p>
+        </Link>
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          <Money
+            value={card.estimatedValueGBP}
+            className="text-base font-bold text-white sm:text-lg"
+          />
+          <Link
+            href={href}
+            className="shrink-0 rounded bg-[#6d4aff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white transition hover:brightness-110 sm:px-3.5 sm:text-[11px]"
+          >
+            Buy / Offer
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function PullRow({ pull }: { pull: Pull }) {
+  const { card } = pull;
+  const href = `/pull/${pull.id}`;
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-4 border-b border-white/[0.08] px-3 py-3 transition hover:bg-white/[0.03] sm:px-4"
+    >
+      <div className="relative h-16 w-12 shrink-0 bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={slabSrcFor(pull.id)}
+          alt=""
+          className="h-full w-full object-contain"
+          draggable={false}
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-white">
+          {card.set} {card.name}
+        </p>
+        <p className="text-xs text-white/45">
+          {card.gradeCompany} {card.grade}
+        </p>
+      </div>
+      <Money
+        value={card.estimatedValueGBP}
+        className="text-sm font-bold text-white"
+      />
+      <span className="hidden rounded bg-[#6d4aff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white sm:inline">
+        Buy / Offer
+      </span>
+    </Link>
+  );
+}
+
+function FilterSection({
+  title,
+  open,
+  onToggle,
+  badge,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  badge?: number;
+  children: ReactNode;
+}) {
+  return (
+    <div className="border-b border-white/10 py-2">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between px-1 py-2 text-left text-sm font-semibold text-white"
+      >
+        <span className="flex items-center gap-2">
+          {title}
+          {badge != null && (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-500 px-1.5 text-[10px] font-bold text-white">
+              {badge}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 text-white/45 transition",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {open && <div className="pb-3 pt-1">{children}</div>}
     </div>
+  );
+}
+
+function FilterInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <label className="block">
+      <span className="sr-only">{label}</span>
+      <input
+        type="number"
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-sm text-white outline-none placeholder:text-white/35"
+      />
+    </label>
+  );
+}
+
+function CategoryIcon({
+  type,
+  active,
+}: {
+  type: "all" | "pokemon" | "basketball" | "baseball";
+  active: boolean;
+}) {
+  if (type === "all") {
+    return (
+      <span
+        className={cn(
+          "grid h-4 w-4 grid-cols-2 gap-0.5",
+          active ? "opacity-80" : "opacity-60",
+        )}
+        aria-hidden
+      >
+        <span className="rounded-[1px] bg-current" />
+        <span className="rounded-[1px] bg-current" />
+        <span className="rounded-[1px] bg-current" />
+        <span className="rounded-[1px] bg-current" />
+      </span>
+    );
+  }
+  if (type === "pokemon") {
+    return (
+      <span
+        className="relative inline-flex h-4 w-4 items-center justify-center"
+        aria-hidden
+      >
+        <span
+          className={cn(
+            "block h-3.5 w-3.5 rounded-full border-2",
+            active ? "border-[#0b1220]" : "border-white/70",
+          )}
+        />
+        <span
+          className={cn(
+            "absolute h-px w-3.5",
+            active ? "bg-[#0b1220]" : "bg-white/70",
+          )}
+        />
+        <span
+          className={cn(
+            "absolute h-1.5 w-1.5 rounded-full border",
+            active
+              ? "border-[#0b1220] bg-white"
+              : "border-white/70 bg-[#0b1220]",
+          )}
+        />
+      </span>
+    );
+  }
+  if (type === "basketball") {
+    return (
+      <span
+        className={cn(
+          "inline-block h-3.5 w-3.5 rounded-full",
+          active ? "bg-orange-500" : "bg-orange-500/80",
+        )}
+        aria-hidden
+      />
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "inline-block h-3.5 w-3.5 rounded-full border",
+        active ? "border-[#0b1220] bg-white" : "border-white/50 bg-white/90",
+      )}
+      aria-hidden
+    />
   );
 }

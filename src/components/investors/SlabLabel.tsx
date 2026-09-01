@@ -12,7 +12,7 @@ export function SlabLabel({ index, title, sub }: Props) {
         <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-muted">
           {index}
         </p>
-        <h1 className="mt-2 font-display text-[1.75rem] font-extrabold leading-tight tracking-tight text-primary sm:text-[2rem]">
+        <h1 className="mt-2 font-hero-serif text-primary">
           {title}
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] text-secondary">{sub}</p>

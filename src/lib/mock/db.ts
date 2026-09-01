@@ -16,7 +16,7 @@ import type {
 
 export interface OwnedCard extends Card {
   acquiredVia: "pack" | "marketplace";
-  provenance: string; // "Pulled from Fire & Lightning" / "Bought on marketplace"
+  provenance: string; // "Pulled from Pokemon 50" / "Bought on marketplace"
   acquiredAt: string;
   trackingRef?: string;
 }

@@ -50,7 +50,7 @@ const FAQS = [
 export default function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+      <h1 className="font-hero-serif">
         How Catcha works
       </h1>
       <p className="mt-3 text-lg text-secondary">
@@ -73,7 +73,7 @@ export default function HowItWorksPage() {
 
       {/* odds & fairness */}
       <section id="odds" className="mt-14 scroll-mt-6">
-        <h2 className="font-display text-2xl font-bold tracking-tight">
+        <h2 className="font-hero-serif">
           Odds &amp; fairness
         </h2>
         <p className="mt-3 leading-relaxed text-secondary">
@@ -102,7 +102,7 @@ export default function HowItWorksPage() {
 
       {/* FAQ */}
       <section className="mt-14" aria-label="Frequently asked questions">
-        <h2 className="font-display text-2xl font-bold tracking-tight">FAQ</h2>
+        <h2 className="font-hero-serif">FAQ</h2>
         <div className="mt-5 divide-y divide-hairline rounded-2xl border border-hairline">
           {FAQS.map((faq) => (
             <FaqRow key={faq.q} {...faq} />

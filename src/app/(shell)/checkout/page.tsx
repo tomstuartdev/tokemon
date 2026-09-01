@@ -119,7 +119,7 @@ function CheckoutInner() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">
+      <h1 className="font-hero-serif">
         Checkout
       </h1>
 

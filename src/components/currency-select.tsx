@@ -12,9 +12,11 @@ import { ChevronDown } from "./icons";
 export function CurrencySelect({
   className = "",
   compact = false,
+  flush = false,
 }: {
   className?: string;
   compact?: boolean;
+  flush?: boolean;
 }) {
   const { currency, hydrated, hydrate, setCurrency } = useCurrency();
 
@@ -37,9 +39,9 @@ export function CurrencySelect({
           aria-label="Currency"
           value={hydrated ? currency : "USD"}
           onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-          className={`appearance-none rounded-lg border border-hairline bg-surface py-1.5 pl-2.5 pr-7 text-sm font-semibold text-primary outline-none transition-colors hover:border-primary/25 focus:border-accent ${
-            compact ? "font-mono text-xs" : "w-full"
-          }`}
+          className={`appearance-none border border-hairline bg-surface py-1.5 pl-2.5 pr-7 text-sm font-semibold text-primary outline-none transition-colors hover:border-primary/25 focus:border-accent ${
+            flush ? "rounded-none" : "rounded-lg"
+          } ${compact ? "font-mono text-xs" : "w-full"}`}
         >
           {CURRENCIES.map((c) => (
             <option key={c.code} value={c.code}>

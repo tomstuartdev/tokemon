@@ -11,13 +11,13 @@
   --inv-amber-bg: color-mix(in srgb, #fcd34d 18%, var(--bg-surface));
   --inv-amber-border: color-mix(in srgb, #fcd34d 55%, var(--border-hairline));
   --inv-sidebar: 15rem; /* 240px — matches main shell w-60 */
-  --font-inv-display: var(--font-body), system-ui, sans-serif;
-  --font-inv-body: var(--font-body), system-ui, sans-serif;
-  --font-inv-mono: var(--font-body), system-ui, sans-serif;
+  --font-inv-display: var(--font-sans);
+  --font-inv-body: var(--font-sans);
+  --font-inv-mono: var(--font-sans);
 
   color: var(--text-secondary);
   background: var(--bg-page);
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.55;
   min-height: 100dvh;

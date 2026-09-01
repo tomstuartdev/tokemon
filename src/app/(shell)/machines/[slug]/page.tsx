@@ -270,7 +270,7 @@ export default function MachineDetailPage({
       {/* Top Cards */}
       <section aria-label="Top cards" className="border-t border-white/10 pt-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+          <h2 className="font-hero-serif">
             Top Cards
           </h2>
           <p className="text-sm text-white/40">

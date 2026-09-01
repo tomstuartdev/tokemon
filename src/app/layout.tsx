@@ -1,39 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans, Syne, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { Toaster } from "@/components/toast";
 import "./globals.css";
 
-/** S4 three-voice type: display · body · tabular/mono (money + metadata). */
-const bodyFont = Google_Sans({
-  variable: "--font-body",
+/** Default UI: Instrument Sans (variable 400–700 + italic). */
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
-  axes: ["opsz"],
-  adjustFontFallback: false,
+  display: "swap",
+  style: ["normal", "italic"],
 });
 
-const displayFont = Syne({
-  variable: "--font-display-face",
+/** Page titles only: Instrument Serif (regular + italic). */
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const monoFont = IBM_Plex_Mono({
-  variable: "--font-mono-face",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-/** Editorial serif for featured-rail / marketing headings only. */
-const heroSerif = Instrument_Serif({
-  variable: "--font-hero-serif",
-  subsets: ["latin"],
+  display: "swap",
   weight: "400",
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
   title: "Catcha — Tokenised Pokémon Card Marketplace",
   description:
     "Play machines, rip them open and pull tokenised cards backed by real graded cards in a vault. Keep, sell back, trade or redeem.",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export const viewport: Viewport = {
@@ -58,7 +51,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable} ${heroSerif.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${instrumentSerif.variable} ${instrumentSans.className} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

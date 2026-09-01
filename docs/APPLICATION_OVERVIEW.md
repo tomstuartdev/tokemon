@@ -62,6 +62,7 @@ Canonical types live in `src/types/index.ts`. Extended mock-only types (`OwnedCa
 | `/redeem/[cardId]` | 3-step physical redemption wizard | Required |
 | `/account` | Profile / orders / balance / settings | Required |
 | `/leaderboard` | Week / all-time ranks | Public |
+| `/prices` | Market Trends: Catcha Indices + top rising/falling (feature-flagged) | Public |
 | `/events/[slug]` | Event landing + notify | Public |
 | `/pulls` | Live reverse-chron pull feed | Public |
 | `/how-it-works` | Explainer + FAQ + odds links | Public |
@@ -88,7 +89,7 @@ Defined in `src/types/index.ts`:
 | `Pull` | Public feed event: user + card + pack + timestamp |
 | `Listing` | Marketplace offer + 30d `priceHistory` |
 | `Order` | `pack_purchase` \| `marketplace_buy` \| `buyback` \| `redemption` |
-| `UserProfile` | id, username, email, `balanceGBP` |
+| `UserProfile` | id, username, email, `balanceGBP`, optional `avatarUrl`, optional `shippingAddress` |
 | `RipState` | Per-order reveal queue: pre-rolled `cardIds`, `revealedCount`, `pullIds` |
 | `CatchaEvent` | Timed pack drops |
 | `Submission` | Consignment ref + stage pipeline |
@@ -108,7 +109,7 @@ All under `src/lib/api/`. Errors use `ApiError` (`not_found` | `unauthorized` | 
 - `signUp({ username, email, password, dob })` — **must enforce 18+**
 - `logIn({ email, password })`
 - `getProfile()` → `UserProfile | null`
-- `updateProfile({ username?, email? })`
+- `updateProfile({ username?, email?, avatarUrl?, shippingAddress? })`
 
 ### Packs — `packs.ts`
 - `getPacks()` / `getPack(slug)`
@@ -147,6 +148,13 @@ All under `src/lib/api/`. Errors use `ApiError` (`not_found` | `unauthorized` | 
 - `getHomeStats()`
 - `createSubmission(cards)` / `getSubmission(ref)`
 
+### Prices — `prices.ts` (Catcha Prices; UI never imports `src/lib/prices/*`)
+- `getMarketTrends({ game?, minSaleCount? })` → envelope with `data_as_of`, Catcha Indices, rising/falling movers
+- `getIndices()` / `getMovers({ game?, minSaleCount? })`
+- HTTP twins: `GET /api/prices/trends`, `/api/prices/indices`, `/api/prices/movers`
+- DummyAdapter behind `src/lib/prices/service/` — swap later without touching pages
+- Flag: `NEXT_PUBLIC_PRICES_ENABLED` (on in dev, off in production unless set)
+
 ---
 
 ## 6. Critical business rules (backend must enforce)
@@ -180,7 +188,7 @@ All under `src/lib/api/`. Errors use `ApiError` (`not_found` | `unauthorized` | 
 
 `src/lib/mock/seed.ts` + `src/lib/mock/card-images.ts` + `public/cards/*.png`:
 
-- 4 packs (Fire & Lightning, Base Set Revival, Eeveelution Vault, Vintage Holos)
+- 9 packs (Pokemon 50 / 75 / 100 / 200 / 500 / 1000, One Piece 25 / 50 / 100)
 - ~60 cards across rarities with GBP values and pack pool membership
 - Seeded pulls, listings, leaderboard, 2 events
 - Card art mirrored locally from Pokémon TCG image CDN (IP: prototype only — need licensed assets or licensed API for production)
@@ -300,7 +308,7 @@ When backend is ready:
 
 ## 14. Acceptance journey the backend must support end-to-end
 
-1. Land on `/lp/fire-lightning` (or campaign slug)  
+1. Land on `/lp/pokemon-50` (or campaign slug)  
 2. Open pack detail → see odds  
 3. Sign up (18+) → checkout (card or later balance)  
 4. Rip animation → same card on refresh  
@@ -315,7 +323,8 @@ When backend is ready:
 | Path | Why it matters |
 |------|----------------|
 | `src/types/index.ts` | Shared domain types |
-| `src/lib/api/*` | **Swap boundary** |
+| `src/lib/api/prices.ts` | Catcha Prices UI boundary |
+| `src/lib/prices/` | Adapters, dummy seed, service (not imported from pages) |
 | `src/lib/mock/db.ts` | Current mutable state shape |
 | `src/lib/mock/seed.ts` | Catalogue & generators |
 | `src/lib/store/session.ts` | Client session mock |

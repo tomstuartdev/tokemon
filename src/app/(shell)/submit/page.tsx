@@ -66,7 +66,7 @@ export default function SubmitPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15">
           <CheckIcon className="h-8 w-8 text-success" />
         </div>
-        <h1 className="mt-5 font-display text-3xl font-extrabold">
+        <h1 className="mt-5 font-hero-serif">
           Submission received
         </h1>
         <p className="mt-3 text-secondary">
@@ -97,7 +97,7 @@ export default function SubmitPage() {
   return (
     <div className="mx-auto max-w-3xl">
       {/* explainer hero */}
-      <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+      <h1 className="font-hero-serif">
         Turn your cards into Catcha
       </h1>
       <p className="mt-3 text-lg text-secondary">
@@ -122,7 +122,7 @@ export default function SubmitPage() {
 
       {/* seller fee schedule */}
       <section className="mt-12" aria-label="Seller fee schedule">
-        <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
+        <h2 className="mb-4 font-hero-serif">
           Seller fee schedule
         </h2>
         <div className="overflow-x-auto rounded-2xl border border-hairline">
@@ -147,7 +147,7 @@ export default function SubmitPage() {
 
       {/* submission form */}
       <section className="mt-12" aria-label="Submit cards">
-        <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
+        <h2 className="mb-4 font-hero-serif">
           Submit your cards
         </h2>
         <form onSubmit={submit} className="space-y-4">
@@ -222,7 +222,7 @@ export default function SubmitPage() {
 
       {/* status tracker */}
       <section className="mt-14 border-t border-hairline pt-10" aria-label="Track a submission">
-        <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
+        <h2 className="mb-4 font-hero-serif">
           Track a submission
         </h2>
         <form onSubmit={track} className="flex flex-col gap-3 sm:flex-row">

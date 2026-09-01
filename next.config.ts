@@ -22,6 +22,21 @@ const nextConfig: NextConfig = {
         destination: "/machines/:slug",
         permanent: true,
       },
+      {
+        source: "/trends",
+        destination: "/prices",
+        permanent: false,
+      },
+      {
+        source: "/prices/movers",
+        destination: "/prices",
+        permanent: false,
+      },
+      {
+        source: "/prices/indices",
+        destination: "/prices",
+        permanent: false,
+      },
     ];
   },
 };

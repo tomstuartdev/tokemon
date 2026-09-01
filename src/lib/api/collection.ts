@@ -7,6 +7,93 @@ import {
 } from "@/lib/jurisdiction/territories";
 import { REDEMPTION_TERMS } from "@/lib/redemption/terms";
 
+/** Alt-style vault tabs. Mapped only from real OwnedCard fields/statuses. */
+export type CollectionTabId = "collection" | "fixed" | "auction" | "sold";
+
+export const COLLECTION_TABS: { id: CollectionTabId; label: string }[] = [
+  { id: "collection", label: "My collection" },
+  { id: "fixed", label: "Fixed price" },
+  { id: "auction", label: "Auction" },
+  { id: "sold", label: "Sold" },
+];
+
+function ownedRecord(card: OwnedCard): Record<string, unknown> {
+  return card as unknown as Record<string, unknown>;
+}
+
+function readNumeric(card: OwnedCard, keys: readonly string[]): number | undefined {
+  const rec = ownedRecord(card);
+  for (const key of keys) {
+    const value = rec[key];
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+  }
+  return undefined;
+}
+
+/** Auction is not a CardStatus — only treat a card as auctioned if a field exists. */
+export function ownedCardHasAuctionField(card: OwnedCard): boolean {
+  const rec = ownedRecord(card);
+  if (rec.auction != null || rec.auctionId != null || rec.auctionEndsAt != null) {
+    return true;
+  }
+  return rec.listingType === "auction" || rec.saleType === "auction";
+}
+
+export function collectionHasAuctionField(cards: OwnedCard[]): boolean {
+  return cards.some(ownedCardHasAuctionField);
+}
+
+/**
+ * Tab → owned-card status (from getCollection only):
+ * - My collection: vaulted + listed (still in the vault)
+ * - Fixed price: listed, and not an auction listing
+ * - Auction: cards that actually carry an auction field
+ * - Sold: redemption_pending + shipped
+ */
+export function ownedCardMatchesTab(
+  card: OwnedCard,
+  tab: CollectionTabId,
+): boolean {
+  switch (tab) {
+    case "collection":
+      return card.status === "vaulted" || card.status === "listed";
+    case "fixed":
+      return card.status === "listed" && !ownedCardHasAuctionField(card);
+    case "auction":
+      return ownedCardHasAuctionField(card);
+    case "sold":
+      return card.status === "redemption_pending" || card.status === "shipped";
+  }
+}
+
+export type VaultExtraColumnId = "costBasis" | "gainLoss" | "lastComp";
+
+const VAULT_EXTRA_COLUMNS: {
+  id: VaultExtraColumnId;
+  keys: readonly string[];
+  label: string;
+  sortable: boolean;
+}[] = [
+  { id: "costBasis", keys: ["costBasisGBP", "costBasis"], label: "Cost basis", sortable: true },
+  { id: "gainLoss", keys: ["gainLossPct", "gainLoss"], label: "Gain/loss %", sortable: false }, // register-ok: header iff field exists
+  { id: "lastComp", keys: ["lastCompGBP", "lastComp"], label: "Last comp", sortable: false },
+];
+
+/** Extra table columns only when a card actually has the number — never placeholders. */
+export function visibleVaultExtraColumns(cards: OwnedCard[]) {
+  return VAULT_EXTRA_COLUMNS.filter((col) =>
+    cards.some((card) => readNumeric(card, col.keys) !== undefined),
+  );
+}
+
+export function ownedExtraNumber(
+  card: OwnedCard,
+  id: VaultExtraColumnId,
+): number | undefined {
+  const col = VAULT_EXTRA_COLUMNS.find((c) => c.id === id);
+  return col ? readNumeric(card, col.keys) : undefined;
+}
+
 export async function getCollection(): Promise<OwnedCard[]> {
   await delay();
   return loadDb().collection;

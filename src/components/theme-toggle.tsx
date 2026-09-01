@@ -11,7 +11,7 @@ function effectiveTheme(): "light" | "dark" {
     : "light";
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ flush = false }: { flush?: boolean } = {}) {
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
 
   useEffect(() => {
@@ -44,7 +44,9 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="flex h-9 w-9 items-center justify-center rounded-lg border border-hairline text-secondary transition-colors hover:bg-surface-alt hover:text-primary"
+      className={`flex h-9 w-9 items-center justify-center border border-hairline text-secondary transition-colors hover:bg-surface-alt hover:text-primary ${
+        flush ? "rounded-none" : "rounded-lg"
+      }`}
     >
       {isDark ? (
         <SunIcon className="h-4 w-4" />

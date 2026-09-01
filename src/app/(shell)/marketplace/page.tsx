@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { GradeCompany, Listing } from "@/types";
 import { getListings } from "@/lib/api/listings";
-import { HERO_SLABS } from "@/lib/mock/hero-slabs";
+import { HERO_SLABS, heroSlabSrcForListing } from "@/lib/mock/hero-slabs";
 import { RARITY_HEX } from "@/lib/design/rarity";
 import { HeroRadialBackground } from "@/components/ui/background-snippets";
 import { Money } from "@/components/money";
@@ -24,6 +24,8 @@ import { cn } from "@/lib/utils";
 const SLAB_SRCS = HERO_SLABS.map((s) => s.src);
 
 function slabSrcFor(id: string): string {
+  const featured = heroSlabSrcForListing(id);
+  if (featured) return featured;
   let hash = 0;
   for (let i = 0; i < id.length; i++) hash = (hash + id.charCodeAt(i) * (i + 1)) % SLAB_SRCS.length;
   return SLAB_SRCS[hash] ?? SLAB_SRCS[0];
@@ -526,7 +528,7 @@ function ListingCard({ listing }: { listing: Listing }) {
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           <Money
             value={priceGBP}
-            className="text-base font-bold text-white sm:text-lg"
+            className="text-base font-medium text-white sm:text-lg"
           />
           <Link
             href={`/marketplace/${listing.id}`}
@@ -564,7 +566,7 @@ function ListingRow({ listing }: { listing: Listing }) {
           {card.gradeCompany} {card.grade}
         </p>
       </div>
-      <Money value={priceGBP} className="text-sm font-bold text-white" />
+      <Money value={priceGBP} className="text-sm font-medium text-white" />
       <span className="hidden rounded bg-[#6d4aff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white sm:inline">
         Buy / Offer
       </span>

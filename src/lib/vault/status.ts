@@ -12,7 +12,7 @@ export const VAULT_STATUS_LABEL: Record<CardStatus, string> = {
   shipped: "Shipped — token retired",
 };
 
-/** Statuses still shown in the collection vault grid. */
+/** Statuses still shown in the collection vault. */
 export const VAULT_FILTER_STATUSES: CardStatus[] = [
   "vaulted",
   "listed",

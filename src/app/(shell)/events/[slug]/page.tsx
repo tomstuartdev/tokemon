@@ -71,7 +71,7 @@ export default function EventPage({
             {event.status === "live" && <span className="live-dot" aria-hidden />}
             {event.status}
           </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-accent-text-on md:text-5xl">
+          <h1 className="mt-4 font-hero-serif text-accent-text-on">
             {event.name}
           </h1>
           <p className="mt-3 max-w-2xl text-accent-text-on/80">{event.description}</p>
@@ -122,7 +122,7 @@ export default function EventPage({
       {/* packs */}
       {event.status !== "ended" && packs.length > 0 && (
         <section className="mt-10" aria-label="Event packs">
-          <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
+          <h2 className="mb-4 font-hero-serif">
             Event packs
           </h2>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -136,7 +136,7 @@ export default function EventPage({
       {/* ended or live: top pulls archive */}
       {topPulls.length > 0 && (
         <section className="mt-10" aria-label="Top pulls">
-          <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
+          <h2 className="mb-4 font-hero-serif">
             {event.status === "ended" ? "Top pulls from this event" : "Biggest pulls so far"}
           </h2>
           <div className="flex gap-4 overflow-x-auto pb-3">

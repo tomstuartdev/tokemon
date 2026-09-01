@@ -36,7 +36,7 @@ Open [http://localhost:3001](http://localhost:3001).
 
 ## Try the full mock journey
 
-1. `/lp/fire-lightning` — campaign landing  
+1. `/lp/pokemon-50` — campaign landing  
 2. Open a pack → Sign up (any email; DOB must be 18+)  
 3. Checkout — use any card number **not** ending in `0000`  
 4. Rip → sell back or keep → `/collection` → list on marketplace  

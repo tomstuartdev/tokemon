@@ -6,10 +6,16 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { StarsBackground } from "@/components/ui/stars";
+import { Velaris } from "@/components/ui/velaris";
+import "./hero-flare.css";
+
+/** Ambient Velaris nebula — deep indigo / muted violet, never demo green. */
+const HERO_VELARIS_BG = "#05020c";
+const HERO_VELARIS_COLORS = ["#1a0b2e", "#2a1458", "#4c2880", "#000000"];
 
 /** Catcha Featured Pulls wash — soft top radial violet over black (stars stay visible). */
 export const HERO_PURPLE_WASH =
-  "[background:radial-gradient(125%_90%_at_50%_0%,rgba(102,51,238,0.42)_0%,rgba(91,46,230,0.18)_32%,rgba(20,8,40,0.35)_58%,#000_78%),#000]";
+  "[background:radial-gradient(125%_90%_at_50%_0%,rgba(76,40,150,0.22)_0%,rgba(48,22,96,0.1)_38%,rgba(12,6,24,0.2)_62%,#000_82%),#000]";
 
 /** Light grid + soft purple bloom (reference snippet). */
 export function GridBackground({ className }: { className?: string }) {
@@ -27,7 +33,8 @@ export function GridBackground({ className }: { className?: string }) {
 }
 
 /**
- * Featured Pulls hero: subtle top radial violet + animated starfield.
+ * Featured Pulls hero: Velaris nebula under an animated starfield.
+ * Velaris is a full-bleed layer (not a children wrapper) so page layout is unchanged.
  */
 export function HeroRadialBackground({
   className,
@@ -37,15 +44,33 @@ export function HeroRadialBackground({
   children?: ReactNode;
 }) {
   return (
-    <StarsBackground
-      factor={0.04}
-      speed={55}
-      starColor="#f5f0ff"
-      transition={{ stiffness: 45, damping: 22 }}
-      className={cn("relative h-auto w-full", HERO_PURPLE_WASH, className)}
-    >
-      {children}
-    </StarsBackground>
+    <div className={cn("relative h-auto w-full bg-black", className)}>
+      <Velaris
+        bg={HERO_VELARIS_BG}
+        colors={HERO_VELARIS_COLORS}
+        speed={0.45}
+        grain={0.08}
+        className="pointer-events-none absolute inset-0 z-0"
+      />
+      <StarsBackground
+        factor={0.04}
+        speed={55}
+        starColor="#f5f0ff"
+        transition={{ stiffness: 45, damping: 22 }}
+        className="relative z-[1] h-auto w-full bg-transparent [background-image:none]"
+      >
+        <HeroPurpleFlare />
+        <div className="relative z-[1]">{children}</div>
+      </StarsBackground>
+    </div>
+  );
+}
+
+function HeroPurpleFlare() {
+  return (
+    <div className="hero-flare" aria-hidden>
+      <div className="hero-flare__depth" />
+    </div>
   );
 }
 

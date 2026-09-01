@@ -4,14 +4,23 @@ import { loadDb, saveDb } from "@/lib/mock/db";
 import { ApiError, delay } from "./util";
 
 export async function getLeaderboard(
-  period: "week" | "all",
+  period: "week" | "month" | "all",
 ): Promise<LeaderboardEntry[]> {
   await delay();
   const entries = buildLeaderboard();
   if (period === "week") {
-    // shuffle-ish variation for the weekly tab
     return [...entries]
       .sort((a, b) => b.totalPulls - a.totalPulls)
+      .map((e, i) => ({ ...e, rank: i + 1 }));
+  }
+  if (period === "month") {
+    return [...entries]
+      .sort(
+        (a, b) =>
+          b.totalPulls * 14 +
+          b.portfolioValueGBP -
+          (a.totalPulls * 14 + a.portfolioValueGBP),
+      )
       .map((e, i) => ({ ...e, rank: i + 1 }));
   }
   return entries;

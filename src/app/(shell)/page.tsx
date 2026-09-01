@@ -7,6 +7,7 @@ import type { Pull } from "@/types";
 import { getPulls } from "@/lib/api/pulls";
 import { HERO_SLABS } from "@/lib/mock/hero-slabs";
 import { FeaturedSlabRail } from "@/components/featured-slab-rail";
+import { HeroRadialBackground } from "@/components/ui/background-snippets";
 import { Money } from "@/components/money";
 import { ErrorBlock } from "@/components/misc";
 
@@ -54,15 +55,19 @@ export default function HomePage() {
   }
 
   return (
-    <div>
+    <HeroRadialBackground className="min-h-full">
       <section className="relative w-full">
         <FeaturedSlabRail slabs={slabs} title="Featured Pulls" />
       </section>
 
       <section aria-label="Latest pulls" className="relative w-full pb-12 pt-8">
-        <div className="mx-auto w-full max-w-[2440px]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 -top-48 bottom-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.2)_22%,rgba(0,0,0,0.72)_48%,#000_68%)]"
+        />
+        <div className="relative z-[1] mx-auto w-full max-w-[2440px]">
           <div className="mb-5 flex items-end justify-between gap-4 px-4 sm:px-6 md:px-8 lg:px-10">
-            <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+            <h2 className="font-hero-serif text-white">
               Latest Pulls
             </h2>
             <Link
@@ -84,7 +89,7 @@ export default function HomePage() {
           )}
         </div>
       </section>
-    </div>
+    </HeroRadialBackground>
   );
 }
 

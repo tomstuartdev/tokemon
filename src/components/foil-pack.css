@@ -145,7 +145,7 @@
 }
 
 .foil-pack__title {
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: clamp(11px, 2.6vw, 15px);
   font-weight: 800;
   letter-spacing: 0.04em;

@@ -1,0 +1,612 @@
+/* Signed-in account drawer — Catcha palette, Instrument Sans. */
+
+.asb-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  border: 0;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.asb-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  display: flex;
+  width: 22.5rem;
+  max-width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--border-hairline);
+  border-radius: 0;
+  background: #141414;
+  color: #fff;
+  box-shadow: none;
+}
+
+.asb-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.85rem;
+}
+
+.asb-collapse {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.asb-collapse:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.asb-user {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.asb-avatar {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.asb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.asb-avatar-lg {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 12px;
+  font-size: 1.15rem;
+}
+
+.asb-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.asb-role {
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.asb-wallet {
+  margin: 0;
+  padding: 0.95rem 1rem 0.85rem;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  background: #1c1c1c;
+}
+
+.asb-wallet-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.asb-wallet-value {
+  margin-top: 0.2rem;
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.asb-wallet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.asb-btn {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.asb-btn:disabled {
+  opacity: 0.6;
+}
+
+.asb-btn-funds {
+  border: 0;
+  background: #fff;
+  color: #111;
+}
+
+.asb-btn-funds:hover:not(:disabled) {
+  background: #f3f3f3;
+}
+
+.asb-btn-withdraw {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #fff;
+}
+
+.asb-btn-withdraw:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.asb-xp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+}
+
+.asb-xp dt {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.asb-xp dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.asb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0.35rem 0 1rem;
+}
+
+.asb-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 1rem;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.asb-nav-item:hover,
+.asb-nav-item[aria-current="page"] {
+  background: #1c1c1c;
+}
+
+.asb-nav-item svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.asb-badge {
+  margin-left: auto;
+  min-width: 1.45rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  background: var(--live);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.asb-foot {
+  margin-top: auto;
+  padding: 0.65rem 0 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.asb-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.15rem 1rem 0.75rem;
+}
+
+.asb-pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.asb-logout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.asb-logout:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.asb-logout svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.asb-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.asb-modal {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  max-height: min(92dvh, 44rem);
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #0c0a12;
+  color: #fff;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+.asb-modal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  pointer-events: none;
+  background: var(--accent);
+  border-radius: 0 0 13px 13px;
+}
+
+.asb-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.2rem 0.35rem;
+}
+
+.asb-modal-head h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.asb-modal-x {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.asb-modal-x:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.asb-modal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 22rem;
+  padding: 0.35rem 1.2rem 1.25rem;
+}
+
+.asb-amount-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.35rem 0 1.6rem;
+}
+
+.asb-available {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.asb-modal-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: auto;
+}
+
+.asb-deposit-disclosure {
+  display: flex;
+  flex-direction: column;
+}
+
+.asb-details-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.asb-details-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.asb-details-toggle span {
+  flex: 1;
+  text-align: left;
+}
+
+.asb-details-chevron {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.asb-details-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.asb-deposit-details {
+  overflow: hidden;
+}
+
+.asb-deposit-details-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.asb-qr-wrap {
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: #050308;
+}
+
+.asb-qr {
+  width: 7.75rem;
+  height: 7.75rem;
+}
+
+.asb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.asb-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.asb-field-box {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.asb-field-box input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.asb-field-box input::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.asb-cf {
+  width: 100%;
+  padding: 0.15rem 0 0.1rem;
+}
+
+.asb-copy,
+.asb-max {
+  flex-shrink: 0;
+  border: 0;
+  font-weight: 700;
+}
+
+.asb-copy {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.asb-copy:hover {
+  color: #fff;
+}
+
+.asb-max {
+  min-height: 1.7rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+
+.asb-max:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.asb-addr {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.asb-fee {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.asb-note {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.asb-error {
+  font-size: 0.78rem;
+  color: var(--danger);
+}
+
+.asb-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.asb-btn-accent {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-text-on);
+}
+
+.asb-btn-accent:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.asb-btn-white {
+  border: 0;
+  background: #fff;
+  color: #111;
+}
+
+.asb-btn-white:hover:not(:disabled) {
+  background: #f3f3f3;
+}
+
+.asb-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #fff;
+}
+
+.asb-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.asb-btn-block {
+  width: 100%;
+  min-height: 2.7rem;
+}
+
+@media (min-width: 640px) {
+  .asb-modal-root {
+    align-items: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .asb-panel {
+    width: min(100%, 22.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asb-panel,
+  .asb-backdrop,
+  .asb-modal-root,
+  .asb-modal,
+  .asb-details-chevron {
+    transition: none !important;
+  }
+}

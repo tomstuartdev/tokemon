@@ -27,11 +27,14 @@ export interface PackOdds {
   exampleCards: string[];
 }
 
+export type PackUniverse = "pokemon" | "one-piece";
+
 export interface Pack {
   id: string;
   slug: string;
   name: string;
   tagline: string;
+  universe: PackUniverse;
   priceGBP: number;
   cardsPerPack: number;
   totalRemaining: number;
@@ -100,12 +103,23 @@ export interface Order {
   oddsPanelOpened?: boolean;
 }
 
+/** UK-first shipping destination — same shape as redeem. */
+export interface ShippingAddress {
+  name: string;
+  line1: string;
+  city: string;
+  postcode: string;
+}
+
 export interface UserProfile {
   id: string;
   username: string;
   email: string;
   balanceGBP: number;
   createdAt: string;
+  /** Mock profile photo (data URL). */
+  avatarUrl?: string;
+  shippingAddress?: ShippingAddress;
 }
 
 export interface RipState {

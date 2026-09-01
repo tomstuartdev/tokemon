@@ -47,7 +47,7 @@ export function PullTicker({
   return (
     <section aria-label={title}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight">
+        <h2 className="flex items-center gap-3 font-hero-serif">
           {title}
           <LiveDot />
         </h2>

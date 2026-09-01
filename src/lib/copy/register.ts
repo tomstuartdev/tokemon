@@ -66,6 +66,13 @@ export const BANNED_REGISTER = [
   "stake",
   "stakes",
   "staked",
+  "buy signal",
+  "undervalued",
+  "bullish",
+  "bearish",
+  "gains",
+  "roi",
+  "invest",
 ] as const;
 
 export type BannedTerm = (typeof BANNED_REGISTER)[number];

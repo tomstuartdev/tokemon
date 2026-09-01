@@ -8,6 +8,7 @@ import type {
   CatchaEvent,
 } from "@/types";
 import { CARD_IMAGES } from "@/lib/mock/card-images";
+import { HERO_SLABS } from "@/lib/mock/hero-slabs";
 
 /* ------------------------------------------------------------------ */
 /* Deterministic PRNG so the same catalogue is produced on every load */
@@ -63,10 +64,33 @@ type SeedCard = [
   pools: string[],
 ];
 
-const FL = "fire-lightning";
-const BS = "base-set-revival";
-const EV = "eeveelution-vault";
-const VH = "vintage-holos";
+/** Catalogue slugs — URL-safe, used as pack ids in routes and events. */
+export const PK50 = "pokemon-50";
+export const PK75 = "pokemon-75";
+export const PK100 = "pokemon-100";
+export const PK200 = "pokemon-200";
+export const PK500 = "pokemon-500";
+export const PK1000 = "pokemon-1000";
+export const OP25 = "one-piece-25";
+export const OP50 = "one-piece-50";
+export const OP100 = "one-piece-100";
+
+const POKEMON_SLUGS = [PK50, PK75, PK100, PK200, PK500, PK1000] as const;
+const ONE_PIECE_SLUGS = [OP25, OP50, OP100] as const;
+const ALL_PACK_SLUGS = [...POKEMON_SLUGS, ...ONE_PIECE_SLUGS];
+
+/** Thematic seed buckets — expanded onto catalogue pack slugs. */
+const FL = "fl";
+const BS = "bs";
+const EV = "ev";
+const VH = "vh";
+
+const BUCKET_PACKS: Record<string, readonly string[]> = {
+  [FL]: [PK50, PK75, OP25],
+  [BS]: [PK100, PK200, OP50],
+  [EV]: [PK500, PK1000, OP100],
+  [VH]: [PK75, PK200, PK1000, OP100],
+};
 
 const SEED_CARDS: SeedCard[] = [
   // ------- chase -------
@@ -144,7 +168,10 @@ export const CARDS: Card[] = SEED_CARDS.map((s, i) => {
   const [name, set, gradeCompany, grade, rarity, estimatedValueGBP, pools] = s;
   const g = GRADIENTS[rarity][i % GRADIENTS[rarity].length];
   const id = `card-${String(i + 1).padStart(3, "0")}`;
-  CARD_POOLS.set(id, pools);
+  const packSlugs = [
+    ...new Set(pools.flatMap((bucket) => [...(BUCKET_PACKS[bucket] ?? [])])),
+  ];
+  CARD_POOLS.set(id, packSlugs);
   return {
     id,
     name,
@@ -161,6 +188,22 @@ export const CARDS: Card[] = SEED_CARDS.map((s, i) => {
     status: "vaulted",
   };
 });
+
+/** Every catalogue pack needs at least one card per rarity for a valid odds table. */
+{
+  const rarities: Rarity[] = ["common", "uncommon", "rare", "ultra", "chase"];
+  for (const slug of ALL_PACK_SLUGS) {
+    for (const rarity of rarities) {
+      const covered = CARDS.some(
+        (c) => c.rarity === rarity && CARD_POOLS.get(c.id)?.includes(slug),
+      );
+      if (covered) continue;
+      const donor = CARDS.find((c) => c.rarity === rarity);
+      if (!donor) continue;
+      CARD_POOLS.set(donor.id, [...(CARD_POOLS.get(donor.id) ?? []), slug]);
+    }
+  }
+}
 
 export function cardsInPool(packSlug: string, rarity?: Rarity): Card[] {
   return CARDS.filter(
@@ -192,93 +235,156 @@ function mkOdds(slug: string, probs: Record<Rarity, number>) {
   }));
 }
 
+const ART = {
+  fire: "/pack-art/fire-and-lightning.png",
+  base: "/pack-art/base-set-revival.png",
+  eevee: "/pack-art/eeveelution-vault.png",
+  vintage: "/pack-art/vintage-holos.png",
+} as const;
+
+function mkPack(opts: {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  universe: Pack["universe"];
+  priceGBP: number;
+  totalSupply: number;
+  totalRemaining: number;
+  odds: Record<Rarity, number>;
+  heroGradient: [string, string];
+  coverImageUrl: string;
+  eventId?: string;
+}): Pack {
+  const { odds, ...rest } = opts;
+  return {
+    ...rest,
+    cardsPerPack: 1,
+    oddsVersion: 1,
+    odds: mkOdds(opts.slug, odds),
+    topHits: topHits(opts.slug, 12),
+  };
+}
+
 export const PACKS: Pack[] = [
-  {
-    id: "pack-1",
-    slug: FL,
-    name: "Fire & Lightning",
-    tagline: "Feel the heat. Chase the charge.",
-    priceGBP: 24.99,
-    cardsPerPack: 1,
-    totalSupply: 2500,
-    totalRemaining: 1184,
-    oddsVersion: 1,
-    odds: mkOdds(FL, {
-      common: 0.5,
-      uncommon: 0.28,
-      rare: 0.15,
-      ultra: 0.055,
-      chase: 0.015,
-    }),
-    topHits: topHits(FL, 12),
+  mkPack({
+    id: "pack-pk-50",
+    slug: PK50,
+    name: "Pokemon 50",
+    tagline: "Everyday rips. Real slabs.",
+    universe: "pokemon",
+    priceGBP: 50,
+    totalSupply: 5000,
+    totalRemaining: 3184,
+    odds: { common: 0.55, uncommon: 0.27, rare: 0.13, ultra: 0.04, chase: 0.01 },
     heroGradient: ["#f97316", "#facc15"],
-    coverImageUrl: "/pack-art/fire-and-lightning.png",
-  },
-  {
-    id: "pack-2",
-    slug: BS,
-    name: "Base Set Revival",
-    tagline: "1999 never ended.",
-    priceGBP: 39.99,
-    cardsPerPack: 1,
-    totalSupply: 1500,
-    totalRemaining: 421,
-    oddsVersion: 1,
-    odds: mkOdds(BS, {
-      common: 0.44,
-      uncommon: 0.3,
-      rare: 0.17,
-      ultra: 0.07,
-      chase: 0.02,
-    }),
-    topHits: topHits(BS, 12),
-    heroGradient: ["#60a5fa", "#818cf8"],
-    coverImageUrl: "/pack-art/base-set-revival.png",
-    eventId: "event-1",
-  },
-  {
-    id: "pack-3",
-    slug: EV,
-    name: "Eeveelution Vault",
-    tagline: "Every evolution. One play.",
-    priceGBP: 49.99,
-    cardsPerPack: 1,
-    totalSupply: 1000,
-    totalRemaining: 267,
-    oddsVersion: 1,
-    odds: mkOdds(EV, {
-      common: 0.4,
-      uncommon: 0.3,
-      rare: 0.18,
-      ultra: 0.09,
-      chase: 0.03,
-    }),
-    topHits: topHits(EV, 12),
-    heroGradient: ["#c084fc", "#f472b6"],
-    coverImageUrl: "/pack-art/eeveelution-vault.png",
-  },
-  {
-    id: "pack-4",
-    slug: VH,
-    name: "Vintage Holos",
-    tagline: "Shadowless. Shameless.",
-    priceGBP: 19.99,
-    cardsPerPack: 1,
+    coverImageUrl: ART.fire,
+  }),
+  mkPack({
+    id: "pack-pk-75",
+    slug: PK75,
+    name: "Pokemon 75",
+    tagline: "A step up from the floor.",
+    universe: "pokemon",
+    priceGBP: 75,
+    totalSupply: 4000,
+    totalRemaining: 2106,
+    odds: { common: 0.5, uncommon: 0.28, rare: 0.15, ultra: 0.055, chase: 0.015 },
+    heroGradient: ["#fb923c", "#fde047"],
+    coverImageUrl: ART.vintage,
+  }),
+  mkPack({
+    id: "pack-pk-100",
+    slug: PK100,
+    name: "Pokemon 100",
+    tagline: "The standard play.",
+    universe: "pokemon",
+    priceGBP: 100,
     totalSupply: 3000,
-    totalRemaining: 0,
-    soldOut: true,
-    oddsVersion: 1,
-    odds: mkOdds(VH, {
-      common: 0.55,
-      uncommon: 0.27,
-      rare: 0.13,
-      ultra: 0.04,
-      chase: 0.01,
-    }),
-    topHits: topHits(VH, 12),
-    heroGradient: ["#2dd4bf", "#0ea5e9"],
-    coverImageUrl: "/pack-art/vintage-holos.png",
-  },
+    totalRemaining: 1421,
+    odds: { common: 0.44, uncommon: 0.3, rare: 0.17, ultra: 0.07, chase: 0.02 },
+    heroGradient: ["#60a5fa", "#818cf8"],
+    coverImageUrl: ART.base,
+    eventId: "event-1",
+  }),
+  mkPack({
+    id: "pack-pk-200",
+    slug: PK200,
+    name: "Pokemon 200",
+    tagline: "Deeper pool. Bigger hits.",
+    universe: "pokemon",
+    priceGBP: 200,
+    totalSupply: 2000,
+    totalRemaining: 867,
+    odds: { common: 0.4, uncommon: 0.3, rare: 0.18, ultra: 0.09, chase: 0.03 },
+    heroGradient: ["#38bdf8", "#6366f1"],
+    coverImageUrl: ART.eevee,
+  }),
+  mkPack({
+    id: "pack-pk-500",
+    slug: PK500,
+    name: "Pokemon 500",
+    tagline: "Chase weight, properly.",
+    universe: "pokemon",
+    priceGBP: 500,
+    totalSupply: 800,
+    totalRemaining: 241,
+    odds: { common: 0.32, uncommon: 0.3, rare: 0.22, ultra: 0.12, chase: 0.04 },
+    heroGradient: ["#c084fc", "#f472b6"],
+    coverImageUrl: ART.fire,
+  }),
+  mkPack({
+    id: "pack-pk-1000",
+    slug: PK1000,
+    name: "Pokemon 1000",
+    tagline: "The top of the vault.",
+    universe: "pokemon",
+    priceGBP: 1000,
+    totalSupply: 400,
+    totalRemaining: 94,
+    odds: { common: 0.25, uncommon: 0.28, rare: 0.25, ultra: 0.15, chase: 0.07 },
+    heroGradient: ["#fbbf24", "#ef4444"],
+    coverImageUrl: ART.base,
+  }),
+  mkPack({
+    id: "pack-op-25",
+    slug: OP25,
+    name: "One Piece 25",
+    tagline: "Set sail. Placeholder vault.",
+    universe: "one-piece",
+    priceGBP: 25,
+    totalSupply: 2500,
+    totalRemaining: 1802,
+    odds: { common: 0.55, uncommon: 0.27, rare: 0.13, ultra: 0.04, chase: 0.01 },
+    heroGradient: ["#f43f5e", "#fb923c"],
+    coverImageUrl: ART.vintage,
+  }),
+  mkPack({
+    id: "pack-op-50",
+    slug: OP50,
+    name: "One Piece 50",
+    tagline: "Crew-tier rips.",
+    universe: "one-piece",
+    priceGBP: 50,
+    totalSupply: 1500,
+    totalRemaining: 912,
+    odds: { common: 0.5, uncommon: 0.28, rare: 0.15, ultra: 0.055, chase: 0.015 },
+    heroGradient: ["#e11d48", "#f59e0b"],
+    coverImageUrl: ART.fire,
+  }),
+  mkPack({
+    id: "pack-op-100",
+    slug: OP100,
+    name: "One Piece 100",
+    tagline: "Grand Line grails.",
+    universe: "one-piece",
+    priceGBP: 100,
+    totalSupply: 800,
+    totalRemaining: 318,
+    odds: { common: 0.44, uncommon: 0.3, rare: 0.17, ultra: 0.07, chase: 0.02 },
+    heroGradient: ["#be123c", "#facc15"],
+    coverImageUrl: ART.eevee,
+  }),
 ];
 
 /* ---------------------------- Events ------------------------------ */
@@ -296,7 +402,7 @@ export function buildEvents(): CatchaEvent[] {
         "A limited vault drop of graded 1999 Base Set cards. Shadowless holos, 1st editions and the grail itself — a PSA 10 1st Edition Charizard is still in the pool.",
       startsAt: new Date(now - 2 * DAY).toISOString(),
       endsAt: new Date(now + 5 * DAY).toISOString(),
-      packSlugs: [BS],
+      packSlugs: [PK100],
       status: "live",
     },
     {
@@ -307,7 +413,7 @@ export function buildEvents(): CatchaEvent[] {
         "Gold Stars, crystal types and the rarest 2000s-era pulls, tokenised for the first time. Sign up to be notified when the vault opens.",
       startsAt: new Date(now + 9 * DAY).toISOString(),
       endsAt: new Date(now + 16 * DAY).toISOString(),
-      packSlugs: [EV, VH],
+      packSlugs: [PK500, PK1000],
       status: "upcoming",
     },
   ];
@@ -339,7 +445,7 @@ export function buildPulls(count = 40): Pull[] {
   const pulls: Pull[] = [];
   for (let i = 0; i < count; i++) {
     const card = CARDS[Math.floor(r() * CARDS.length)];
-    const pools = CARD_POOLS.get(card.id) ?? [FL];
+    const pools = CARD_POOLS.get(card.id) ?? [PACKS[0].slug];
     const packSlug = pools[Math.floor(r() * pools.length)];
     const pack = PACKS.find((p) => p.slug === packSlug) ?? PACKS[0];
     const pulledAt = new Date(now - r() * 6 * 3_600_000).toISOString();
@@ -359,9 +465,52 @@ export function buildPulls(count = 40): Pull[] {
 
 /* ---------------------------- Listings ------------------------------ */
 
+function buildFeaturedListings(now: number): Listing[] {
+  const r = mulberry32(1337);
+  return HERO_SLABS.map((slab, i) => {
+    const estimated = slab.estimatedValueGBP;
+    const priceHistory: { date: string; priceGBP: number }[] = [];
+    let p = estimated * 0.72;
+    for (let d = 30; d >= 0; d--) {
+      p = Math.max(estimated * 0.55, p * (0.985 + r() * 0.04));
+      priceHistory.push({
+        date: new Date(now - d * DAY).toISOString(),
+        priceGBP: Math.round(p),
+      });
+    }
+    priceHistory[priceHistory.length - 1] = {
+      date: new Date(now).toISOString(),
+      priceGBP: slab.priceGBP,
+    };
+    const g = GRADIENTS.chase[i % GRADIENTS.chase.length];
+    return {
+      id: slab.listingId,
+      card: {
+        id: `card-${slab.id}`,
+        name: slab.name,
+        set: slab.set,
+        gradeCompany: slab.gradeCompany,
+        grade: Number(slab.grade),
+        rarity: "chase" as const,
+        estimatedValueGBP: estimated,
+        buybackOfferGBP: Math.round(estimated * 0.85),
+        gradientFrom: g[0],
+        gradientTo: g[1],
+        serial: slab.serial ?? `TKM-${String(8800 + i * 11).padStart(5, "0")}`,
+        status: "listed" as const,
+      },
+      priceGBP: slab.priceGBP,
+      sellerUsername: slab.username,
+      listedAt: new Date(now - (i + 1) * 3_600_000).toISOString(),
+      priceHistory,
+    };
+  });
+}
+
 export function buildListings(count = 48): Listing[] {
   const r = mulberry32(4242);
   const now = Date.now();
+  const featured = buildFeaturedListings(now);
   // favour mid/high tier cards for the marketplace
   const pool = CARDS.filter((c) => c.estimatedValueGBP >= 20);
   const listings: Listing[] = [];
@@ -387,7 +536,7 @@ export function buildListings(count = 48): Listing[] {
       priceHistory,
     });
   }
-  return listings;
+  return [...featured, ...listings];
 }
 
 /* ---------------------------- Leaderboard ------------------------------ */
@@ -407,17 +556,19 @@ export function buildLeaderboard(): LeaderboardEntry[] {
     "holofoil_h",
     "the_collector",
   ];
-  const names = [...USERNAMES, ...extra].slice(0, 20);
+  const base = [...USERNAMES, ...extra];
+  const names = Array.from({ length: 120 }, (_, i) => {
+    const stem = base[i % base.length];
+    const batch = Math.floor(i / base.length);
+    return batch === 0 ? stem : `${stem}${batch + 1}`;
+  });
   return names
     .map((username, i) => ({
       username,
       avatar: `hue:${AVATAR_HUES[i % AVATAR_HUES.length]}`,
-      totalPulls: Math.floor(200 * r() + 8),
-      bestPull: best[Math.min(i + Math.floor(r() * 3), best.length - 1)],
-      portfolioValueGBP: Math.round(
-        best[Math.min(i, best.length - 1)].estimatedValueGBP *
-          (1.2 + r() * 2),
-      ),
+      totalPulls: Math.max(18, Math.round(1280 - i * 8.4 + r() * 55)),
+      bestPull: best[Math.min(i % best.length, best.length - 1)],
+      portfolioValueGBP: Math.round((112400 - i * 740) * (0.94 + r() * 0.12)),
       joinedAt: new Date(now - (30 + r() * 300) * DAY).toISOString(),
     }))
     .sort((a, b) => b.portfolioValueGBP - a.portfolioValueGBP)

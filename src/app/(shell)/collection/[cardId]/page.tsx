@@ -3,6 +3,7 @@
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronLeft, Share2 } from "lucide-react";
 import {
   delistCard,
   getOwnedCard,
@@ -11,13 +12,16 @@ import {
 } from "@/lib/api/collection";
 import { getProfile } from "@/lib/api/auth";
 import type { OwnedCard } from "@/lib/mock/db";
+import type { Rarity } from "@/types";
 import { useHydratedSession } from "@/lib/store/session";
 import { shortDate } from "@/lib/format";
 import { convertFromUsd, convertToUsd, useCurrency } from "@/lib/store/currency";
 import { useMoney } from "@/lib/use-money";
 import { redeemLabel } from "@/lib/copy/register";
 import { toast } from "@/lib/store/toast";
-import { CardSlab } from "@/components/card-slab";
+import { HERO_SLABS } from "@/lib/mock/hero-slabs";
+import { RARITY_HEX } from "@/lib/design/rarity";
+import { HoloSlab } from "@/components/holo-slab";
 import { CustodyTrustStrip } from "@/components/custody-trust-strip";
 import { Money } from "@/components/money";
 import { ConfirmModal } from "@/components/confirm-modal";
@@ -26,6 +30,25 @@ import { Sparkline } from "@/components/sparkline";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 import { VAULT_STATUS_LABEL } from "@/lib/vault/status";
 import { REDEMPTION_TERMS } from "@/lib/redemption/terms";
+import "@/components/card-detail.css";
+
+const SLAB_SRCS = HERO_SLABS.map((s) => s.src);
+
+const RARITY_LABEL: Record<Rarity, string> = {
+  common: "Common",
+  uncommon: "Uncommon",
+  rare: "Rare",
+  ultra: "Ultra",
+  chase: "Chase",
+};
+
+function slabSrcFor(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash + id.charCodeAt(i) * (i + 1)) % SLAB_SRCS.length;
+  }
+  return SLAB_SRCS[hash] ?? SLAB_SRCS[0];
+}
 
 /** Page-load timestamp — keeps render pure while anchoring mock history to "now". */
 const LOADED_AT = Date.now();
@@ -150,127 +173,187 @@ export default function OwnedCardPage({
   const listed = card.status === "listed";
   const pendingRedemption = card.status === "redemption_pending";
   const shipped = card.status === "shipped";
+  const title = `${card.set} ${card.name}`;
+  const rarityLabel = RARITY_LABEL[card.rarity];
+
+  async function shareCard() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+    } catch {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link copied.", { tone: "info" });
+    } catch {
+      toast("Couldn’t copy link.", { tone: "error" });
+    }
+  }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <Link href="/collection" className="text-sm font-semibold text-secondary hover:text-primary">
-        ← My vault
-      </Link>
-
-      <div className="mt-6 grid items-start gap-10 md:grid-cols-[auto_1fr]">
-        <div className="flex w-full flex-col items-center gap-4 md:w-auto md:items-start">
-          <CardSlab card={card} size="hero" showStatus />
-          <button
-            onClick={() => setShowShare((s) => !s)}
-            className="text-sm font-semibold text-link hover:underline"
-          >
-            {showShare ? "Hide share image" : "Share this card"}
-          </button>
-          {showShare && <ShareCardGenerator card={card} username={user.username} />}
-        </div>
-
-        <div>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">
-            {card.name}
-          </h1>
-          <p className="mt-1 text-secondary">
-            {card.set} · {card.gradeCompany} {card.grade} ·{" "}
-            {VAULT_STATUS_LABEL[card.status]}
-          </p>
-
-          <CustodyTrustStrip compact className="mt-4" />
-
-          <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
-            <div className="rounded-xl border border-hairline bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                Vault serial
-              </dt>
-              <dd className="mt-1 font-mono font-bold">{card.serial}</dd>
+    <div className="cd-page">
+      <div className="cd-split">
+        <section className="cd-media" aria-label="Card media">
+          <div className="cd-media__top">
+            <Link href="/collection" className="cd-back" aria-label="Back to vault">
+              <ChevronLeft className="h-5 w-5" />
+            </Link>
+            <div className="cd-metrics">
+              <button type="button" onClick={shareCard} aria-label="Share card">
+                <Share2 aria-hidden />
+              </button>
             </div>
-            <div className="rounded-xl border border-hairline bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                Provenance
-              </dt>
-              <dd className="mt-1">
-                {card.provenance} · {shortDate(card.acquiredAt)}
-              </dd>
-            </div>
-            <div className="rounded-xl border border-hairline bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                Estimated value
-              </dt>
-              <dd className="mt-1 text-lg font-bold">
-                <Money value={card.estimatedValueGBP} />
-              </dd>
-            </div>
-            <div className="rounded-xl border border-hairline bg-surface p-4">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                Instant buyback
-              </dt>
-              <dd className="mt-1 text-lg font-bold text-primary">
-                <Money value={card.buybackOfferGBP} />
-              </dd>
-            </div>
-          </dl>
-
-          <div className="mt-4 rounded-xl border border-hairline bg-surface p-4">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-secondary">
-              30-day value
-            </p>
-            <Sparkline points={history} showAxis />
           </div>
+          <div className="cd-media__stage">
+            <div className="cd-slab">
+              <HoloSlab src={slabSrcFor(card.id)} alt={title} />
+            </div>
+          </div>
+          <div className="cd-badges">
+            <div className="cd-badge" style={{ background: RARITY_HEX[card.rarity] }}>
+              {rarityLabel}
+            </div>
+            <div className="cd-badge cd-badge--serial">
+              #<span>Serial</span>
+            </div>
+          </div>
+        </section>
 
-          {pendingRedemption && (
-            <p className="mt-4 rounded-xl border border-strong bg-surface-alt px-4 py-3 text-sm text-secondary">
-              {VAULT_STATUS_LABEL.redemption_pending}. Tracking ref{" "}
-              <span className="font-mono font-bold">{card.trackingRef}</span>.
-              When {REDEMPTION_TERMS.custodianName} ships the slab, the token is
-              retired.
+        <section className="cd-details" aria-label="Card details">
+          <div className="cd-details__inner">
+            <h1 className="cd-title font-display">{title}</h1>
+            <p className="cd-sub">
+              {rarityLabel} — {VAULT_STATUS_LABEL[card.status]}
             </p>
-          )}
 
-          {shipped && (
-            <p className="mt-4 rounded-xl border border-strong bg-surface-alt px-4 py-3 text-sm text-secondary">
-              {VAULT_STATUS_LABEL.shipped}. Physical custody left the vault —
-              Catcha no longer lists this serial as tradable inventory.
-            </p>
-          )}
+            <div className="cd-meta">
+              <div className="cd-meta__cell">
+                <p className="cd-meta__label">Serial</p>
+                <p className="cd-meta__value">{card.serial}</p>
+              </div>
+              <div className="cd-meta__cell">
+                <p className="cd-meta__label">{card.gradeCompany}</p>
+                <p className="cd-meta__value">{card.grade}</p>
+              </div>
+              <div className="cd-meta__cell">
+                <p className="cd-meta__label">Status</p>
+                <p className="cd-meta__value capitalize">
+                  {card.status.replaceAll("_", " ")}
+                </p>
+              </div>
+            </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+            <CustodyTrustStrip compact className="mt-5" />
+
+            <div className="cd-price">
+              <div>
+                <p className="cd-price__label">Est. value</p>
+                <p className="cd-price__value">
+                  <Money value={card.estimatedValueGBP} />
+                </p>
+              </div>
+              <div>
+                <p className="cd-price__label">Buyback</p>
+                <p className="cd-price__value">
+                  <Money value={card.buybackOfferGBP} />
+                </p>
+              </div>
+            </div>
+
             <button
+              type="button"
+              className="cd-buy"
               onClick={() => setModal("sell")}
               disabled={!vaulted}
-              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-accent-text-on disabled:opacity-50"
             >
-              Sell back <Money value={card.buybackOfferGBP} />
+              Sell back
             </button>
-            {listed ? (
-              <button
-                onClick={() => setModal("delist")}
-                className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt"
+
+            <div className="cd-actions">
+              {listed ? (
+                <button type="button" className="cd-ghost" onClick={() => setModal("delist")}>
+                  Delist
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="cd-ghost"
+                  onClick={() => setModal("list")}
+                  disabled={!vaulted}
+                >
+                  List on marketplace
+                </button>
+              )}
+              <Link
+                href={`/redeem/${card.id}`}
+                aria-disabled={!vaulted}
+                className="cd-ghost"
               >
-                Delist
-              </button>
-            ) : (
-              <button
-                onClick={() => setModal("list")}
-                disabled={!vaulted}
-                className="rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt disabled:opacity-50"
-              >
-                List on marketplace
-              </button>
+                {redeemLabel("cta")}
+              </Link>
+            </div>
+
+            {pendingRedemption && (
+              <p className="cd-note">
+                {VAULT_STATUS_LABEL.redemption_pending}. Tracking ref{" "}
+                <span className="font-mono font-bold">{card.trackingRef}</span>.
+                When {REDEMPTION_TERMS.custodianName} ships the slab, the token is
+                retired.
+              </p>
             )}
-            <Link
-              href={`/redeem/${card.id}`}
-              aria-disabled={!vaulted}
-              className={`rounded-xl border border-hairline px-5 py-2.5 text-sm font-bold hover:bg-surface-alt ${
-                !vaulted ? "pointer-events-none opacity-50" : ""
-              }`}
+
+            {shipped && (
+              <p className="cd-note">
+                {VAULT_STATUS_LABEL.shipped}. Physical custody left the vault —
+                Catcha no longer lists this serial as tradable inventory.
+              </p>
+            )}
+
+            <div className="cd-specs">
+              <h2 className="cd-specs__title">Details</h2>
+              <div className="cd-specs__grid">
+                <div>
+                  <p className="cd-specs__label">Set</p>
+                  <p className="cd-specs__value">{card.set}</p>
+                </div>
+                <div>
+                  <p className="cd-specs__label">Acquired</p>
+                  <p className="cd-specs__value">{shortDate(card.acquiredAt)}</p>
+                </div>
+                <div>
+                  <p className="cd-specs__label">Provenance</p>
+                  <p className="cd-specs__value">{card.provenance}</p>
+                </div>
+                <div>
+                  <p className="cd-specs__label">Rarity</p>
+                  <p className="cd-specs__value">{rarityLabel}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="cd-specs">
+              <h2 className="cd-specs__title">30-day value</h2>
+              <Sparkline points={history} showAxis />
+            </div>
+
+            <button
+              type="button"
+              className="cd-more mt-6"
+              onClick={() => setShowShare((s) => !s)}
             >
-              {redeemLabel("cta")}
-            </Link>
+              {showShare ? "Hide share image" : "Share this card"}
+            </button>
+            {showShare && (
+              <div className="mt-4">
+                <ShareCardGenerator card={card} username={user.username} />
+              </div>
+            )}
           </div>
-        </div>
+        </section>
       </div>
 
       <ConfirmModal

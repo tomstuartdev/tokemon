@@ -1,0 +1,106 @@
+/* Alt.xyz-style caption under Featured Pulls slabs.
+   Tight, centered, sans-only — page titles keep Instrument Serif. */
+
+.fsr-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 0.7rem;
+  gap: 0.28rem;
+  text-align: center;
+}
+
+.fsr-caption__meta {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.fsr-caption__title {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.fsr-caption__seller {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  margin-top: 0.12rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: #fff;
+}
+
+.fsr-caption__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: #111;
+}
+
+.fsr-caption__rule {
+  width: 100%;
+  height: 0;
+  margin: 0.72rem 0 0.85rem;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.fsr-caption__cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0.7rem 0.65rem;
+  border-radius: 0.2rem;
+  background: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #fff;
+  transition: filter 0.15s ease;
+}
+
+.fsr-caption__cta :is(span) {
+  font-family: var(--font-sans);
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+.group:hover .fsr-caption__cta {
+  filter: brightness(1.08);
+}
+
+.fsr-caption__timer {
+  margin-top: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #fff;
+}

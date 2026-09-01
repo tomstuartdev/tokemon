@@ -17,15 +17,20 @@ import {
   XIcon,
 } from "./icons";
 import { LiveRipTicker } from "./live-rip-ticker";
+import { AccountSidebar } from "./account-sidebar";
+import { isPricesEnabled } from "@/lib/prices/flag";
 import { cn } from "@/lib/utils";
 
 function CatchaLogo({ className }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/catcha.svg"
+      src="/catcha_alt.png"
       alt="Catcha"
-      className={cn("h-4 w-auto sm:h-[1.125rem]", className)}
+      className={cn(
+        "h-6 w-auto max-w-full object-contain object-left mix-blend-screen sm:h-7",
+        className,
+      )}
     />
   );
 }
@@ -46,28 +51,43 @@ function SocialInstagram({ className }: { className?: string }) {
   );
 }
 
-const NAV: { label: string; href: string; live?: boolean }[] = [
-  { label: "All Items", href: "/marketplace" },
-  { label: "Live Pulls", href: "/pulls", live: true },
-  { label: "Market Trends", href: "/leaderboard" },
-  { label: "My Collection", href: "/collection" },
+type NavLink = { label: string; href: string; live?: boolean; auth?: boolean };
+
+const TRENDS_HREF = isPricesEnabled() ? "/prices" : "/leaderboard";
+
+const NAV: NavLink[] = [
+  { label: "Trade", href: "/marketplace" },
+  { label: "Collect", href: "/machines" },
+  { label: "Trends", href: TRENDS_HREF },
+  { label: "Collection", href: "/collection", auth: true },
 ];
 
-const MENU_EXTRA: { label: string; href: string; live?: boolean }[] = [
+const MENU_EXTRA: NavLink[] = [
   { label: "Home", href: "/" },
-  { label: "Machines", href: "/machines" },
+  { label: "Live Pulls", href: "/pulls", live: true },
   { label: "How it works", href: "/how-it-works" },
   { label: "Submit cards", href: "/submit" },
+  { label: "Leaderboard", href: "/leaderboard" },
   { label: "Account", href: "/account" },
 ];
 
-const MOBILE_NAV = [
+const MOBILE_NAV: {
+  label: string;
+  href: string;
+  icon: typeof HomeIcon;
+  auth?: boolean;
+}[] = [
   { label: "Home", href: "/", icon: HomeIcon },
-  { label: "Market", href: "/marketplace", icon: TagIcon },
-  { label: "Machines", href: "/machines", icon: BallIcon },
-  { label: "Vault", href: "/collection", icon: GridIcon },
+  { label: "Trade", href: "/marketplace", icon: TagIcon },
+  { label: "Collect", href: "/machines", icon: BallIcon },
+  { label: "Vault", href: "/collection", icon: GridIcon, auth: true },
   { label: "Profile", href: "/account", icon: UserIcon },
 ];
+
+function useVisibleLinks<T extends { auth?: boolean }>(links: T[]): T[] {
+  const { user, hydrated } = useHydratedSession();
+  return links.filter((link) => !link.auth || (hydrated && Boolean(user)));
+}
 
 function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -93,7 +113,8 @@ export function AnnouncementBanner() {
     }
   }, []);
   // Home hero owns the first viewport — keep the ticker off that surface.
-  if (pathname === "/" || dismissed !== false) return null;
+  if (pathname === "/" || pathname === "/auth" || dismissed !== false)
+    return null;
   return (
     <div className="relative border-b border-hairline bg-surface pr-10">
       <LiveRipTicker />
@@ -116,31 +137,39 @@ export function AnnouncementBanner() {
   );
 }
 
-export function AuthButtons() {
-  const { user, hydrated, signOut } = useHydratedSession();
+export function AuthButtons({
+  onOpenAccount,
+}: {
+  onOpenAccount?: () => void;
+} = {}) {
+  const pathname = usePathname();
+  const { user, hydrated } = useHydratedSession();
   if (!hydrated) return <div className="h-8 w-28" aria-hidden />;
   if (user) {
     return (
-      <div className="flex items-center gap-3">
-        <Link
-          href="/account?tab=balance"
-          className="text-xs font-semibold uppercase tracking-wide text-white/80 hover:text-white"
-        >
+      <button
+        type="button"
+        onClick={onOpenAccount}
+        aria-label="Open account"
+        className="flex max-w-[11rem] items-center gap-2.5 text-left sm:max-w-none"
+      >
+        <span className="text-xs font-semibold uppercase tracking-wide text-white/80 hover:text-white">
           <Money value={user.balanceGBP} />
-        </Link>
-        <Link
-          href="/account"
-          className="max-w-28 truncate text-xs font-semibold uppercase tracking-wide text-white hover:text-white/80"
-        >
+        </span>
+        <span className="hidden max-w-28 truncate text-xs font-semibold uppercase tracking-wide text-white hover:text-white/80 sm:inline">
           {user.username}
-        </Link>
-        <button
-          onClick={signOut}
-          className="text-xs font-semibold uppercase tracking-wide text-white/55 hover:text-white"
-        >
-          Sign out
-        </button>
-      </div>
+        </span>
+      </button>
+    );
+  }
+  if (pathname === "/auth") {
+    return (
+      <span
+        aria-current="page"
+        className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-white/55"
+      >
+        Sign up / Log in
+      </span>
     );
   }
   return (
@@ -161,12 +190,12 @@ function MobileNavDrawer({
   onClose: () => void;
 }) {
   const pathname = usePathname();
+  const links = useVisibleLinks([...NAV, ...MENU_EXTRA]);
   useEffect(() => {
     onClose();
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!open) return null;
-  const links = [...NAV, ...MENU_EXTRA];
   return (
     <div className="fixed inset-0 z-50">
       <button
@@ -177,20 +206,20 @@ function MobileNavDrawer({
       />
       <nav
         aria-label="Menu"
-        className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col border-l border-white/10 bg-black p-6 text-white shadow-2xl"
+        className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col rounded-none border-l border-hairline bg-[#141414] text-white"
       >
-        <div className="mb-6 flex items-center justify-between">
-          <CatchaLogo className="h-5" />
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <CatchaLogo />
           <button
             type="button"
             aria-label="Close menu"
             onClick={onClose}
-            className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white"
+            className="rounded-none p-2 text-white/70 hover:bg-white/10 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <ul className="space-y-1">
+        <ul>
           {links.map(({ label, href, live }) => (
             <li key={href + label}>
               <Link
@@ -198,9 +227,9 @@ function MobileNavDrawer({
                 onClick={onClose}
                 aria-current={isActive(pathname, href) ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold uppercase tracking-wide",
+                  "flex items-center gap-2 rounded-none px-5 py-3 text-sm font-semibold uppercase tracking-wide",
                   isActive(pathname, href)
-                    ? "bg-white/10 text-white"
+                    ? "bg-[#1c1c1c] text-white"
                     : "text-white/70 hover:bg-white/5 hover:text-white",
                 )}
               >
@@ -214,18 +243,18 @@ function MobileNavDrawer({
             </li>
           ))}
         </ul>
-        <div className="mt-auto space-y-3 border-t border-white/10 pt-4">
+        <div className="mt-auto space-y-3 border-t border-white/10 px-5 py-4">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
               Currency
             </span>
-            <CurrencySelect compact />
+            <CurrencySelect compact flush />
           </div>
           <div className="flex items-center justify-between gap-3">
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
               Theme
             </span>
-            <ThemeToggle />
+            <ThemeToggle flush />
           </div>
         </div>
       </nav>
@@ -274,16 +303,44 @@ function NavSearch() {
 
 export function TopBar() {
   const pathname = usePathname();
+  const { user, hydrated } = useHydratedSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const nav = useVisibleLinks(NAV);
+  const signedIn = hydrated && Boolean(user);
+  const drawerOpen = menuOpen || accountOpen;
+
+  function openAccount() {
+    setMenuOpen(false);
+    setAccountOpen(true);
+  }
+
+  function toggleDrawer() {
+    if (signedIn) {
+      setMenuOpen(false);
+      setAccountOpen((v) => !v);
+    } else {
+      setAccountOpen(false);
+      setMenuOpen((v) => !v);
+    }
+  }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-black">
-      <div className="flex h-14 w-full items-stretch text-white">
-        <Link href="/" className="flex shrink-0 items-center px-4 sm:px-5">
-          <CatchaLogo />
+    <header
+      className={cn(
+        "sticky top-0 w-full border-b border-white/10 bg-black",
+        drawerOpen ? "z-[70]" : "z-40",
+      )}
+    >
+      <div className="flex h-14 w-full min-w-0 items-stretch text-white">
+        <Link
+          href="/"
+          className="flex min-w-0 flex-1 items-center px-3 sm:px-5 md:flex-none"
+        >
+          <CatchaLogo className="h-5 sm:h-6 md:h-7" />
         </Link>
 
-        <NavDivider />
+        <NavDivider className="hidden md:block" />
 
         <div className="hidden min-w-0 flex-1 md:flex">
           <NavSearch />
@@ -295,7 +352,7 @@ export function TopBar() {
           aria-label="Primary"
           className="hidden items-center gap-5 px-5 lg:flex xl:gap-7 xl:px-7"
         >
-          {NAV.map(({ label, href, live }) => (
+          {nav.map(({ label, href, live }) => (
             <Link
               key={href}
               href={href}
@@ -319,28 +376,32 @@ export function TopBar() {
 
         <NavDivider className="hidden lg:block" />
 
-        <div className="flex items-center gap-3 px-3 sm:gap-4 sm:px-4">
+        <div className="flex shrink-0 items-center px-3 sm:gap-4 sm:px-4">
           <Link
             href="/submit"
             className="rounded-sm bg-accent px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text-on transition hover:bg-accent-hover sm:px-4"
           >
             Sell
           </Link>
-          <div className="hidden sm:block">
-            <AuthButtons />
-          </div>
+          <AuthButtons onOpenAccount={openAccount} />
         </div>
 
         <NavDivider />
 
         <button
           type="button"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
+          aria-label={
+            drawerOpen
+              ? "Close menu"
+              : signedIn
+                ? "Open account"
+                : "Open menu"
+          }
+          aria-expanded={drawerOpen}
           className="flex w-12 shrink-0 items-center justify-center text-white hover:bg-white/5 sm:w-14"
-          onClick={() => setMenuOpen((v) => !v)}
+          onClick={toggleDrawer}
         >
-          {menuOpen ? (
+          {drawerOpen ? (
             <X className="h-5 w-5" />
           ) : (
             <span className="flex w-5 flex-col gap-1.5" aria-hidden>
@@ -352,6 +413,10 @@ export function TopBar() {
       </div>
 
       <MobileNavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <AccountSidebar
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+      />
     </header>
   );
 }
@@ -363,12 +428,13 @@ export function Sidebar() {
 
 export function MobileTabBar() {
   const pathname = usePathname();
+  const tabs = useVisibleLinks(MOBILE_NAV);
   return (
     <nav
       aria-label="Mobile"
       className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-white/10 bg-[#07040f]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      {MOBILE_NAV.map(({ label, href, icon: Icon }) => (
+      {tabs.map(({ label, href, icon: Icon }) => (
         <Link
           key={href}
           href={href}
@@ -387,12 +453,14 @@ export function MobileTabBar() {
 }
 
 export function Footer() {
+  const { user, hydrated } = useHydratedSession();
+  const showCollection = hydrated && Boolean(user);
   return (
     <footer className="mt-auto border-t border-white/10 bg-[#050308] text-white">
       <div className="mx-auto grid max-w-[1400px] gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:px-8">
         <div>
           <Link href="/" className="inline-block">
-            <CatchaLogo className="h-5 sm:h-6" />
+            <CatchaLogo className="h-6 sm:h-8" />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
             Graded cards, vaulted by default. Rip a machine, keep the slab in
@@ -436,19 +504,24 @@ export function Footer() {
           </p>
           <nav className="mt-4 flex flex-col gap-2 text-sm text-white/70" aria-label="Footer">
             <Link href="/marketplace" className="hover:text-white">
-              All Items
-            </Link>
-            <Link href="/pulls" className="hover:text-white">
-              Live Pulls
-            </Link>
-            <Link href="/leaderboard" className="hover:text-white">
-              Market Trends
-            </Link>
-            <Link href="/collection" className="hover:text-white">
-              My Collection
+              Trade
             </Link>
             <Link href="/machines" className="hover:text-white">
-              Machines
+              Collect
+            </Link>
+            <Link href={TRENDS_HREF} className="hover:text-white">
+              Trends
+            </Link>
+            <Link href="/leaderboard" className="hover:text-white">
+              Leaderboard
+            </Link>
+            {showCollection && (
+              <Link href="/collection" className="hover:text-white">
+                Collection
+              </Link>
+            )}
+            <Link href="/pulls" className="hover:text-white">
+              Live Pulls
             </Link>
           </nav>
         </div>

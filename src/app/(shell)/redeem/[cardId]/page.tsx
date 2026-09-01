@@ -72,7 +72,7 @@ export default function RedeemPage({
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15">
           <CheckIcon className="h-8 w-8 text-success" />
         </div>
-        <h1 className="mt-5 font-display text-3xl font-extrabold">
+        <h1 className="mt-5 font-hero-serif">
           Redemption confirmed
         </h1>
         <p className="mt-3 text-secondary">
@@ -130,7 +130,7 @@ export default function RedeemPage({
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">
+      <h1 className="font-hero-serif">
         {redeemLabel("heading")}
       </h1>
       <p className="mt-2 text-secondary">

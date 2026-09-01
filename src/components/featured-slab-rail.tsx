@@ -4,11 +4,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { HeroSlab } from "@/lib/mock/hero-slabs";
-import { cn } from "@/lib/utils";
-import { HeroRadialBackground } from "@/components/ui/background-snippets";
 import { Money } from "@/components/money";
+import { cn } from "@/lib/utils";
+import "./featured-slab-rail.css";
 
 const VISIBLE = 4;
+
+function captionMeta(slab: HeroSlab): string {
+  const parts = [`${slab.gradeCompany} ${slab.grade}`];
+  if (slab.population != null) parts.push(`POP ${slab.population}`);
+  return parts.join(" | ");
+}
+
+function remainingLabel(slab: HeroSlab): string {
+  const { days, hours } = slab.listedRemaining;
+  return `${days}D ${hours}H`;
+}
 
 export function FeaturedSlabRail({
   slabs,
@@ -52,9 +63,8 @@ export function FeaturedSlabRail({
       aria-label={title}
       className={cn("relative w-full overflow-x-clip text-white", className)}
     >
-      <HeroRadialBackground>
         <div className="relative z-[1] mx-auto w-full max-w-[2440px] px-4 pb-10 pt-5 sm:px-6 sm:pt-6 md:px-8 md:pb-12 lg:px-10">
-          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h2 className="font-hero-serif text-white">
             {title}
           </h2>
 
@@ -80,7 +90,6 @@ export function FeaturedSlabRail({
             )}
           </div>
         </div>
-      </HeroRadialBackground>
     </section>
   );
 }
@@ -100,9 +109,8 @@ export function FeaturedSlabRailSkeleton({
       aria-label={`Loading ${title}`}
       className={cn("relative w-full overflow-x-clip text-white", className)}
     >
-      <HeroRadialBackground>
         <div className="relative z-[1] mx-auto w-full max-w-[2440px] px-4 pb-10 pt-5 sm:px-6 sm:pt-6 md:px-8 md:pb-12 lg:px-10">
-          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h2 className="font-hero-serif text-white">
             {title}
           </h2>
           <div className="relative mt-4 flex overflow-hidden sm:mt-5">
@@ -111,7 +119,6 @@ export function FeaturedSlabRailSkeleton({
             ))}
           </div>
         </div>
-      </HeroRadialBackground>
     </section>
   );
 }
@@ -131,12 +138,13 @@ function FeaturedSlabCardSkeleton() {
       <div className="flex aspect-[4/5] items-center justify-center">
         <div className="aspect-[5/7] h-[85%] max-h-full w-auto animate-pulse rounded-sm bg-white/10 motion-reduce:animate-none" />
       </div>
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="h-4 w-2/3 animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
-          <div className="h-5 w-24 animate-pulse rounded-md bg-white/10 motion-reduce:animate-none" />
-        </div>
-        <div className="h-5 w-16 animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
+      <div className="mt-3 flex flex-col items-center gap-1.5">
+        <div className="h-3 w-28 animate-pulse rounded bg-white/[0.08] motion-reduce:animate-none" />
+        <div className="h-4 w-24 animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
+        <div className="h-3 w-16 animate-pulse rounded bg-white/[0.08] motion-reduce:animate-none" />
+        <div className="mt-3 h-px w-full bg-white/[0.08]" />
+        <div className="mt-3 h-10 w-full animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
+        <div className="h-3 w-12 animate-pulse rounded bg-white/[0.08] motion-reduce:animate-none" />
       </div>
     </div>
   );
@@ -144,10 +152,12 @@ function FeaturedSlabCardSkeleton() {
 
 function FeaturedSlabCard({ slab }: { slab: HeroSlab }) {
   const gradeLabel = `${slab.gradeCompany} ${slab.grade}`;
+  const meta = captionMeta(slab);
+  const href = `/marketplace/${slab.listingId}`;
 
   return (
     <Link
-      href={`/marketplace?q=${encodeURIComponent(slab.name)}`}
+      href={href}
       className={cn(
         cardCol,
         "group flex flex-col py-1 transition",
@@ -163,28 +173,20 @@ function FeaturedSlabCard({ slab }: { slab: HeroSlab }) {
         />
       </div>
 
-      {/* Footer: info (default) ↔ Buy Now (hover) */}
-      <div className="relative mt-3 min-h-[3.25rem]">
-        <div className="flex items-end justify-between gap-3 transition duration-200 group-hover:pointer-events-none group-hover:opacity-0">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight text-white sm:text-[15px]">
-              {slab.name}
-            </p>
-            <span className="mt-1.5 inline-flex items-center rounded-md border border-emerald-400/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-white/90 sm:text-[11px]">
-              {gradeLabel}
-            </span>
-          </div>
-          <Money
-            value={slab.priceGBP}
-            className="shrink-0 text-sm text-white sm:text-[15px]"
-          />
-        </div>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 opacity-0 transition duration-200 group-hover:pointer-events-auto group-hover:opacity-100">
-          <span className="flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-b from-white to-[#e8eaf0] text-sm font-bold tracking-tight text-[#0b1220] shadow-[0_1px_0_rgba(255,255,255,0.65)_inset]">
-            Buy Now
+      <div className="fsr-caption">
+        <p className="fsr-caption__meta">{meta}</p>
+        <p className="fsr-caption__title">{slab.name}</p>
+        <p className="fsr-caption__seller">
+          <span className="fsr-caption__avatar" aria-hidden>
+            {slab.username[0]}
           </span>
-        </div>
+          {slab.username}
+        </p>
+        <hr className="fsr-caption__rule" />
+        <span className="fsr-caption__cta">
+          <Money value={slab.priceGBP} /> / BID
+        </span>
+        <p className="fsr-caption__timer">{remainingLabel(slab)}</p>
       </div>
     </Link>
   );

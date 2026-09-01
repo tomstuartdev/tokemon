@@ -39,6 +39,11 @@
   --motion-deliberate: 450ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Legacy tokens — sans is Instrument Sans from next/font. */
+  --font-body: var(--font-instrument-sans);
+  --font-display-face: var(--font-instrument-sans);
+  --font-mono-face: var(--font-instrument-sans);
 }
 
 [data-theme="dark"] {
@@ -122,29 +127,36 @@
   --color-rarity-rare: var(--rarity-rare);
   --color-rarity-ultra: var(--rarity-ultra);
   --color-rarity-chase: var(--rarity-chase);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, system-ui,
-    sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-hero-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
 body {
   background: var(--bg-page);
   color: var(--text-primary);
-  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .font-display {
-  font-family: var(--font-display-face), var(--font-body), ui-sans-serif, system-ui,
-    sans-serif;
+  font-family: var(--font-display);
 }
 
-.font-hero-serif {
-  font-family: var(--font-hero-serif), ui-serif, Georgia, serif;
+/* Display serif titles. Size/weight/tracking live here so page titles inherit
+   in one place. Decorative uses (Leaderboard watermark) override with utilities. */
+@layer components {
+  .font-hero-serif {
+    font-family: var(--font-hero-serif);
+    font-size: 48px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
 }
 
 .font-mono {
-  font-family: var(--font-mono-face), ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
