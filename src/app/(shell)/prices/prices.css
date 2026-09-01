@@ -156,9 +156,12 @@
   border: 1px solid #3a3a3a;
   background: transparent;
   color: #fff;
+  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  appearance: none;
 }
 
 .prices-chip:hover {
@@ -177,6 +180,11 @@
   font-size: 0.75rem;
   max-width: 46rem;
   line-height: 1.45;
+}
+
+.prices-watchlist {
+  width: 100%;
+  min-width: 0;
 }
 
 .prices-split {

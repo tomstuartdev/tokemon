@@ -73,11 +73,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.35em;
-  padding: 0.7rem 0.65rem;
-  border-radius: 0.2rem;
+  padding: 0.88rem 0.75rem;
+  border-radius: 0;
   background: var(--accent);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;

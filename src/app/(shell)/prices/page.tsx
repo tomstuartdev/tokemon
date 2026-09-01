@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { IndexGrid } from "@/components/prices/index-grid";
-import { MoverColumn } from "@/components/prices/movers-board";
-import { getMarketTrends, isPricesEnabled, type GameId } from "@/lib/api/prices";
+import { MoversWatchlists } from "@/components/prices/movers-watchlists";
+import type { Asset } from "@/components/ui/market-watchlist";
+import {
+  getMarketTrends,
+  getMovers,
+  isPricesEnabled,
+  type GameId,
+  type MoverRow,
+} from "@/lib/api/prices";
 import { relativeTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import "./prices.css";
 
 export const metadata: Metadata = {
@@ -20,6 +25,34 @@ function parseGame(raw: string | string[] | undefined): GameId | "all" {
   return "all";
 }
 
+function formatGrade(grade: number): string {
+  return Number.isInteger(grade) ? String(grade) : grade.toFixed(1);
+}
+
+function downsamplePoints(points: number[], count = 8): number[] {
+  if (points.length <= count) return points;
+  if (count < 2) return points.slice(-1);
+  return Array.from({ length: count }, (_, i) => {
+    const idx = Math.round((i / (count - 1)) * (points.length - 1));
+    return points[idx]!;
+  });
+}
+
+function assetFromMover(row: MoverRow): Asset {
+  return {
+    id: row.marketId,
+    symbol: row.name,
+    name: `${row.grader} ${formatGrade(row.grade)} · ${row.setName} #${row.number}`,
+    price: row.sparkline90d.at(-1) ?? 0,
+    change: row.change30d * 100,
+    points: downsamplePoints(row.sparkline90d),
+  };
+}
+
+function assetsFromMovers(rows: MoverRow[]): Asset[] {
+  return rows.map(assetFromMover);
+}
+
 export default async function PricesPage({
   searchParams,
 }: {
@@ -28,8 +61,30 @@ export default async function PricesPage({
   if (!isPricesEnabled()) notFound();
 
   const params = await searchParams;
-  const game = parseGame(params.game);
-  const { data, data_as_of } = await getMarketTrends({ game });
+  const initialGame = parseGame(params.game);
+  const { data, data_as_of } = await getMarketTrends({ game: "all" });
+
+  const moversByGame: Record<
+    string,
+    { rising: Asset[]; falling: Asset[] }
+  > = {
+    all: {
+      rising: assetsFromMovers(data.rising),
+      falling: assetsFromMovers(data.falling),
+    },
+  };
+
+  await Promise.all(
+    data.games
+      .filter((g) => g.id !== "all")
+      .map(async (g) => {
+        const env = await getMovers({ game: g.id });
+        moversByGame[g.id] = {
+          rising: assetsFromMovers(env.data.rising),
+          falling: assetsFromMovers(env.data.falling),
+        };
+      }),
+  );
 
   return (
     <div className="prices-page">
@@ -59,45 +114,13 @@ export default async function PricesPage({
           <IndexGrid cards={data.indices} lastUpdated={data_as_of} />
         )}
 
-        <div className="prices-movers-head">
-          <h2 className="prices-section-head">Top rising / falling</h2>
-          <nav className="prices-chips" aria-label="Universe">
-            {data.games.map((g) => {
-              const href = g.id === "all" ? "/prices" : `/prices?game=${g.id}`;
-              const active = g.id === game;
-              return (
-                <Link
-                  key={g.id}
-                  href={href}
-                  className={cn("prices-chip", active && "is-active")}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {g.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <p className="prices-note">
-          Ranked by 30-day change in recorded-sale median. Markets with fewer
-          than {data.minSaleCount} sales in 90 days are omitted — a move backed
-          by two sales is noise. Figures are generated demonstration data, not
-          live comps.
-        </p>
-
-        <div className="prices-split">
-          <MoverColumn
-            title="Top rising"
-            rows={data.rising}
-            emptyLabel="No rising markets met the sale-count threshold."
-          />
-          <MoverColumn
-            title="Top falling"
-            rows={data.falling}
-            emptyLabel="No falling markets met the sale-count threshold."
-          />
-        </div>
+        <MoversWatchlists
+          games={data.games}
+          moversByGame={moversByGame}
+          minSaleCount={data.minSaleCount}
+          initialGame={initialGame}
+          emptyLabel="No markets met the sale-count threshold."
+        />
       </div>
     </div>
   );

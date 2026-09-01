@@ -143,7 +143,7 @@ function FeaturedSlabCardSkeleton() {
         <div className="h-4 w-24 animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
         <div className="h-3 w-16 animate-pulse rounded bg-white/[0.08] motion-reduce:animate-none" />
         <div className="mt-3 h-px w-full bg-white/[0.08]" />
-        <div className="mt-3 h-10 w-full animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
+        <div className="mt-3 h-11 w-full animate-pulse rounded-none bg-white/10 motion-reduce:animate-none" />
         <div className="h-3 w-12 animate-pulse rounded bg-white/[0.08] motion-reduce:animate-none" />
       </div>
     </div>

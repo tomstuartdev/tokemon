@@ -341,7 +341,7 @@
   height: 3.15rem;
   margin-top: 0.55rem;
   border: 0;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--accent);
   color: var(--accent-text-on);
   font-size: 0.9rem;

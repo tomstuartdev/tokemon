@@ -24,9 +24,6 @@ export const metadata: Metadata = {
   title: "Catcha — Tokenised Pokémon Card Marketplace",
   description:
     "Play machines, rip them open and pull tokenised cards backed by real graded cards in a vault. Keep, sell back, trade or redeem.",
-  icons: {
-    icon: "/favicon.ico",
-  },
 };
 
 export const viewport: Viewport = {

@@ -56,17 +56,16 @@ type NavLink = { label: string; href: string; live?: boolean; auth?: boolean };
 const TRENDS_HREF = isPricesEnabled() ? "/prices" : "/leaderboard";
 
 const NAV: NavLink[] = [
-  { label: "Trade", href: "/marketplace" },
-  { label: "Collect", href: "/machines" },
-  { label: "Trends", href: TRENDS_HREF },
-  { label: "Collection", href: "/collection", auth: true },
+  { label: "Marketplace", href: "/marketplace" },
+  { label: "Machines", href: "/machines" },
+  { label: "Market Trends", href: TRENDS_HREF },
+  { label: "My Collection", href: "/collection", auth: true },
 ];
 
 const MENU_EXTRA: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Live Pulls", href: "/pulls", live: true },
   { label: "How it works", href: "/how-it-works" },
-  { label: "Submit cards", href: "/submit" },
   { label: "Leaderboard", href: "/leaderboard" },
   { label: "Account", href: "/account" },
 ];
@@ -78,8 +77,8 @@ const MOBILE_NAV: {
   auth?: boolean;
 }[] = [
   { label: "Home", href: "/", icon: HomeIcon },
-  { label: "Trade", href: "/marketplace", icon: TagIcon },
-  { label: "Collect", href: "/machines", icon: BallIcon },
+  { label: "Marketplace", href: "/marketplace", icon: TagIcon },
+  { label: "Machines", href: "/machines", icon: BallIcon },
   { label: "Vault", href: "/collection", icon: GridIcon, auth: true },
   { label: "Profile", href: "/account", icon: UserIcon },
 ];
@@ -377,12 +376,6 @@ export function TopBar() {
         <NavDivider className="hidden lg:block" />
 
         <div className="flex shrink-0 items-center px-3 sm:gap-4 sm:px-4">
-          <Link
-            href="/submit"
-            className="rounded-sm bg-accent px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-text-on transition hover:bg-accent-hover sm:px-4"
-          >
-            Sell
-          </Link>
           <AuthButtons onOpenAccount={openAccount} />
         </div>
 
@@ -504,20 +497,20 @@ export function Footer() {
           </p>
           <nav className="mt-4 flex flex-col gap-2 text-sm text-white/70" aria-label="Footer">
             <Link href="/marketplace" className="hover:text-white">
-              Trade
+              Marketplace
             </Link>
             <Link href="/machines" className="hover:text-white">
-              Collect
+              Machines
             </Link>
             <Link href={TRENDS_HREF} className="hover:text-white">
-              Trends
+              Market Trends
             </Link>
             <Link href="/leaderboard" className="hover:text-white">
               Leaderboard
             </Link>
             {showCollection && (
               <Link href="/collection" className="hover:text-white">
-                Collection
+                My Collection
               </Link>
             )}
             <Link href="/pulls" className="hover:text-white">
