@@ -29,6 +29,7 @@ import { DepositModal, WithdrawModal } from "@/components/wallet-modals";
 import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
 import { HeroRadialBackground } from "@/components/ui/background-snippets";
+import { PageHeroTitle } from "@/components/ui/page-hero-title";
 import "./account.css";
 
 const TABS = ["profile", "orders", "balance", "settings"] as const;
@@ -127,9 +128,8 @@ function AccountInner() {
 
   return (
     <HeroRadialBackground className="acct-page min-h-full">
+      <PageHeroTitle>Profile</PageHeroTitle>
       <div className="acct-inner relative z-[1]">
-        <p className="acct-kicker">Account</p>
-        <h1 className="font-hero-serif">Profile</h1>
 
         <div className="acct-identity">
           <button

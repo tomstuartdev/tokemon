@@ -300,10 +300,6 @@
   margin-top: 1.65rem;
 }
 
-.cd-price--list .cd-price__value {
-  font-size: clamp(1.85rem, 3vw, 2.45rem);
-}
-
 .cd-price__label {
   font-size: 0.625rem;
   font-weight: 600;
@@ -315,7 +311,7 @@
 .cd-price__value {
   margin-top: 0.2rem;
   font-size: clamp(1.55rem, 2.4vw, 1.95rem);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -547,10 +543,6 @@ a.cd-buy {
 
   .cd-price__value {
     font-size: 1.35rem;
-  }
-
-  .cd-price--list .cd-price__value {
-    font-size: 1.85rem;
   }
 
   .cd-cta-row .cd-offer {

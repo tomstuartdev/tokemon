@@ -1,6 +1,40 @@
 /* Alt.xyz-style caption under Featured Pulls slabs.
    Tight, centered, sans-only — page titles keep Instrument Serif. */
 
+/* Same cell as the pre-HoloSlab rail: flex + aspect 4/5 + max-w/max-h 100%.
+   Do not use size containment / cqh — that makes the 4:5 height definite and
+   shrinks portrait PNGs. The old `max-h-full` was circular (treated as none),
+   so slabs sized to column width. Mirror that: width 100%, height auto. */
+.fsr-slab {
+  position: relative;
+  display: flex;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.fsr-slab .holo-slab {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  justify-content: center;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+}
+
+.fsr-slab .holo-slab__stage {
+  width: 100%;
+  max-width: 100%;
+}
+
+.fsr-slab .holo-slab__img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
 .fsr-caption {
   display: flex;
   flex-direction: column;

@@ -1,15 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ChevronDown,
-  ChevronsUpDown,
-  ChevronUp,
-  Search,
-  X,
-} from "lucide-react";
+import { ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 import type { CardStatus, GradeCompany } from "@/types";
 import {
   COLLECTION_TABS,
@@ -28,8 +22,17 @@ import { shortDate } from "@/lib/format";
 import { HeroRadialBackground } from "@/components/ui/background-snippets";
 import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/misc";
-import { cn } from "@/lib/utils";
-import "./collection.css";
+import {
+  BrowseFilterDrawer,
+  BrowseTab,
+  BrowseTabs,
+  BrowseToolbar,
+  BrowseTotal,
+  FilterInput,
+  FilterSection,
+  useBrowseView,
+} from "@/components/browse-chrome";
+import { BrowseSlabCard } from "@/components/browse-grid-card";
 
 /** Temporary: cycle real slab photos until owned-card assets are wired. */
 const SLAB_SRCS = HERO_SLABS.map((s) => s.src);
@@ -70,6 +73,7 @@ export default function CollectionPage() {
   const [tab, setTab] = useState<CollectionTabId>("collection");
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useBrowseView("collection", "table");
 
   const [minValue, setMinValue] = useState("");
   const [maxValue, setMaxValue] = useState("");
@@ -215,285 +219,241 @@ export default function CollectionPage() {
 
   if (!hydrated || !user) {
     return (
-      <HeroRadialBackground className="vault-page min-h-full">
+      <HeroRadialBackground className="browse-page min-h-full">
         <LoadingBlock />
       </HeroRadialBackground>
     );
   }
 
   return (
-    <HeroRadialBackground className="vault-page min-h-full">
+    <HeroRadialBackground className="browse-page min-h-full">
       <div className="relative z-[1] w-full pb-16">
-        <div className="vault-tabs" role="tablist" aria-label="Collection">
-          {COLLECTION_TABS.map((t) => {
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className="vault-tab"
-                onClick={() => setTab(t.id)}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-          <div className="vault-tabs__spacer" aria-hidden />
-          <div className="vault-total" aria-label="Total value">
-            <span className="vault-total__label">Total value</span>
-            <Money value={portfolioValue} className="vault-total__value" />
-          </div>
-        </div>
+        <BrowseTabs
+          label="Collection"
+          trailing={
+            <BrowseTotal label="Total value">
+              <Money value={portfolioValue} className="browse-total__value" />
+            </BrowseTotal>
+          }
+        >
+          {COLLECTION_TABS.map((t) => (
+            <BrowseTab
+              key={t.id}
+              selected={tab === t.id}
+              onSelect={() => setTab(t.id)}
+            >
+              {t.label}
+            </BrowseTab>
+          ))}
+        </BrowseTabs>
 
-        <div className="vault-toolbar">
-          <span className="vault-count">{itemCount} items</span>
-          <label className="vault-search">
-            <Search className="h-4 w-4" aria-hidden />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search"
-              aria-label="Search collection"
-            />
-          </label>
-          <button
-            type="button"
-            className="vault-filter"
-            aria-label={filtersOpen ? "Hide filters" : "Show filters"}
-            aria-pressed={filtersOpen}
-            onClick={() => setFiltersOpen((o) => !o)}
-          >
-            <span>Filter By</span>
-            {activeFilterCount > 0 && (
-              <span className="vault-filter__badge">{activeFilterCount}</span>
-            )}
-            <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
-          </button>
-        </div>
-
-        <div className="vault-table">
-        <TableHeader
-          extra={extraCols}
-          sort={sort}
-          sortDir={sortDir}
-          onSort={toggleSort}
+        <BrowseToolbar
+          countLabel={`${itemCount} items`}
+          search={search}
+          onSearch={setSearch}
+          searchAriaLabel="Search collection"
+          view={view}
+          onViewChange={setView}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen((o) => !o)}
+          filterCount={activeFilterCount}
         />
 
-        <div className="vault-body">
-          {error ? (
-            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
-              <ErrorBlock message="Couldn't open your vault." onRetry={load} />
-            </div>
-          ) : filtered == null ? (
-            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
-              <LoadingBlock label="Opening your vault…" />
-            </div>
-          ) : tab === "auction" && !auctionLive ? (
-            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
-              <EmptyState
-                title="Auctions coming soon"
-                message="Auction listings aren’t live yet. Vaulted cards can still be listed at a fixed price."
-              />
-            </div>
-          ) : cards && cards.length === 0 && tab === "collection" ? (
-            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
-              <EmptyState
-                title="Your vault is empty"
-                message="Play a machine and pulls land here — vaulted by default, tradable, and redeemable when you choose."
-                ctaLabel="Play a Machine"
-                ctaHref="/machines"
-              />
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="px-4 sm:px-6 md:px-8 lg:px-10">
-              <EmptyState
-                title={emptyTitle(tab, Boolean(search || activeFilterCount))}
-                message={emptyMessage(tab, Boolean(search || activeFilterCount))}
-                ctaLabel={tab === "fixed" || tab === "collection" ? "Play a Machine" : undefined}
-                ctaHref={tab === "fixed" || tab === "collection" ? "/machines" : undefined}
-              />
-            </div>
-          ) : (
-            <div>
-              {filtered.map((card) => (
-                <VaultRow key={card.id} card={card} extra={extraCols} />
-              ))}
-            </div>
+        <div className={view === "table" ? "browse-table" : undefined}>
+          {view === "table" && (
+            <TableHeader
+              extra={extraCols}
+              sort={sort}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
           )}
-        </div>
+
+          <div className="browse-body">
+            {error ? (
+              <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+                <ErrorBlock message="Couldn't open your vault." onRetry={load} />
+              </div>
+            ) : filtered == null ? (
+              <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+                <LoadingBlock label="Opening your vault…" />
+              </div>
+            ) : tab === "auction" && !auctionLive ? (
+              <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+                <EmptyState
+                  title="Auctions coming soon"
+                  message="Auction listings aren’t live yet. Vaulted cards can still be listed at a fixed price."
+                />
+              </div>
+            ) : cards && cards.length === 0 && tab === "collection" ? (
+              <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+                <EmptyState
+                  title="Your vault is empty"
+                  message="Play a machine and pulls land here — vaulted by default, tradable, and redeemable when you choose."
+                  ctaLabel="Play a Machine"
+                  ctaHref="/machines"
+                />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="px-4 sm:px-6 md:px-8 lg:px-10">
+                <EmptyState
+                  title={emptyTitle(tab, Boolean(search || activeFilterCount))}
+                  message={emptyMessage(tab, Boolean(search || activeFilterCount))}
+                  ctaLabel={tab === "fixed" || tab === "collection" ? "Play a Machine" : undefined}
+                  ctaHref={tab === "fixed" || tab === "collection" ? "/machines" : undefined}
+                />
+              </div>
+            ) : view === "grid" ? (
+              <div className="browse-grid border-l border-t border-white/10">
+                {filtered.map((card) => (
+                  <BrowseSlabCard
+                    key={card.id}
+                    href={`/collection/${card.id}`}
+                    imageSrc={slabSrcFor(card.id)}
+                    title={`${card.set} ${card.name}`}
+                    subtitle={`${card.gradeCompany} ${card.grade}`}
+                    priceGBP={card.estimatedValueGBP}
+                    rarity={card.rarity}
+                    footerLabel={STATUS_SHORT[card.status]}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div>
+                {filtered.map((card) => (
+                  <VaultRow key={card.id} card={card} extra={extraCols} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {filtersOpen && (
-        <div className="fixed inset-0 z-50">
-          <button
-            type="button"
-            aria-label="Close filters"
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setFiltersOpen(false)}
+      <BrowseFilterDrawer
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        filterCount={activeFilterCount}
+        onClear={clearFilters}
+      >
+        <FilterSection
+          title="Estimated value"
+          open={openSections.value}
+          onToggle={() => setOpenSections((s) => ({ ...s, value: !s.value }))}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            <FilterInput
+              label="Min"
+              value={minValue}
+              onChange={setMinValue}
+              placeholder="Min"
+            />
+            <FilterInput
+              label="Max"
+              value={maxValue}
+              onChange={setMaxValue}
+              placeholder="Max"
+            />
+          </div>
+        </FilterSection>
+
+        <FilterSection
+          title="Card Type"
+          open={openSections.cardType}
+          onToggle={() =>
+            setOpenSections((s) => ({ ...s, cardType: !s.cardType }))
+          }
+        >
+          <input
+            type="search"
+            value={typeQuery}
+            onChange={(e) => setTypeQuery(e.target.value)}
+            placeholder="Search..."
+            aria-label="Search card types"
+            className="mb-2 w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-sm text-white outline-none placeholder:text-white/35"
           />
-          <aside
-            aria-label="Filters"
-            className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-white/10 bg-[#0c0e14] shadow-2xl sm:max-w-[20rem]"
-          >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
-              <h2 className="font-display text-lg font-bold tracking-tight">
-                Filters
-              </h2>
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setFiltersOpen(false)}
-                className="rounded-lg p-1.5 text-white/50 transition hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-3 py-2">
-              <FilterSection
-                title="Estimated value"
-                open={openSections.value}
-                onToggle={() =>
-                  setOpenSections((s) => ({ ...s, value: !s.value }))
-                }
-              >
-                <div className="grid grid-cols-2 gap-2">
-                  <FilterInput
-                    label="Min"
-                    value={minValue}
-                    onChange={setMinValue}
-                    placeholder="Min"
-                  />
-                  <FilterInput
-                    label="Max"
-                    value={maxValue}
-                    onChange={setMaxValue}
-                    placeholder="Max"
-                  />
-                </div>
-              </FilterSection>
-
-              <FilterSection
-                title="Card Type"
-                open={openSections.cardType}
-                onToggle={() =>
-                  setOpenSections((s) => ({ ...s, cardType: !s.cardType }))
-                }
-              >
-                <input
-                  type="search"
-                  value={typeQuery}
-                  onChange={(e) => setTypeQuery(e.target.value)}
-                  placeholder="Search..."
-                  aria-label="Search card types"
-                  className="mb-2 w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-sm text-white outline-none placeholder:text-white/35"
-                />
-                <ul className="max-h-40 space-y-1 overflow-y-auto">
-                  {visibleTypes.map((t) => (
-                    <li key={t}>
-                      <label className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
-                        <input
-                          type="checkbox"
-                          checked={cardTypes.includes(t)}
-                          onChange={() => toggleType(t)}
-                          className="accent-[var(--accent)]"
-                        />
-                        {t}
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              </FilterSection>
-
-              <FilterSection
-                title="Grade Type"
-                open={openSections.gradeType}
-                onToggle={() =>
-                  setOpenSections((s) => ({ ...s, gradeType: !s.gradeType }))
-                }
-                badge={
-                  gradeCompanies.length > 0 ? gradeCompanies.length : undefined
-                }
-              >
-                <label className="mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
+          <ul className="max-h-40 space-y-1 overflow-y-auto">
+            {visibleTypes.map((t) => (
+              <li key={t}>
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
                   <input
                     type="checkbox"
-                    checked={gradeCompanies.length === 0}
-                    onChange={() => setGradeCompanies([])}
+                    checked={cardTypes.includes(t)}
+                    onChange={() => toggleType(t)}
                     className="accent-[var(--accent)]"
                   />
-                  All Cards
+                  {t}
                 </label>
-                {GRADE_COMPANIES.map((g) => (
-                  <label
-                    key={g}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={gradeCompanies.includes(g)}
-                      onChange={() => toggleGrade(g)}
-                      className="accent-[var(--accent)]"
-                    />
-                    {g}
-                  </label>
-                ))}
-              </FilterSection>
+              </li>
+            ))}
+          </ul>
+        </FilterSection>
 
-              {availableSets.length > 0 && (
-                <FilterSection
-                  title="Set"
-                  open={openSections.set}
-                  onToggle={() =>
-                    setOpenSections((s) => ({ ...s, set: !s.set }))
-                  }
-                  badge={sets.length > 0 ? sets.length : undefined}
-                >
-                  <label className="mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
-                    <input
-                      type="checkbox"
-                      checked={sets.length === 0}
-                      onChange={() => setSets([])}
-                      className="accent-[var(--accent)]"
-                    />
-                    All sets
-                  </label>
-                  {availableSets.map((s) => (
-                    <label
-                      key={s}
-                      className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={sets.includes(s)}
-                        onChange={() => toggleSet(s)}
-                        className="accent-[var(--accent)]"
-                      />
-                      {s}
-                    </label>
-                  ))}
-                </FilterSection>
-              )}
-            </div>
+        <FilterSection
+          title="Grade Type"
+          open={openSections.gradeType}
+          onToggle={() =>
+            setOpenSections((s) => ({ ...s, gradeType: !s.gradeType }))
+          }
+          badge={gradeCompanies.length > 0 ? gradeCompanies.length : undefined}
+        >
+          <label className="mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
+            <input
+              type="checkbox"
+              checked={gradeCompanies.length === 0}
+              onChange={() => setGradeCompanies([])}
+              className="accent-[var(--accent)]"
+            />
+            All Cards
+          </label>
+          {GRADE_COMPANIES.map((g) => (
+            <label
+              key={g}
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]"
+            >
+              <input
+                type="checkbox"
+                checked={gradeCompanies.includes(g)}
+                onChange={() => toggleGrade(g)}
+                className="accent-[var(--accent)]"
+              />
+              {g}
+            </label>
+          ))}
+        </FilterSection>
 
-            <div className="border-t border-white/10 p-3">
-              <button
-                type="button"
-                onClick={clearFilters}
-                disabled={activeFilterCount === 0}
-                className="w-full rounded-xl border border-white/15 py-2.5 text-sm font-semibold text-white/80 transition hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+        {availableSets.length > 0 && (
+          <FilterSection
+            title="Set"
+            open={openSections.set}
+            onToggle={() => setOpenSections((s) => ({ ...s, set: !s.set }))}
+            badge={sets.length > 0 ? sets.length : undefined}
+          >
+            <label className="mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]">
+              <input
+                type="checkbox"
+                checked={sets.length === 0}
+                onChange={() => setSets([])}
+                className="accent-[var(--accent)]"
+              />
+              All sets
+            </label>
+            {availableSets.map((s) => (
+              <label
+                key={s}
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-white/75 hover:bg-white/[0.04]"
               >
-                Clear Filters
-                {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
+                <input
+                  type="checkbox"
+                  checked={sets.includes(s)}
+                  onChange={() => toggleSet(s)}
+                  className="accent-[var(--accent)]"
+                />
+                {s}
+              </label>
+            ))}
+          </FilterSection>
+        )}
+      </BrowseFilterDrawer>
     </HeroRadialBackground>
   );
 }
@@ -582,11 +542,11 @@ function TableHeader({
   onSort: (key: SortKey) => void;
 }) {
   return (
-    <div className="vault-thead" role="row" style={vaultGridStyle(extra)}>
-      <span className="vault-th">Item</span>
+    <div className="browse-thead border-b border-white/10 bg-black" role="row" style={vaultGridStyle(extra)}>
+      <span className="browse-th">Item</span>
       <button
         type="button"
-        className="vault-th vault-th--btn"
+        className="browse-th browse-th--btn"
         aria-sort={ariaSort("value", sort, sortDir)}
         onClick={() => onSort("value")}
       >
@@ -596,7 +556,7 @@ function TableHeader({
       {extra.costBasis && (
         <button
           type="button"
-          className="vault-th vault-th--btn"
+          className="browse-th browse-th--btn"
           aria-sort={ariaSort("costBasis", sort, sortDir)}
           onClick={() => onSort("costBasis")}
         >
@@ -605,15 +565,15 @@ function TableHeader({
         </button>
       )}
       {extra.gainLoss && (
-        <span className="vault-th">{extraLabel("gainLoss")}</span>
+        <span className="browse-th">{extraLabel("gainLoss")}</span>
       )}
       {extra.lastComp && (
-        <span className="vault-th">{extraLabel("lastComp")}</span>
+        <span className="browse-th">{extraLabel("lastComp")}</span>
       )}
-      <span className="vault-th">Status</span>
+      <span className="browse-th">Status</span>
       <button
         type="button"
-        className="vault-th vault-th--btn"
+        className="browse-th browse-th--btn"
         aria-sort={ariaSort("acquiredAt", sort, sortDir)}
         onClick={() => onSort("acquiredAt")}
       >
@@ -633,19 +593,19 @@ function ExtraCell({
 }) {
   const value = ownedExtraNumber(card, id);
   if (value === undefined) {
-    return <span className="vault-cell vault-dash">—</span>;
+    return <span className="browse-cell browse-dash">—</span>;
   }
   if (id === "gainLoss") {
     const sign = value > 0 ? "+" : "";
     return (
-      <span className="vault-cell">
+      <span className="browse-cell">
         {sign}
         {value.toFixed(1)}%
       </span>
     );
   }
   return (
-    <span className="vault-cell">
+    <span className="browse-cell">
       <Money value={value} />
     </span>
   );
@@ -654,9 +614,9 @@ function ExtraCell({
 function VaultRow({ card, extra }: { card: OwnedCard; extra: ExtraCols }) {
   const href = `/collection/${card.id}`;
   return (
-    <Link href={href} className="vault-row" style={vaultGridStyle(extra)}>
-      <div className="vault-item">
-        <div className="vault-item__art">
+    <Link href={href} className="browse-row border-b border-white/10" style={vaultGridStyle(extra)}>
+      <div className="browse-item">
+        <div className="browse-item__art">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={slabSrcFor(card.id)}
@@ -664,90 +624,23 @@ function VaultRow({ card, extra }: { card: OwnedCard; extra: ExtraCols }) {
             draggable={false}
           />
         </div>
-        <div className="vault-item__meta">
-          <p className="vault-item__name">
+        <div className="browse-item__meta">
+          <p className="browse-item__name">
             {card.set} {card.name}
           </p>
-          <p className="vault-item__sub">
+          <p className="browse-item__sub">
             {card.gradeCompany} {card.grade}
           </p>
         </div>
       </div>
-      <span className="vault-cell">
+      <span className="browse-cell">
         <Money value={card.estimatedValueGBP} />
       </span>
       {extra.costBasis && <ExtraCell card={card} id="costBasis" />}
       {extra.gainLoss && <ExtraCell card={card} id="gainLoss" />}
       {extra.lastComp && <ExtraCell card={card} id="lastComp" />}
-      <span className="vault-status">{STATUS_SHORT[card.status]}</span>
-      <span className="vault-cell">{shortDate(card.acquiredAt)}</span>
+      <span className="browse-status">{STATUS_SHORT[card.status]}</span>
+      <span className="browse-cell">{shortDate(card.acquiredAt)}</span>
     </Link>
-  );
-}
-
-function FilterSection({
-  title,
-  open,
-  onToggle,
-  badge,
-  children,
-}: {
-  title: string;
-  open: boolean;
-  onToggle: () => void;
-  badge?: number;
-  children: ReactNode;
-}) {
-  return (
-    <div className="border-b border-white/10 py-2">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between px-1 py-2 text-left text-sm font-semibold text-white"
-      >
-        <span className="flex items-center gap-2">
-          {title}
-          {badge != null && (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-violet-500 px-1.5 text-[10px] font-bold text-white">
-              {badge}
-            </span>
-          )}
-        </span>
-        <ChevronDown
-          className={cn(
-            "h-4 w-4 text-white/45 transition",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-      {open && <div className="pb-3 pt-1">{children}</div>}
-    </div>
-  );
-}
-
-function FilterInput({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-}) {
-  return (
-    <label className="block">
-      <span className="sr-only">{label}</span>
-      <input
-        type="number"
-        inputMode="decimal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-sm text-white outline-none placeholder:text-white/35"
-      />
-    </label>
   );
 }

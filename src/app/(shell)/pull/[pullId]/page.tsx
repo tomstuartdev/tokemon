@@ -3,8 +3,8 @@
 import { use, useCallback, useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BarChart3, ChevronLeft, Heart, Share2 } from "lucide-react";
-import type { Pack, Pull, Rarity } from "@/types";
+import { BarChart3, Heart, Share2 } from "lucide-react";
+import type { Pack, Pull } from "@/types";
 import { getPull } from "@/lib/api/pulls";
 import { getPacks } from "@/lib/api/packs";
 import { getOwnedCard, listCard, sellBack } from "@/lib/api/collection";
@@ -27,25 +27,17 @@ import { Money } from "@/components/money";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareCardGenerator } from "@/components/share-card";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
+import {
+  CARD_RARITY_LABEL,
+  CardDetailBadges,
+  CardDetailLayout,
+  CardDetailPrices,
+  CardDetailSpecs,
+  hashedSlabSrc,
+} from "@/components/card-detail-layout";
 import "@/components/card-detail.css";
 
 const SLAB_SRCS = HERO_SLABS.map((s) => s.src);
-
-const RARITY_LABEL: Record<Rarity, string> = {
-  common: "Common",
-  uncommon: "Uncommon",
-  rare: "Rare",
-  ultra: "Ultra",
-  chase: "Chase",
-};
-
-function slabSrcFor(id: string): string {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash + id.charCodeAt(i) * (i + 1)) % SLAB_SRCS.length;
-  }
-  return SLAB_SRCS[hash] ?? SLAB_SRCS[0];
-}
 
 function stableInt(id: string, salt: number, min: number, max: number): number {
   let h = salt >>> 0;
@@ -63,7 +55,7 @@ function compactCount(n: number): string {
 
 function pullCopy(pull: Pull, pack: Pack | null): string {
   const { card } = pull;
-  const rarity = RARITY_LABEL[card.rarity];
+  const rarity = CARD_RARITY_LABEL[card.rarity];
   const grade =
     card.grade >= 10
       ? `${card.gradeCompany} Gem Mint ${card.grade}`
@@ -153,8 +145,8 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
   const suggested = pull.card.estimatedValueGBP;
   const { card } = pull;
   const title = `${card.set} ${card.name}`;
-  const rarityLabel = RARITY_LABEL[card.rarity];
-  const slabSrc = slabSrcFor(pull.id);
+  const rarityLabel = CARD_RARITY_LABEL[card.rarity];
+  const slabSrc = hashedSlabSrc(pull.id, SLAB_SRCS);
   const views = compactCount(stableInt(pull.id, 11, 420, 18400));
   const watching = stableInt(pull.id, 29, 18, 640);
   const description = pullCopy(pull, pack);
@@ -222,257 +214,200 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
     }
   }
 
+  const secondPrice = isOwner
+    ? { label: "Buyback", value: <Money value={card.buybackOfferGBP} /> }
+    : pack
+      ? { label: "This pack", value: <Money value={pack.priceGBP} /> }
+      : { label: "Buyback", value: <Money value={card.buybackOfferGBP} /> };
+
   return (
-    <div className="cd-page">
-      <div className="relative z-[1] w-full pb-16">
-        <div className="cd-split">
-          <section className="cd-media" aria-label="Card media">
-            <div className="cd-media__top">
-              <Link href="/pulls" className="cd-back" aria-label="Back to pulls">
-                <ChevronLeft className="h-5 w-5" />
-              </Link>
-              <div className="cd-metrics">
-                <span className="cd-metrics__item">
-                  <BarChart3 aria-hidden />
-                  {views}
-                </span>
-                <span className="cd-metrics__item">
-                  <Heart aria-hidden />
-                  {watching}
-                  <span className="cd-metrics__watch"> Watching</span>
-                </span>
-                <button type="button" onClick={sharePull} aria-label="Share pull">
-                  <Share2 aria-hidden />
-                </button>
-              </div>
-            </div>
+    <>
+      <CardDetailLayout
+        backHref="/pulls"
+        backAriaLabel="Back to pulls"
+        detailsAriaLabel="Pull details"
+        metrics={
+          <>
+            <span className="cd-metrics__item">
+              <BarChart3 aria-hidden />
+              {views}
+            </span>
+            <span className="cd-metrics__item">
+              <Heart aria-hidden />
+              {watching}
+              <span className="cd-metrics__watch"> Watching</span>
+            </span>
+            <button type="button" onClick={sharePull} aria-label="Share pull">
+              <Share2 aria-hidden />
+            </button>
+          </>
+        }
+        slab={<HoloSlab src={slabSrc} alt={title} />}
+        badges={
+          <CardDetailBadges
+            rarityLabel={rarityLabel}
+            rarityHex={RARITY_HEX[card.rarity]}
+          />
+        }
+        kicker={
+          <p className="cd-kicker">
+            Pulled by @{pull.username}
+            {pack ? ` · ${pack.name}` : ""}
+          </p>
+        }
+        title={title}
+        subtitle={`${rarityLabel} — ${card.gradeCompany} ${card.grade}`}
+        meta={[
+          { label: "Serial", value: card.serial },
+          { label: card.gradeCompany, value: card.grade },
+          { label: "Rarity", value: rarityLabel },
+        ]}
+      >
+        <p className={descOpen ? "cd-desc" : "cd-desc cd-desc--clamp"}>
+          {description}
+        </p>
+        <button
+          type="button"
+          className="cd-more"
+          onClick={() => setDescOpen((o) => !o)}
+        >
+          {descOpen ? "Show less" : "Show more"}
+        </button>
 
-            <div className="cd-media__stage">
-              <div className="cd-slab">
-                <HoloSlab src={slabSrc} alt={title} />
-              </div>
-            </div>
+        <CardDetailPrices
+          items={[
+            { label: "Est. value", value: <Money value={card.estimatedValueGBP} /> },
+            secondPrice,
+          ]}
+        />
 
-            <div className="cd-badges">
-              <div
-                className="cd-badge"
-                style={{ background: RARITY_HEX[card.rarity] }}
-              >
-                {rarityLabel}
-              </div>
-              <div className="cd-badge cd-badge--serial">
-                #<span>Serial</span>
-              </div>
-            </div>
-          </section>
+        <p className="cd-listed">Pulled {relativeTime(pull.pulledAt)}</p>
 
-          <section className="cd-details" aria-label="Pull details">
-            <div className="cd-details__inner">
-              <p className="cd-kicker">
-                Pulled by @{pull.username}
-                {pack ? ` · ${pack.name}` : ""}
+        {sold ? (
+          <>
+            <p className="cd-note">
+              Sold back for <Money value={card.buybackOfferGBP} />. Credit
+              is in your balance (
+              <Money value={user?.balanceGBP ?? 0} />
+              ).
+            </p>
+            <Link href="/machines" className="cd-buy">
+              Rip another
+            </Link>
+          </>
+        ) : isOwner ? (
+          <div
+            aria-label="Your options"
+            data-fork-layout={forkLayout}
+            data-buyback-enabled={buybackEnabled ? "true" : "false"}
+          >
+            {!buybackEnabled && (
+              <p className="cd-note">
+                Instant sell isn&apos;t available in your region. Your card
+                stays in the vault until you keep it or{" "}
+                {redeemLabel("cta").toLowerCase()}.
               </p>
-              <h1 className="font-hero-serif">{title}</h1>
-              <p className="cd-sub">
-                {rarityLabel} — {card.gradeCompany} {card.grade}
-              </p>
+            )}
 
-              <div className="cd-meta">
-                <div className="cd-meta__cell">
-                  <p className="cd-meta__label">Serial</p>
-                  <p className="cd-meta__value">{card.serial}</p>
-                </div>
-                <div className="cd-meta__cell">
-                  <p className="cd-meta__label">{card.gradeCompany}</p>
-                  <p className="cd-meta__value">{card.grade}</p>
-                </div>
-                <div className="cd-meta__cell">
-                  <p className="cd-meta__label">Rarity</p>
-                  <p className="cd-meta__value">{rarityLabel}</p>
-                </div>
-              </div>
-
-              <p className={descOpen ? "cd-desc" : "cd-desc cd-desc--clamp"}>
-                {description}
-              </p>
+            {forkOptions.includes("instant_sell") ? (
               <button
                 type="button"
-                className="cd-more"
-                onClick={() => setDescOpen((o) => !o)}
+                className="cd-buy"
+                onClick={() => setModal("sell")}
+                disabled={listed}
               >
-                {descOpen ? "Show less" : "Show more"}
+                Sell for <Money value={card.buybackOfferGBP} />
               </button>
+            ) : (
+              <Link href="/collection" className="cd-buy">
+                Keep in vault
+              </Link>
+            )}
 
-              <div className="cd-price">
-                <div>
-                  <p className="cd-price__label">Est. value</p>
-                  <p className="cd-price__value">
-                    <Money value={card.estimatedValueGBP} />
-                  </p>
-                </div>
-                <div>
-                  {isOwner ? (
-                    <>
-                      <p className="cd-price__label">Buyback</p>
-                      <p className="cd-price__value">
-                        <Money value={card.buybackOfferGBP} />
-                      </p>
-                    </>
-                  ) : pack ? (
-                    <>
-                      <p className="cd-price__label">This pack</p>
-                      <p className="cd-price__value">
-                        <Money value={pack.priceGBP} />
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="cd-price__label">Buyback</p>
-                      <p className="cd-price__value">
-                        <Money value={card.buybackOfferGBP} />
-                      </p>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <p className="cd-listed">Pulled {relativeTime(pull.pulledAt)}</p>
-
-              {sold ? (
-                <>
-                  <p className="cd-note">
-                    Sold back for <Money value={card.buybackOfferGBP} />. Credit
-                    is in your balance (
-                    <Money value={user?.balanceGBP ?? 0} />
-                    ).
-                  </p>
-                  <Link href="/machines" className="cd-buy">
-                    Rip another
+            <div className="cd-actions">
+              {forkOptions.includes("retain") &&
+                forkOptions.includes("instant_sell") && (
+                  <Link href="/collection" className="cd-ghost">
+                    Keep in vault
                   </Link>
-                </>
-              ) : isOwner ? (
-                <div
-                  aria-label="Your options"
-                  data-fork-layout={forkLayout}
-                  data-buyback-enabled={buybackEnabled ? "true" : "false"}
-                >
-                  {!buybackEnabled && (
-                    <p className="cd-note">
-                      Instant sell isn&apos;t available in your region. Your card
-                      stays in the vault until you keep it or{" "}
-                      {redeemLabel("cta").toLowerCase()}.
-                    </p>
-                  )}
-
-                  {forkOptions.includes("instant_sell") ? (
-                    <button
-                      type="button"
-                      className="cd-buy"
-                      onClick={() => setModal("sell")}
-                      disabled={listed}
-                    >
-                      Sell for <Money value={card.buybackOfferGBP} />
-                    </button>
-                  ) : (
-                    <Link href="/collection" className="cd-buy">
-                      Keep in vault
-                    </Link>
-                  )}
-
-                  <div className="cd-actions">
-                    {forkOptions.includes("retain") &&
-                      forkOptions.includes("instant_sell") && (
-                        <Link href="/collection" className="cd-ghost">
-                          Keep in vault
-                        </Link>
-                      )}
-                    {forkOptions.includes("redeem") && (
-                      <Link href={`/redeem/${card.id}`} className="cd-ghost">
-                        {redeemLabel("cta")}
-                      </Link>
-                    )}
-                    {listed ? (
-                      <Link href={`/collection/${card.id}`} className="cd-ghost">
-                        Manage listing
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        className="cd-ghost"
-                        onClick={() => setModal("list")}
-                      >
-                        List on marketplace
-                      </button>
-                    )}
-                    <Link href="/machines" className="cd-ghost">
-                      Rip another
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <Link href={packHref} className="cd-buy">
-                  Grab this pack
-                  {pack ? (
-                    <>
-                      {" "}
-                      — <Money value={pack.priceGBP} />
-                    </>
-                  ) : null}
+                )}
+              {forkOptions.includes("redeem") && (
+                <Link href={`/redeem/${card.id}`} className="cd-ghost">
+                  {redeemLabel("cta")}
                 </Link>
               )}
-
-              <div className="cd-specs">
-                <h2 className="cd-specs__title">Details</h2>
-                <div className="cd-specs__grid">
-                  <div>
-                    <p className="cd-specs__label">Set</p>
-                    <p className="cd-specs__value">{card.set}</p>
-                  </div>
-                  <div>
-                    <p className="cd-specs__label">Status</p>
-                    <p className="cd-specs__value capitalize">
-                      {sold
-                        ? "Sold back"
-                        : listed
-                          ? "Listed"
-                          : card.status.replaceAll("_", " ")}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="cd-specs__label">Pulled by</p>
-                    <p className="cd-specs__value">@{pull.username}</p>
-                  </div>
-                  <div>
-                    <p className="cd-specs__label">
-                      {isOwner ? "Buyback" : pack ? "Pack" : "Buyback"}
-                    </p>
-                    <p className="cd-specs__value">
-                      {isOwner || !pack ? (
-                        <Money value={card.buybackOfferGBP} />
-                      ) : (
-                        pack.name
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="cd-more mt-6"
-                onClick={() => setShowShare((s) => !s)}
-              >
-                {showShare ? "Hide share image" : "Create share image"}
-              </button>
-              {showShare && (
-                <div className="mt-4">
-                  <ShareCardGenerator card={card} username={pull.username} />
-                </div>
+              {listed ? (
+                <Link href={`/collection/${card.id}`} className="cd-ghost">
+                  Manage listing
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="cd-ghost"
+                  onClick={() => setModal("list")}
+                >
+                  List on marketplace
+                </button>
               )}
+              <Link href="/machines" className="cd-ghost">
+                Rip another
+              </Link>
             </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        ) : (
+          <Link href={packHref} className="cd-buy">
+            Grab this pack
+            {pack ? (
+              <>
+                {" "}
+                — <Money value={pack.priceGBP} />
+              </>
+            ) : null}
+          </Link>
+        )}
+
+        <CardDetailSpecs
+          title="Details"
+          rows={[
+            { label: "Set", value: card.set },
+            {
+              label: "Status",
+              value: (
+                <span className="capitalize">
+                  {sold
+                    ? "Sold back"
+                    : listed
+                      ? "Listed"
+                      : card.status.replaceAll("_", " ")}
+                </span>
+              ),
+            },
+            { label: "Pulled by", value: `@${pull.username}` },
+            {
+              label: isOwner ? "Buyback" : pack ? "Pack" : "Buyback",
+              value:
+                isOwner || !pack ? (
+                  <Money value={card.buybackOfferGBP} />
+                ) : (
+                  pack.name
+                ),
+            },
+          ]}
+        />
+
+        <button
+          type="button"
+          className="cd-more mt-6"
+          onClick={() => setShowShare((s) => !s)}
+        >
+          {showShare ? "Hide share image" : "Create share image"}
+        </button>
+        {showShare && (
+          <div className="mt-4">
+            <ShareCardGenerator card={card} username={pull.username} />
+          </div>
+        )}
+      </CardDetailLayout>
 
       <ConfirmModal
         open={modal === "sell"}
@@ -533,6 +468,6 @@ function PullInner({ params }: { params: Promise<{ pullId: string }> }) {
           </p>
         </div>
       </ConfirmModal>
-    </div>
+    </>
   );
 }

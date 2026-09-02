@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/design/motion";
 import { CardSlab } from "./card-slab";
 import { Money } from "./money";
 import { PokeballMark } from "./icons";
+import { UniverseBrandIcon } from "./universe-brand-icon";
 
 /** Sealed pack render — cover art when available, else gradient + mark. */
 export function PackArt({
@@ -14,7 +15,8 @@ export function PackArt({
   className = "",
   float = false,
 }: {
-  pack: Pick<Pack, "name" | "heroGradient" | "coverImageUrl">;
+  pack: Pick<Pack, "name" | "heroGradient" | "coverImageUrl"> &
+    Partial<Pick<Pack, "universe">>;
   className?: string;
   float?: boolean;
 }) {
@@ -55,7 +57,14 @@ export function PackArt({
           <span className="rounded bg-overlay px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-widest text-accent-text-on">
             Catcha
           </span>
-          <PokeballMark className="h-1/3 w-1/3" />
+          {pack.universe ? (
+            <UniverseBrandIcon
+              universe={pack.universe}
+              className="h-1/3 w-1/3"
+            />
+          ) : (
+            <PokeballMark className="h-1/3 w-1/3" />
+          )}
           <span className="rounded bg-overlay px-1.5 py-0.5 text-center font-display text-sm font-extrabold uppercase leading-tight text-accent-text-on">
             {pack.name}
           </span>

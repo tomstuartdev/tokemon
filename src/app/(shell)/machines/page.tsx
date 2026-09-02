@@ -15,20 +15,27 @@ import { useReducedMotion } from "@/lib/design/motion";
 import { Money } from "@/components/money";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 import { BoltIcon, PokeballMark } from "@/components/icons";
+import { UniverseBrandIcon } from "@/components/universe-brand-icon";
 import { cn } from "@/lib/utils";
+import { rarityCssVar } from "@/lib/design/rarity";
+import { HeroRadialBackground } from "@/components/ui/background-snippets";
+import { PageHeroTitle } from "@/components/ui/page-hero-title";
+import {
+  ONE_PIECE_AURORA,
+  pokemonPackTierFromSlug,
+  POKEMON_PACK_TIER_AURORA,
+  POKEMON_PACK_TIER_TINT,
+  UNIVERSE_LABEL,
+} from "@/lib/copy/register";
+import type { AuroraPalette } from "@/components/ui/background-snippets";
 import "./machines.css";
 
 const QTY = [1, 5, 10, 25, 50, 100] as const;
 
-const UNIVERSES = [
-  { id: "pokemon", label: "Pokémon", available: true },
-  { id: "one-piece", label: "One Piece", available: true },
-  { id: "soccer", label: "Soccer", available: false },
-  { id: "football", label: "Football", available: false },
-  { id: "baseball", label: "Baseball", available: false },
-  { id: "basketball", label: "Basketball", available: false },
-  { id: "sports", label: "Sports", available: false },
-] as const;
+const UNIVERSES: { id: PackUniverse; label: string }[] = [
+  { id: "pokemon", label: UNIVERSE_LABEL.pokemon },
+  { id: "one-piece", label: UNIVERSE_LABEL["one-piece"] },
+];
 
 export default function MachinesPage() {
   const { user, hydrated } = useHydratedSession();
@@ -102,6 +109,14 @@ export default function MachinesPage() {
   }, [universePacks]);
 
   const selected = packs?.find((p) => p.slug === selectedSlug) ?? null;
+
+  const auroraPalette = useMemo((): AuroraPalette | undefined => {
+    if (universe === "one-piece") return ONE_PIECE_AURORA;
+    const tier = selectedSlug ? pokemonPackTierFromSlug(selectedSlug) : null;
+    if (tier) return POKEMON_PACK_TIER_AURORA[tier];
+    return undefined;
+  }, [universe, selectedSlug]);
+
   const packById = useMemo(() => {
     const map = new Map<string, Pack>();
     packs?.forEach((p) => map.set(p.id, p));
@@ -117,9 +132,14 @@ export default function MachinesPage() {
   }
 
   return (
-    <div className="mc">
-      <h1 className="sr-only">Collect — rip a machine</h1>
-      <LiveFeed pulls={pulls} packById={packById} />
+    <HeroRadialBackground
+      aurora="machines"
+      auroraPalette={auroraPalette}
+      className="min-h-full"
+    >
+      <PageHeroTitle>Machines</PageHeroTitle>
+      <div className="mc">
+        <LiveFeed pulls={pulls} packById={packById} />
       <div className="mc-shell">
         {!packs ? (
           <LoadingBlock label="Powering up machines…" />
@@ -188,7 +208,8 @@ export default function MachinesPage() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </HeroRadialBackground>
   );
 }
 
@@ -215,8 +236,12 @@ function LiveFeed({
             className="mc-feed__track"
             style={reduced ? { animation: "none" } : undefined}
           >
-            <FeedRow pulls={pulls} packById={packById} />
-            <FeedRow pulls={pulls} packById={packById} inert />
+            <div className="mc-feed__row">
+              <FeedRow pulls={pulls} packById={packById} />
+            </div>
+            <div className="mc-feed__row" aria-hidden>
+              <FeedRow pulls={pulls} packById={packById} inert />
+            </div>
           </div>
         )}
       </div>
@@ -244,7 +269,11 @@ function FeedRow({
             tabIndex={inert ? -1 : undefined}
             className="mc-pull"
             aria-hidden={inert || undefined}
+            style={{
+              ["--mc-pull-rarity" as string]: rarityCssVar(pull.card.rarity),
+            }}
           >
+            <span className="mc-pull__bar" aria-hidden />
             <span className="mc-pull__thumb">
               {pull.card.imageUrl ? (
                 <Image
@@ -271,8 +300,8 @@ function FeedRow({
               <span className="mc-pull__name">
                 {pack?.name ?? "Pack"}
               </span>
-              <span className="mc-pull__time">{compactTime(pull.pulledAt)}</span>
             </span>
+            <span className="mc-pull__time">{compactTime(pull.pulledAt)}</span>
           </Link>
         );
       })}
@@ -290,21 +319,17 @@ function UniverseGrid({
   return (
     <div className="mc-universes" role="group" aria-label="Universe">
       {UNIVERSES.map((u) => {
-        const active = u.available && u.id === selected;
+        const active = u.id === selected;
         return (
           <button
             key={u.id}
             type="button"
-            className={cn("mc-uni", active && "is-active", !u.available && "is-soon")}
+            className={cn("mc-uni", active && "is-active")}
             aria-pressed={active}
-            disabled={!u.available}
-            title={u.available ? u.label : `${u.label} — soon`}
-            onClick={() => {
-              if (!u.available) return;
-              onSelect(u.id as PackUniverse);
-            }}
+            title={u.label}
+            onClick={() => onSelect(u.id)}
           >
-            <UniverseIcon id={u.id} />
+            <UniverseBrandIcon universe={u.id} className="mc-uni__mark" />
             <span className="mc-uni__name">{u.label}</span>
           </button>
         );
@@ -339,7 +364,10 @@ function PackList({
             )}
             onClick={() => onSelect(pack.slug)}
           >
-            <span>{pack.name}</span>
+            <span className="mc-pack__label">
+              <PackTierMark slug={pack.slug} />
+              <span>{pack.name}</span>
+            </span>
             <span className="mc-pack__price">
               {pack.soldOut ? "Sold out" : <Money value={pack.priceGBP} />}
             </span>
@@ -647,32 +675,17 @@ function compactTime(iso: string): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
-function UniverseIcon({ id }: { id: string }) {
-  if (id === "pokemon") {
-    return <PokeballMark className="mc-uni__mark" />;
-  }
-  const d = UNIVERSE_PATHS[id];
+function PackTierMark({ slug }: { slug: string }) {
+  const tier = pokemonPackTierFromSlug(slug);
+  if (!tier) return null;
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-      <path d={d} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span
+      className={cn("mc-pack__icon", tier === "diamond" && "is-diamond")}
+      style={{ ["--mc-pack-tint" as string]: POKEMON_PACK_TIER_TINT[tier] }}
+      aria-hidden
+    />
   );
 }
-
-const UNIVERSE_PATHS: Record<string, string> = {
-  "one-piece":
-    "M12 3c2.2 3.4 2.2 6.2 0 9-2.2-2.8-2.2-5.6 0-9Zm0 9c4 0 7 2.2 7 5v2H5v-2c0-2.8 3-5 7-5Zm-5.5-1.5c-.8-2 .2-4 2-4M17.5 10.5c.8-2-.2-4-2-4",
-  soccer:
-    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0 3.2 4.8L12 12 8.8 7.8 12 3ZM3.8 9.2 8.8 7.8 12 12 7.2 15.4 3.8 9.2Zm16.4 0L15.2 7.8 12 12l4.8 3.4 3.4-6.2ZM8.8 16.2 12 12l3.2 4.2L12 21l-3.2-4.8Z",
-  football:
-    "M4.2 12.8c2.2-5.4 6.2-8.3 7.8-8.3s5.6 2.9 7.8 8.3c-2.2 5.4-6.2 8.3-7.8 8.3s-5.6-2.9-7.8-8.3ZM8 9.2l8 5.6M16 9.2l-8 5.6",
-  baseball:
-    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM5 8.2c2.4 1.2 3.6 3.4 3.8 6.6M19 8.2c-2.4 1.2-3.6 3.4-3.8 6.6",
-  basketball:
-    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M3.4 12h17.2M6 6.2c3.2 2.2 4.8 5 5.8 11.2M18 6.2c-3.2 2.2-4.8 5-5.8 11.2",
-  sports:
-    "M8 21h8m-4-4v4M6 3h12v6a6 6 0 0 1-12 0ZM6 5H3v2a4 4 0 0 0 3 3.9M18 5h3v2a4 4 0 0 1-3 3.9",
-};
 
 function ApplePayMark() {
   return (

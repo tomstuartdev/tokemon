@@ -141,6 +141,7 @@
 
 .foil-pack__mark {
   width: 42%;
+  height: auto;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
 }
 

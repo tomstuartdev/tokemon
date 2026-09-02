@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { PackUniverse } from "@/types";
 import { useReducedMotion } from "@/lib/design/motion";
 import { FoilPack } from "./foil-pack";
 import "./foil-pack.css";
@@ -9,6 +10,7 @@ type Props = {
   packName: string;
   accent?: string;
   coverImageUrl?: string;
+  universe?: PackUniverse;
   tearing: boolean;
   onRip: () => void;
 };
@@ -21,6 +23,7 @@ export function RipPackStage({
   packName,
   accent,
   coverImageUrl,
+  universe,
   tearing,
   onRip,
 }: Props) {
@@ -56,6 +59,7 @@ export function RipPackStage({
             name={packName}
             accent={accent}
             coverImageUrl={coverImageUrl}
+            universe={universe}
             className="w-full"
           />
         </motion.div>
@@ -92,6 +96,7 @@ export function RipPackStage({
                 name={packName}
                 accent={accent}
                 coverImageUrl={coverImageUrl}
+                universe={universe}
                 className="w-full"
               />
             </motion.div>

@@ -267,3 +267,22 @@ body {
     scrollbar-width: thin;
   }
 }
+
+/* Footer wordmark: white-on-black PNG used as a luminance mask over #000
+   so the glyph punches a black hole in the animated pixel grid. */
+.footer-wordmark-cutout__fill {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  -webkit-mask-image: url(/catcha_alt.png);
+  mask-image: url(/catcha_alt.png);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-source-type: luminance;
+  mask-mode: luminance;
+}

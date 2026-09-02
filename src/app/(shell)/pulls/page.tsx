@@ -18,6 +18,7 @@ import { RARITY_HEX } from "@/lib/design/rarity";
 import { HeroRadialBackground } from "@/components/ui/background-snippets";
 import { Money } from "@/components/money";
 import { EmptyState, ErrorBlock, LiveDot, LoadingBlock } from "@/components/misc";
+import { UniverseBrandIcon } from "@/components/universe-brand-icon";
 import { cn } from "@/lib/utils";
 
 /** Temporary: cycle real slab photos until pull assets are wired. */
@@ -643,31 +644,7 @@ function CategoryIcon({
   }
   if (type === "pokemon") {
     return (
-      <span
-        className="relative inline-flex h-4 w-4 items-center justify-center"
-        aria-hidden
-      >
-        <span
-          className={cn(
-            "block h-3.5 w-3.5 rounded-full border-2",
-            active ? "border-[#0b1220]" : "border-white/70",
-          )}
-        />
-        <span
-          className={cn(
-            "absolute h-px w-3.5",
-            active ? "bg-[#0b1220]" : "bg-white/70",
-          )}
-        />
-        <span
-          className={cn(
-            "absolute h-1.5 w-1.5 rounded-full border",
-            active
-              ? "border-[#0b1220] bg-white"
-              : "border-white/70 bg-[#0b1220]",
-          )}
-        />
-      </span>
+      <UniverseBrandIcon universe="pokemon" className="h-4 w-4 shrink-0" />
     );
   }
   if (type === "basketball") {

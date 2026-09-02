@@ -55,7 +55,7 @@ export default function HomePage() {
   }
 
   return (
-    <HeroRadialBackground className="min-h-full">
+    <HeroRadialBackground aurora className="min-h-full">
       <section className="relative w-full">
         <FeaturedSlabRail slabs={slabs} title="Featured Pulls" />
       </section>
@@ -63,7 +63,7 @@ export default function HomePage() {
       <section aria-label="Latest pulls" className="relative w-full pb-12 pt-8">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-48 bottom-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.2)_22%,rgba(0,0,0,0.72)_48%,#000_68%)]"
+          className="pointer-events-none absolute inset-x-0 -top-48 bottom-0 bg-[linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.15)_28%,rgba(0,0,0,0.55)_62%,rgba(0,0,0,0.88)_88%,#000_100%)]"
         />
         <div className="relative z-[1] mx-auto w-full max-w-[2440px]">
           <div className="mb-5 flex items-end justify-between gap-4 px-4 sm:px-6 md:px-8 lg:px-10">

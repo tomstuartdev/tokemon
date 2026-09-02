@@ -1,6 +1,42 @@
 /* Soft animated nebula / anamorphic flare for hero sections.
    Isolated so screen-blend adds depth in the purple without washing page content. */
 
+/* Dissolve Velaris + star layers into page black — no hard clip at the footer. */
+.hero-atmosphere-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 50%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0.28) 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 50%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0.28) 86%,
+    transparent 100%
+  );
+}
+
+.hero-atmosphere-fade {
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 0;
+  height: 40%;
+  min-height: 14rem;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 28%,
+    rgba(0, 0, 0, 0.7) 68%,
+    #000 100%
+  );
+}
+
 .hero-flare {
   pointer-events: none;
   position: absolute;

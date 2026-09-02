@@ -1,19 +1,19 @@
 /* Catcha Prices / Market Trends — Alt.xyz-style data surface. */
 
 .prices-page {
-  background: #000;
+  background: transparent;
   color: #fff;
   min-height: 100%;
 }
 
 .prices-inner {
-  padding-top: 1.5rem;
+  padding-top: 0.25rem;
   padding-bottom: 4rem;
 }
 
 @media (min-width: 768px) {
   .prices-inner {
-    padding-top: 2rem;
+    padding-top: 0.35rem;
     padding-bottom: 5rem;
   }
 }
@@ -34,6 +34,10 @@
   gap: 0.65rem 1rem;
   color: var(--text-muted);
   font-size: 0.8125rem;
+}
+
+.prices-hero__meta--under-title {
+  margin-bottom: 1.75rem;
 }
 
 .prices-sample {
@@ -150,6 +154,7 @@
 .prices-chip {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   min-height: 2rem;
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
@@ -162,6 +167,13 @@
   text-decoration: none;
   cursor: pointer;
   appearance: none;
+}
+
+.prices-chip__icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  border-radius: 0;
 }
 
 .prices-chip:hover {

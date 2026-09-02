@@ -9,6 +9,7 @@ import type {
 } from "@/types";
 import { CARD_IMAGES } from "@/lib/mock/card-images";
 import { HERO_SLABS } from "@/lib/mock/hero-slabs";
+import { POKEMON_PACK_TIER_LABEL } from "@/lib/copy/register";
 
 /* ------------------------------------------------------------------ */
 /* Deterministic PRNG so the same catalogue is produced on every load */
@@ -65,17 +66,36 @@ type SeedCard = [
 ];
 
 /** Catalogue slugs — URL-safe, used as pack ids in routes and events. */
-export const PK50 = "pokemon-50";
-export const PK75 = "pokemon-75";
-export const PK100 = "pokemon-100";
-export const PK200 = "pokemon-200";
-export const PK500 = "pokemon-500";
-export const PK1000 = "pokemon-1000";
+export const PK_SILVER = "pokemon-silver";
+export const PK_GOLD = "pokemon-gold";
+export const PK_RUBY = "pokemon-ruby";
+export const PK_SAPPHIRE = "pokemon-sapphire";
+export const PK_DIAMOND = "pokemon-diamond";
 export const OP25 = "one-piece-25";
 export const OP50 = "one-piece-50";
 export const OP100 = "one-piece-100";
 
-const POKEMON_SLUGS = [PK50, PK75, PK100, PK200, PK500, PK1000] as const;
+/** Old numbered Pokémon slugs → current tier slugs (checkout / campaign URLs). */
+export const LEGACY_PACK_SLUGS: Record<string, string> = {
+  "pokemon-50": PK_SILVER,
+  "pokemon-75": PK_GOLD,
+  "pokemon-100": PK_RUBY,
+  "pokemon-200": PK_SAPPHIRE,
+  "pokemon-500": PK_DIAMOND,
+  "pokemon-1000": PK_DIAMOND,
+};
+
+export function resolvePackSlug(slug: string): string {
+  return LEGACY_PACK_SLUGS[slug] ?? slug;
+}
+
+const POKEMON_SLUGS = [
+  PK_SILVER,
+  PK_GOLD,
+  PK_RUBY,
+  PK_SAPPHIRE,
+  PK_DIAMOND,
+] as const;
 const ONE_PIECE_SLUGS = [OP25, OP50, OP100] as const;
 const ALL_PACK_SLUGS = [...POKEMON_SLUGS, ...ONE_PIECE_SLUGS];
 
@@ -86,10 +106,10 @@ const EV = "ev";
 const VH = "vh";
 
 const BUCKET_PACKS: Record<string, readonly string[]> = {
-  [FL]: [PK50, PK75, OP25],
-  [BS]: [PK100, PK200, OP50],
-  [EV]: [PK500, PK1000, OP100],
-  [VH]: [PK75, PK200, PK1000, OP100],
+  [FL]: [PK_SILVER, PK_GOLD, OP25],
+  [BS]: [PK_RUBY, PK_SAPPHIRE, OP50],
+  [EV]: [PK_DIAMOND, OP100],
+  [VH]: [PK_GOLD, PK_SAPPHIRE, PK_DIAMOND, OP100],
 };
 
 const SEED_CARDS: SeedCard[] = [
@@ -268,83 +288,70 @@ function mkPack(opts: {
 
 export const PACKS: Pack[] = [
   mkPack({
-    id: "pack-pk-50",
-    slug: PK50,
-    name: "Pokemon 50",
+    id: "pack-pk-silver",
+    slug: PK_SILVER,
+    name: POKEMON_PACK_TIER_LABEL.silver,
     tagline: "Everyday rips. Real slabs.",
     universe: "pokemon",
     priceGBP: 50,
     totalSupply: 5000,
     totalRemaining: 3184,
     odds: { common: 0.55, uncommon: 0.27, rare: 0.13, ultra: 0.04, chase: 0.01 },
-    heroGradient: ["#f97316", "#facc15"],
+    heroGradient: ["#94a3b8", "#e2e8f0"],
     coverImageUrl: ART.fire,
   }),
   mkPack({
-    id: "pack-pk-75",
-    slug: PK75,
-    name: "Pokemon 75",
+    id: "pack-pk-gold",
+    slug: PK_GOLD,
+    name: POKEMON_PACK_TIER_LABEL.gold,
     tagline: "A step up from the floor.",
     universe: "pokemon",
     priceGBP: 75,
     totalSupply: 4000,
     totalRemaining: 2106,
     odds: { common: 0.5, uncommon: 0.28, rare: 0.15, ultra: 0.055, chase: 0.015 },
-    heroGradient: ["#fb923c", "#fde047"],
+    heroGradient: ["#eab308", "#f59e0b"],
     coverImageUrl: ART.vintage,
   }),
   mkPack({
-    id: "pack-pk-100",
-    slug: PK100,
-    name: "Pokemon 100",
+    id: "pack-pk-ruby",
+    slug: PK_RUBY,
+    name: POKEMON_PACK_TIER_LABEL.ruby,
     tagline: "The standard play.",
     universe: "pokemon",
     priceGBP: 100,
     totalSupply: 3000,
     totalRemaining: 1421,
     odds: { common: 0.44, uncommon: 0.3, rare: 0.17, ultra: 0.07, chase: 0.02 },
-    heroGradient: ["#60a5fa", "#818cf8"],
+    heroGradient: ["#e11d48", "#fb7185"],
     coverImageUrl: ART.base,
     eventId: "event-1",
   }),
   mkPack({
-    id: "pack-pk-200",
-    slug: PK200,
-    name: "Pokemon 200",
+    id: "pack-pk-sapphire",
+    slug: PK_SAPPHIRE,
+    name: POKEMON_PACK_TIER_LABEL.sapphire,
     tagline: "Deeper pool. Bigger hits.",
     universe: "pokemon",
     priceGBP: 200,
     totalSupply: 2000,
     totalRemaining: 867,
     odds: { common: 0.4, uncommon: 0.3, rare: 0.18, ultra: 0.09, chase: 0.03 },
-    heroGradient: ["#38bdf8", "#6366f1"],
+    heroGradient: ["#2563eb", "#38bdf8"],
     coverImageUrl: ART.eevee,
   }),
   mkPack({
-    id: "pack-pk-500",
-    slug: PK500,
-    name: "Pokemon 500",
+    id: "pack-pk-diamond",
+    slug: PK_DIAMOND,
+    name: POKEMON_PACK_TIER_LABEL.diamond,
     tagline: "Chase weight, properly.",
     universe: "pokemon",
     priceGBP: 500,
     totalSupply: 800,
     totalRemaining: 241,
     odds: { common: 0.32, uncommon: 0.3, rare: 0.22, ultra: 0.12, chase: 0.04 },
-    heroGradient: ["#c084fc", "#f472b6"],
+    heroGradient: ["#e0f2fe", "#67e8f9"],
     coverImageUrl: ART.fire,
-  }),
-  mkPack({
-    id: "pack-pk-1000",
-    slug: PK1000,
-    name: "Pokemon 1000",
-    tagline: "The top of the vault.",
-    universe: "pokemon",
-    priceGBP: 1000,
-    totalSupply: 400,
-    totalRemaining: 94,
-    odds: { common: 0.25, uncommon: 0.28, rare: 0.25, ultra: 0.15, chase: 0.07 },
-    heroGradient: ["#fbbf24", "#ef4444"],
-    coverImageUrl: ART.base,
   }),
   mkPack({
     id: "pack-op-25",
@@ -387,6 +394,11 @@ export const PACKS: Pack[] = [
   }),
 ];
 
+export function findPack(slug: string): Pack | undefined {
+  const resolved = resolvePackSlug(slug);
+  return PACKS.find((p) => p.slug === resolved);
+}
+
 /* ---------------------------- Events ------------------------------ */
 
 const DAY = 86_400_000;
@@ -402,7 +414,7 @@ export function buildEvents(): CatchaEvent[] {
         "A limited vault drop of graded 1999 Base Set cards. Shadowless holos, 1st editions and the grail itself — a PSA 10 1st Edition Charizard is still in the pool.",
       startsAt: new Date(now - 2 * DAY).toISOString(),
       endsAt: new Date(now + 5 * DAY).toISOString(),
-      packSlugs: [PK100],
+      packSlugs: [PK_RUBY],
       status: "live",
     },
     {
@@ -413,7 +425,7 @@ export function buildEvents(): CatchaEvent[] {
         "Gold Stars, crystal types and the rarest 2000s-era pulls, tokenised for the first time. Sign up to be notified when the vault opens.",
       startsAt: new Date(now + 9 * DAY).toISOString(),
       endsAt: new Date(now + 16 * DAY).toISOString(),
-      packSlugs: [PK500, PK1000],
+      packSlugs: [PK_DIAMOND],
       status: "upcoming",
     },
   ];
@@ -507,6 +519,41 @@ function buildFeaturedListings(now: number): Listing[] {
   });
 }
 
+/** Marketplace-only One Piece slabs — catalogue packs still share the Pokémon pool. */
+const ONE_PIECE_MARKET: Array<
+  [name: string, set: string, co: Card["gradeCompany"], grade: number, rarity: Rarity, value: number]
+> = [
+  ["Monkey D. Luffy", "Romance Dawn", "PSA", 10, "chase", 890],
+  ["Roronoa Zoro", "Paramount War", "PSA", 10, "ultra", 540],
+  ["Nami", "Romance Dawn", "CGC", 9.5, "rare", 210],
+  ["Trafalgar Law", "Kingdoms of Intrigue", "PSA", 10, "ultra", 480],
+  ["Portgas D. Ace", "Paramount War", "BGS", 9.5, "chase", 720],
+  ["Shanks", "Emperors in the New World", "PSA", 10, "chase", 1100],
+  ["Kaido", "Emperors in the New World", "PSA", 9, "ultra", 390],
+  ["Sanji", "Pillars of Strength", "CGC", 9, "rare", 165],
+  ["Nico Robin", "Romance Dawn", "PSA", 9, "uncommon", 72],
+  ["Yamato", "Awakening of the New Era", "PSA", 10, "ultra", 340],
+  ["Usopp", "Romance Dawn", "PSA", 8.5, "uncommon", 48],
+  ["Boa Hancock", "The Best", "BGS", 9.5, "ultra", 310],
+];
+
+function listingHistory(
+  r: () => number,
+  now: number,
+  base: number,
+): { date: string; priceGBP: number }[] {
+  const priceHistory: { date: string; priceGBP: number }[] = [];
+  let p = base * (0.8 + r() * 0.2);
+  for (let d = 30; d >= 0; d--) {
+    p = Math.max(5, p * (0.97 + r() * 0.07));
+    priceHistory.push({
+      date: new Date(now - d * DAY).toISOString(),
+      priceGBP: Math.round(p),
+    });
+  }
+  return priceHistory;
+}
+
 export function buildListings(count = 48): Listing[] {
   const r = mulberry32(4242);
   const now = Date.now();
@@ -518,24 +565,41 @@ export function buildListings(count = 48): Listing[] {
     const card = pool[Math.floor(r() * pool.length)];
     const base = card.estimatedValueGBP;
     const priceGBP = Math.round(base * (0.92 + r() * 0.25));
-    const priceHistory: { date: string; priceGBP: number }[] = [];
-    let p = base * (0.8 + r() * 0.2);
-    for (let d = 30; d >= 0; d--) {
-      p = Math.max(5, p * (0.97 + r() * 0.07));
-      priceHistory.push({
-        date: new Date(now - d * DAY).toISOString(),
-        priceGBP: Math.round(p),
-      });
-    }
     listings.push({
       id: `listing-seed-${i}`,
       card: { ...card, id: `${card.id}-mkt-${i}`, status: "listed" },
       priceGBP,
       sellerUsername: USERNAMES[Math.floor(r() * USERNAMES.length)],
       listedAt: new Date(now - r() * 12 * DAY).toISOString(),
-      priceHistory,
+      priceHistory: listingHistory(r, now, base),
     });
   }
+  ONE_PIECE_MARKET.forEach((row, i) => {
+    const [name, set, gradeCompany, grade, rarity, estimatedValueGBP] = row;
+    const g = GRADIENTS[rarity][i % GRADIENTS[rarity].length];
+    const priceGBP = Math.round(estimatedValueGBP * (0.92 + r() * 0.25));
+    listings.push({
+      id: `listing-seed-op-${i}`,
+      card: {
+        id: `card-op-mkt-${i}`,
+        name,
+        set,
+        gradeCompany,
+        grade,
+        rarity,
+        estimatedValueGBP,
+        buybackOfferGBP: Math.round(estimatedValueGBP * 0.85),
+        gradientFrom: g[0],
+        gradientTo: g[1],
+        serial: `TKM-${String(8800 + i * 13).padStart(5, "0")}`,
+        status: "listed",
+      },
+      priceGBP,
+      sellerUsername: USERNAMES[Math.floor(r() * USERNAMES.length)],
+      listedAt: new Date(now - r() * 12 * DAY).toISOString(),
+      priceHistory: listingHistory(r, now, estimatedValueGBP),
+    });
+  });
   return [...featured, ...listings];
 }
 

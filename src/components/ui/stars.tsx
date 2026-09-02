@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 
 import { cn } from "@/lib/utils";
+import "./hero-flare.css";
 
 type StarLayerProps = HTMLMotionProps<"div"> & {
   count: number;
@@ -76,6 +77,8 @@ type StarsBackgroundProps = React.ComponentProps<"div"> & {
   speed?: number;
   transition?: SpringOptions;
   starColor?: string;
+  /** Mask star layers so they dissolve into black at the bottom (no hard clip). */
+  fadeToBlack?: boolean;
 };
 
 export function StarsBackground({
@@ -85,6 +88,7 @@ export function StarsBackground({
   speed = 50,
   transition = { stiffness: 50, damping: 20 },
   starColor = "#fff",
+  fadeToBlack = false,
   ...props
 }: StarsBackgroundProps) {
   const offsetX = useMotionValue(1);
@@ -115,38 +119,42 @@ export function StarsBackground({
       onMouseMove={handleMouseMove}
       {...props}
     >
-      <motion.div
+      <div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ x: springX, y: springY }}
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          fadeToBlack && "hero-atmosphere-mask",
+        )}
       >
-        <StarLayer
-          count={1000}
-          size={1}
-          transition={{ repeat: Infinity, duration: speed, ease: "linear" }}
-          starColor={starColor}
-        />
-        <StarLayer
-          count={400}
-          size={2}
-          transition={{
-            repeat: Infinity,
-            duration: speed * 2,
-            ease: "linear",
-          }}
-          starColor={starColor}
-        />
-        <StarLayer
-          count={200}
-          size={3}
-          transition={{
-            repeat: Infinity,
-            duration: speed * 3,
-            ease: "linear",
-          }}
-          starColor={starColor}
-        />
-      </motion.div>
+        <motion.div className="absolute inset-0" style={{ x: springX, y: springY }}>
+          <StarLayer
+            count={1000}
+            size={1}
+            transition={{ repeat: Infinity, duration: speed, ease: "linear" }}
+            starColor={starColor}
+          />
+          <StarLayer
+            count={400}
+            size={2}
+            transition={{
+              repeat: Infinity,
+              duration: speed * 2,
+              ease: "linear",
+            }}
+            starColor={starColor}
+          />
+          <StarLayer
+            count={200}
+            size={3}
+            transition={{
+              repeat: Infinity,
+              duration: speed * 3,
+              ease: "linear",
+            }}
+            starColor={starColor}
+          />
+        </motion.div>
+      </div>
       {children}
     </div>
   );

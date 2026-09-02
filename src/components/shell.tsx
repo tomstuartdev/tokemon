@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { MessageCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useHydratedSession } from "@/lib/store/session";
 import { Money } from "./money";
 import { CurrencySelect } from "./currency-select";
@@ -19,6 +19,12 @@ import {
 import { LiveRipTicker } from "./live-rip-ticker";
 import { AccountSidebar } from "./account-sidebar";
 import { cn } from "@/lib/utils";
+import { Footer as AnimatedFooter } from "@/components/ui/animated-footer";
+import {
+  FOOTER_AGE,
+  FOOTER_COMPANY,
+  FOOTER_DESCRIPTION,
+} from "@/lib/copy/register";
 
 function CatchaLogo({ className }: { className?: string }) {
   return (
@@ -31,22 +37,6 @@ function CatchaLogo({ className }: { className?: string }) {
         className,
       )}
     />
-  );
-}
-
-function SocialGithub({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M12 2C6.477 2 2 6.486 2 12.021c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.866-.014-1.7-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.467-1.11-1.467-.908-.621.069-.608.069-.608 1.003.071 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.021C22 6.486 17.523 2 12 2Z" />
-    </svg>
-  );
-}
-
-function SocialInstagram({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.75-.88a1.12 1.12 0 1 1 0 2.24 1.12 1.12 0 0 1 0-2.24Z" />
-    </svg>
   );
 }
 
@@ -445,111 +435,22 @@ export function MobileTabBar() {
 }
 
 export function Footer() {
-  const { user, hydrated } = useHydratedSession();
-  const showCollection = hydrated && Boolean(user);
   return (
-    <footer className="mt-auto border-t border-white/10 bg-[#050308] text-white">
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:px-8">
-        <div>
-          <Link href="/" className="inline-block">
-            <CatchaLogo className="h-6 sm:h-8" />
-          </Link>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
-            Graded cards, vaulted by default. Rip a machine, keep the slab in
-            custody, or redeem the physical when you want it in hand.
-          </p>
-          <div className="mt-6 flex items-center gap-3 text-white/70">
-            <a
-              href="https://github.com"
-              aria-label="GitHub"
-              className="rounded-lg p-2 hover:bg-white/10 hover:text-white"
-            >
-              <SocialGithub className="h-4 w-4" />
-            </a>
-            <a
-              href="https://instagram.com"
-              aria-label="Instagram"
-              className="rounded-lg p-2 hover:bg-white/10 hover:text-white"
-            >
-              <SocialInstagram className="h-4 w-4" />
-            </a>
-            <a
-              href="https://x.com"
-              aria-label="X"
-              className="rounded-lg p-2 text-sm font-bold hover:bg-white/10 hover:text-white"
-            >
-              𝕏
-            </a>
-            <a
-              href="https://discord.com"
-              aria-label="Discord"
-              className="rounded-lg p-2 hover:bg-white/10 hover:text-white"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40">
-            Quick Links
-          </p>
-          <nav className="mt-4 flex flex-col gap-2 text-sm text-white/70" aria-label="Footer">
-            <Link href="/marketplace" className="hover:text-white">
-              Marketplace
-            </Link>
-            <Link href="/machines" className="hover:text-white">
-              Machines
-            </Link>
-            <Link href={TRENDS_HREF} className="hover:text-white">
-              Market Trends
-            </Link>
-            <Link href="/leaderboard" className="hover:text-white">
-              Leaderboard
-            </Link>
-            {showCollection && (
-              <Link href="/collection" className="hover:text-white">
-                My Collection
-              </Link>
-            )}
-            <Link href="/pulls" className="hover:text-white">
-              Live Pulls
-            </Link>
-          </nav>
-        </div>
-
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40">
-            Support
-          </p>
-          <nav className="mt-4 flex flex-col gap-2 text-sm text-white/70" aria-label="Support">
-            <Link href="/how-it-works" className="hover:text-white">
-              How it works
-            </Link>
-            <Link href="#" className="hover:text-white">
-              Terms &amp; Conditions
-            </Link>
-            <Link href="#" className="hover:text-white">
-              Privacy Policy
-            </Link>
-            <Link href="/how-it-works#odds" className="hover:text-white">
-              Odds &amp; fairness
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-start lg:justify-end">
-          <Link
-            href="/auth?mode=signup"
-            className="rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
-          >
-            Contact Us
-          </Link>
-        </div>
-      </div>
-      <div className="border-t border-white/10 px-6 py-4 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} Catcha · 18+
-      </div>
-    </footer>
+    <AnimatedFooter
+      className="mt-auto pb-28 md:pb-0"
+      links={[
+        { label: "Marketplace", href: "/marketplace" },
+        { label: "Machines", href: "/machines" },
+        { label: "Market Trends", href: TRENDS_HREF },
+        { label: "My Collection", href: "/collection" },
+        { label: "How it works", href: "/how-it-works" },
+      ]}
+      companyDescription={FOOTER_DESCRIPTION}
+      copyright={{
+        companyName: FOOTER_COMPANY,
+        year: new Date().getFullYear(),
+        additionalText: FOOTER_AGE,
+      }}
+    />
   );
 }

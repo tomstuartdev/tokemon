@@ -1,5 +1,5 @@
 import type { Pack } from "@/types";
-import { PACKS } from "@/lib/mock/seed";
+import { findPack, PACKS } from "@/lib/mock/seed";
 import { ApiError, delay } from "./util";
 
 export async function getPacks(): Promise<Pack[]> {
@@ -9,7 +9,7 @@ export async function getPacks(): Promise<Pack[]> {
 
 export async function getPack(slug: string): Promise<Pack> {
   await delay();
-  const pack = PACKS.find((p) => p.slug === slug);
+  const pack = findPack(slug);
   if (!pack) throw new ApiError(`Pack "${slug}" not found`, "not_found");
   return pack;
 }

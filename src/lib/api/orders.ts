@@ -1,5 +1,5 @@
 import type { Card, Order, Rarity, RipState } from "@/types";
-import { PACKS } from "@/lib/mock/seed";
+import { findPack } from "@/lib/mock/seed";
 import { cardsInPool } from "@/lib/mock/seed";
 import { getActiveOddsRecord } from "@/lib/odds/record";
 import { loadDb, saveDb, uid } from "@/lib/mock/db";
@@ -41,7 +41,7 @@ export async function createPackOrder(input: {
   await delay();
   const db = loadDb();
   if (!db.user) throw new ApiError("Not signed in", "unauthorized");
-  const pack = PACKS.find((p) => p.slug === input.packSlug);
+  const pack = findPack(input.packSlug);
   if (!pack) throw new ApiError("Pack not found", "not_found");
   if (pack.soldOut) throw new ApiError("This pack is sold out", "invalid");
 

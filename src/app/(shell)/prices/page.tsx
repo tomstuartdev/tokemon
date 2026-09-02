@@ -11,6 +11,8 @@ import {
   type MoverRow,
 } from "@/lib/api/prices";
 import { relativeTime } from "@/lib/format";
+import { HeroRadialBackground } from "@/components/ui/background-snippets";
+import { PageHeroTitle } from "@/components/ui/page-hero-title";
 import "./prices.css";
 
 export const metadata: Metadata = {
@@ -87,17 +89,14 @@ export default async function PricesPage({
   );
 
   return (
-    <div className="prices-page">
-      <div className="prices-inner mx-auto w-full max-w-[2440px] px-4 sm:px-6 md:px-8 lg:px-10">
-        <header className="prices-hero">
-          <h1 className="font-hero-serif">
-            Market Trends
-          </h1>
-          <p className="prices-hero__meta">
+    <HeroRadialBackground aurora="prices" className="min-h-full">
+      <PageHeroTitle>Market Trends</PageHeroTitle>
+      <div className="prices-page">
+        <div className="prices-inner mx-auto w-full max-w-[2440px] px-4 sm:px-6 md:px-8 lg:px-10">
+          <p className="prices-hero__meta prices-hero__meta--under-title">
             <span className="prices-sample">Sample data</span>
             <span>Last updated {relativeTime(data_as_of)}</span>
           </p>
-        </header>
 
         <h2 className="prices-section-head">
           Catcha Indices
@@ -123,5 +122,6 @@ export default async function PricesPage({
         />
       </div>
     </div>
+    </HeroRadialBackground>
   );
 }

@@ -1,4 +1,4 @@
-import type { Card, Pull, RipState } from "@/types";
+import type { Card, PackUniverse, Pull, RipState } from "@/types";
 import { CARDS, PACKS } from "@/lib/mock/seed";
 import { loadDb, saveDb, uid, type OwnedCard } from "@/lib/mock/db";
 import { ApiError, delay } from "./util";
@@ -10,6 +10,7 @@ export interface RipView {
     name: string;
     heroGradient: [string, string];
     coverImageUrl?: string;
+    universe: PackUniverse;
   };
   /** Cards in reveal order; only revealed + next are sent to the client. */
   nextCard: Card | null;
@@ -36,6 +37,7 @@ export async function getRip(orderId: string): Promise<RipView> {
       name: pack.name,
       heroGradient: pack.heroGradient,
       coverImageUrl: pack.coverImageUrl,
+      universe: pack.universe,
     },
     nextCard,
     revealedPulls,

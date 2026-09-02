@@ -303,6 +303,7 @@ export default function RipPage({
               packName={view.pack.name}
               accent={view.pack.heroGradient[0]}
               coverImageUrl={view.pack.coverImageUrl}
+              universe={view.pack.universe}
               tearing={stage === "tearing"}
               onRip={rip}
             />

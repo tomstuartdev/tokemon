@@ -10,6 +10,7 @@ import { CardSlab } from "@/components/card-slab";
 import { Money } from "@/components/money";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
 import { HeroRadialBackground } from "@/components/ui/background-snippets";
+import { PageHeroTitle } from "@/components/ui/page-hero-title";
 import { cn } from "@/lib/utils";
 import "./leaderboard.css";
 
@@ -77,8 +78,9 @@ export default function LeaderboardPage() {
   }, [entries, page]);
 
   return (
-    <HeroRadialBackground className="lb-page min-h-full text-white">
-      <div className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 md:px-10 md:pt-8">
+    <HeroRadialBackground aurora="leaderboard" className="lb-page min-h-full text-white">
+      <PageHeroTitle>Leaderboard</PageHeroTitle>
+      <div className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 md:px-10">
         {error ? (
           <ErrorBlock message="Couldn't load the leaderboard." onRetry={load} />
         ) : !entries && loading ? (
@@ -246,7 +248,7 @@ function Podium({
   onSelect: (e: LeaderboardEntry) => void;
 }) {
   return (
-    <section className="relative overflow-hidden pb-4 pt-6 sm:pt-8">
+    <section className="relative overflow-hidden pb-4 pt-2">
       <p
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[8%] z-0 w-[140%] -translate-x-1/2 select-none text-center font-hero-serif text-[clamp(3.25rem,16vw,9.5rem)] font-extrabold leading-none tracking-tight text-violet-200/[0.11]"
@@ -254,10 +256,7 @@ function Podium({
         Leaderboard
       </p>
 
-      <div className="relative z-[1] mb-6 flex items-end justify-between gap-4 sm:mb-2">
-        <h1 className="font-hero-serif">
-          Leaderboard
-        </h1>
+      <div className="relative z-[1] mb-6 flex items-end justify-end gap-4 sm:mb-2">
         <div
           role="tablist"
           aria-label="Leaderboard period"

@@ -3,7 +3,7 @@
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import {
   delistCard,
   getOwnedCard,
@@ -12,7 +12,6 @@ import {
 } from "@/lib/api/collection";
 import { getProfile } from "@/lib/api/auth";
 import type { OwnedCard } from "@/lib/mock/db";
-import type { Rarity } from "@/types";
 import { useHydratedSession } from "@/lib/store/session";
 import { shortDate } from "@/lib/format";
 import { convertFromUsd, convertToUsd, useCurrency } from "@/lib/store/currency";
@@ -28,27 +27,19 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareCardGenerator } from "@/components/share-card";
 import { Sparkline } from "@/components/sparkline";
 import { ErrorBlock, LoadingBlock } from "@/components/misc";
+import {
+  CARD_RARITY_LABEL,
+  CardDetailBadges,
+  CardDetailLayout,
+  CardDetailPrices,
+  CardDetailSpecs,
+  hashedSlabSrc,
+} from "@/components/card-detail-layout";
 import { VAULT_STATUS_LABEL } from "@/lib/vault/status";
 import { REDEMPTION_TERMS } from "@/lib/redemption/terms";
 import "@/components/card-detail.css";
 
 const SLAB_SRCS = HERO_SLABS.map((s) => s.src);
-
-const RARITY_LABEL: Record<Rarity, string> = {
-  common: "Common",
-  uncommon: "Uncommon",
-  rare: "Rare",
-  ultra: "Ultra",
-  chase: "Chase",
-};
-
-function slabSrcFor(id: string): string {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash + id.charCodeAt(i) * (i + 1)) % SLAB_SRCS.length;
-  }
-  return SLAB_SRCS[hash] ?? SLAB_SRCS[0];
-}
 
 /** Page-load timestamp — keeps render pure while anchoring mock history to "now". */
 const LOADED_AT = Date.now();
@@ -174,7 +165,7 @@ export default function OwnedCardPage({
   const pendingRedemption = card.status === "redemption_pending";
   const shipped = card.status === "shipped";
   const title = `${card.set} ${card.name}`;
-  const rarityLabel = RARITY_LABEL[card.rarity];
+  const rarityLabel = CARD_RARITY_LABEL[card.rarity];
 
   async function shareCard() {
     const url = window.location.href;
@@ -195,166 +186,122 @@ export default function OwnedCardPage({
   }
 
   return (
-    <div className="cd-page">
-      <div className="cd-split">
-        <section className="cd-media" aria-label="Card media">
-          <div className="cd-media__top">
-            <Link href="/collection" className="cd-back" aria-label="Back to vault">
-              <ChevronLeft className="h-5 w-5" />
-            </Link>
-            <div className="cd-metrics">
-              <button type="button" onClick={shareCard} aria-label="Share card">
-                <Share2 aria-hidden />
-              </button>
-            </div>
-          </div>
-          <div className="cd-media__stage">
-            <div className="cd-slab">
-              <HoloSlab src={slabSrcFor(card.id)} alt={title} />
-            </div>
-          </div>
-          <div className="cd-badges">
-            <div className="cd-badge" style={{ background: RARITY_HEX[card.rarity] }}>
-              {rarityLabel}
-            </div>
-            <div className="cd-badge cd-badge--serial">
-              #<span>Serial</span>
-            </div>
-          </div>
-        </section>
+    <>
+      <CardDetailLayout
+        backHref="/collection"
+        backAriaLabel="Back to vault"
+        metrics={
+          <button type="button" onClick={shareCard} aria-label="Share card">
+            <Share2 aria-hidden />
+          </button>
+        }
+        slab={<HoloSlab src={hashedSlabSrc(card.id, SLAB_SRCS)} alt={title} />}
+        badges={
+          <CardDetailBadges
+            rarityLabel={rarityLabel}
+            rarityHex={RARITY_HEX[card.rarity]}
+          />
+        }
+        title={title}
+        subtitle={`${rarityLabel} — ${VAULT_STATUS_LABEL[card.status]}`}
+        meta={[
+          { label: "Serial", value: card.serial },
+          { label: card.gradeCompany, value: card.grade },
+          {
+            label: "Status",
+            value: (
+              <span className="capitalize">
+                {card.status.replaceAll("_", " ")}
+              </span>
+            ),
+          },
+        ]}
+      >
+        <CustodyTrustStrip compact className="mt-5" />
 
-        <section className="cd-details" aria-label="Card details">
-          <div className="cd-details__inner">
-            <h1 className="cd-title font-display">{title}</h1>
-            <p className="cd-sub">
-              {rarityLabel} — {VAULT_STATUS_LABEL[card.status]}
-            </p>
+        <CardDetailPrices
+          items={[
+            { label: "Est. value", value: <Money value={card.estimatedValueGBP} /> },
+            { label: "Buyback", value: <Money value={card.buybackOfferGBP} /> },
+          ]}
+        />
 
-            <div className="cd-meta">
-              <div className="cd-meta__cell">
-                <p className="cd-meta__label">Serial</p>
-                <p className="cd-meta__value">{card.serial}</p>
-              </div>
-              <div className="cd-meta__cell">
-                <p className="cd-meta__label">{card.gradeCompany}</p>
-                <p className="cd-meta__value">{card.grade}</p>
-              </div>
-              <div className="cd-meta__cell">
-                <p className="cd-meta__label">Status</p>
-                <p className="cd-meta__value capitalize">
-                  {card.status.replaceAll("_", " ")}
-                </p>
-              </div>
-            </div>
+        <button
+          type="button"
+          className="cd-buy"
+          onClick={() => setModal("sell")}
+          disabled={!vaulted}
+        >
+          Sell back
+        </button>
 
-            <CustodyTrustStrip compact className="mt-5" />
-
-            <div className="cd-price">
-              <div>
-                <p className="cd-price__label">Est. value</p>
-                <p className="cd-price__value">
-                  <Money value={card.estimatedValueGBP} />
-                </p>
-              </div>
-              <div>
-                <p className="cd-price__label">Buyback</p>
-                <p className="cd-price__value">
-                  <Money value={card.buybackOfferGBP} />
-                </p>
-              </div>
-            </div>
-
+        <div className="cd-actions">
+          {listed ? (
+            <button type="button" className="cd-ghost" onClick={() => setModal("delist")}>
+              Delist
+            </button>
+          ) : (
             <button
               type="button"
-              className="cd-buy"
-              onClick={() => setModal("sell")}
+              className="cd-ghost"
+              onClick={() => setModal("list")}
               disabled={!vaulted}
             >
-              Sell back
+              List on marketplace
             </button>
+          )}
+          <Link
+            href={`/redeem/${card.id}`}
+            aria-disabled={!vaulted}
+            className="cd-ghost"
+          >
+            {redeemLabel("cta")}
+          </Link>
+        </div>
 
-            <div className="cd-actions">
-              {listed ? (
-                <button type="button" className="cd-ghost" onClick={() => setModal("delist")}>
-                  Delist
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="cd-ghost"
-                  onClick={() => setModal("list")}
-                  disabled={!vaulted}
-                >
-                  List on marketplace
-                </button>
-              )}
-              <Link
-                href={`/redeem/${card.id}`}
-                aria-disabled={!vaulted}
-                className="cd-ghost"
-              >
-                {redeemLabel("cta")}
-              </Link>
-            </div>
+        {pendingRedemption && (
+          <p className="cd-note">
+            {VAULT_STATUS_LABEL.redemption_pending}. Tracking ref{" "}
+            <span className="font-mono font-bold">{card.trackingRef}</span>.
+            When {REDEMPTION_TERMS.custodianName} ships the slab, the token is
+            retired.
+          </p>
+        )}
 
-            {pendingRedemption && (
-              <p className="cd-note">
-                {VAULT_STATUS_LABEL.redemption_pending}. Tracking ref{" "}
-                <span className="font-mono font-bold">{card.trackingRef}</span>.
-                When {REDEMPTION_TERMS.custodianName} ships the slab, the token is
-                retired.
-              </p>
-            )}
+        {shipped && (
+          <p className="cd-note">
+            {VAULT_STATUS_LABEL.shipped}. Physical custody left the vault —
+            Catcha no longer lists this serial as tradable inventory.
+          </p>
+        )}
 
-            {shipped && (
-              <p className="cd-note">
-                {VAULT_STATUS_LABEL.shipped}. Physical custody left the vault —
-                Catcha no longer lists this serial as tradable inventory.
-              </p>
-            )}
+        <CardDetailSpecs
+          title="Details"
+          rows={[
+            { label: "Set", value: card.set },
+            { label: "Acquired", value: shortDate(card.acquiredAt) },
+            { label: "Provenance", value: card.provenance },
+            { label: "Rarity", value: rarityLabel },
+          ]}
+        />
 
-            <div className="cd-specs">
-              <h2 className="cd-specs__title">Details</h2>
-              <div className="cd-specs__grid">
-                <div>
-                  <p className="cd-specs__label">Set</p>
-                  <p className="cd-specs__value">{card.set}</p>
-                </div>
-                <div>
-                  <p className="cd-specs__label">Acquired</p>
-                  <p className="cd-specs__value">{shortDate(card.acquiredAt)}</p>
-                </div>
-                <div>
-                  <p className="cd-specs__label">Provenance</p>
-                  <p className="cd-specs__value">{card.provenance}</p>
-                </div>
-                <div>
-                  <p className="cd-specs__label">Rarity</p>
-                  <p className="cd-specs__value">{rarityLabel}</p>
-                </div>
-              </div>
-            </div>
+        <CardDetailSpecs title="30-day value">
+          <Sparkline points={history} showAxis />
+        </CardDetailSpecs>
 
-            <div className="cd-specs">
-              <h2 className="cd-specs__title">30-day value</h2>
-              <Sparkline points={history} showAxis />
-            </div>
-
-            <button
-              type="button"
-              className="cd-more mt-6"
-              onClick={() => setShowShare((s) => !s)}
-            >
-              {showShare ? "Hide share image" : "Share this card"}
-            </button>
-            {showShare && (
-              <div className="mt-4">
-                <ShareCardGenerator card={card} username={user.username} />
-              </div>
-            )}
+        <button
+          type="button"
+          className="cd-more mt-6"
+          onClick={() => setShowShare((s) => !s)}
+        >
+          {showShare ? "Hide share image" : "Share this card"}
+        </button>
+        {showShare && (
+          <div className="mt-4">
+            <ShareCardGenerator card={card} username={user.username} />
           </div>
-        </section>
-      </div>
+        )}
+      </CardDetailLayout>
 
       <ConfirmModal
         open={modal === "sell"}
@@ -420,6 +367,6 @@ export default function OwnedCardPage({
       >
         <p>Remove <strong className="text-primary">{card.name}</strong> from the marketplace and return it to your vault.</p>
       </ConfirmModal>
-    </div>
+    </>
   );
 }

@@ -6,6 +6,10 @@ import {
   type Asset,
 } from "@/components/ui/market-watchlist";
 import type { GameFilter, GameId } from "@/lib/api/prices";
+import {
+  isUniverseBrandId,
+  UniverseBrandIcon,
+} from "@/components/universe-brand-icon";
 import { cn } from "@/lib/utils";
 
 export type MoversBundle = {
@@ -56,6 +60,12 @@ export function MoversWatchlists({
                 aria-pressed={active}
                 onClick={() => selectGame(g.id)}
               >
+                {isUniverseBrandId(g.id) ? (
+                  <UniverseBrandIcon
+                    universe={g.id}
+                    className="prices-chip__icon"
+                  />
+                ) : null}
                 {g.label}
               </button>
             );

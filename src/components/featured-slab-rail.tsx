@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { HeroSlab } from "@/lib/mock/hero-slabs";
+import { HoloSlab } from "@/components/holo-slab";
 import { Money } from "@/components/money";
 import { cn } from "@/lib/utils";
 import "./featured-slab-rail.css";
@@ -163,14 +164,8 @@ function FeaturedSlabCard({ slab }: { slab: HeroSlab }) {
         "group flex flex-col py-1 transition",
       )}
     >
-      <div className="relative flex aspect-[4/5] items-center justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={slab.src}
-          alt={`${slab.name} · ${gradeLabel}`}
-          draggable={false}
-          className="max-h-full max-w-full object-contain drop-shadow-[0_16px_36px_rgba(0,0,0,0.55)] transition duration-300 group-hover:scale-[1.02]"
-        />
+      <div className="fsr-slab">
+        <HoloSlab src={slab.src} alt={`${slab.name} · ${gradeLabel}`} />
       </div>
 
       <div className="fsr-caption">

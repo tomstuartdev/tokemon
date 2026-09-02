@@ -5,9 +5,16 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import {
+  DarkGradientBg,
+  type AuroraPalette,
+  type AuroraVariant,
+} from "@/components/ui/elegant-dark-pattern";
 import { StarsBackground } from "@/components/ui/stars";
 import { Velaris } from "@/components/ui/velaris";
 import "./hero-flare.css";
+
+export type { AuroraPalette, AuroraVariant };
 
 /** Ambient Velaris nebula — deep indigo / muted violet, never demo green. */
 const HERO_VELARIS_BG = "#05020c";
@@ -35,33 +42,81 @@ export function GridBackground({ className }: { className?: string }) {
 /**
  * Featured Pulls hero: Velaris nebula under an animated starfield.
  * Velaris is a full-bleed layer (not a children wrapper) so page layout is unchanged.
+ * Optional aurora sits with the stars at the top of the hero and fades downward.
  */
 export function HeroRadialBackground({
   className,
   children,
+  aurora = false,
+  auroraPalette,
 }: {
   className?: string;
   children?: ReactNode;
+  /** `true` uses the home palette; pass a variant for a subtle hue shift. */
+  aurora?: boolean | AuroraVariant;
+  /** Dynamic streak colours — overrides the variant palette when set. */
+  auroraPalette?: AuroraPalette;
 }) {
+  const variant: AuroraVariant | null = !aurora
+    ? null
+    : aurora === true
+      ? "home"
+      : aurora;
+
   return (
     <div className={cn("relative h-auto w-full bg-black", className)}>
-      <Velaris
-        bg={HERO_VELARIS_BG}
-        colors={HERO_VELARIS_COLORS}
-        speed={0.45}
-        grain={0.08}
-        className="pointer-events-none absolute inset-0 z-0"
-      />
+      <div
+        aria-hidden
+        className="hero-atmosphere-mask pointer-events-none absolute inset-0 z-0"
+      >
+        <Velaris
+          bg={HERO_VELARIS_BG}
+          colors={HERO_VELARIS_COLORS}
+          speed={0.45}
+          grain={0.08}
+          className="absolute inset-0"
+        />
+      </div>
       <StarsBackground
         factor={0.04}
         speed={55}
         starColor="#f5f0ff"
         transition={{ stiffness: 45, damping: 22 }}
+        fadeToBlack
         className="relative z-[1] h-auto w-full bg-transparent [background-image:none]"
       >
+        {variant ? (
+          <HeroAurora variant={variant} palette={auroraPalette} />
+        ) : null}
         <HeroPurpleFlare />
+        <div className="hero-atmosphere-fade" aria-hidden />
         <div className="relative z-[1]">{children}</div>
       </StarsBackground>
+    </div>
+  );
+}
+
+/** Skewed aurora streaks, masked to the top of the hero. */
+function HeroAurora({
+  variant,
+  palette,
+}: {
+  variant: AuroraVariant;
+  palette?: AuroraPalette;
+}) {
+  return (
+    <div
+      aria-hidden
+      data-slot="hero-aurora"
+      data-aurora-variant={variant}
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[min(72vh,820px)] [mask-image:linear-gradient(to_bottom,black_0%,black_38%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_38%,transparent_100%)]"
+    >
+      <DarkGradientBg
+        overlay
+        variant={variant}
+        palette={palette}
+        className="absolute inset-0 min-h-0"
+      />
     </div>
   );
 }

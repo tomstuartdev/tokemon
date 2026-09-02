@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
+import type { PackUniverse } from "@/types";
 import { PokeballMark } from "./icons";
+import { UniverseBrandIcon } from "./universe-brand-icon";
 import "./foil-pack.css";
 
 type Props = {
@@ -9,6 +11,7 @@ type Props = {
   accent?: string;
   /** Full-bleed sealed pack cover when available */
   coverImageUrl?: string;
+  universe?: PackUniverse;
 };
 
 /** Metallic sealed pack — cover art or procedural foil body. */
@@ -17,6 +20,7 @@ export function FoilPack({
   className = "",
   accent,
   coverImageUrl,
+  universe,
 }: Props) {
   const style = accent
     ? ({ "--accent": accent } as CSSProperties)
@@ -44,7 +48,11 @@ export function FoilPack({
       <div className="foil-pack__seal foil-pack__seal--top" aria-hidden />
       <div className="foil-pack__body">
         <span className="foil-pack__eyebrow">Catcha · Graded</span>
-        <PokeballMark className="foil-pack__mark" />
+        {universe ? (
+          <UniverseBrandIcon universe={universe} className="foil-pack__mark" />
+        ) : (
+          <PokeballMark className="foil-pack__mark" />
+        )}
         <span className="foil-pack__title">{name}</span>
       </div>
       <div className="foil-pack__seal foil-pack__seal--bottom" aria-hidden />
