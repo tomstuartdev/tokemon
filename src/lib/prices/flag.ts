@@ -1,11 +1,8 @@
 /**
- * Catcha Prices is feature-flagged from the first commit.
- * Default on in development so the section can be verified locally;
- * default off in production until a live adapter is wired.
+ * Catcha Prices is on by default so production (including Vercel) serves
+ * /prices without a dashboard env var. Set NEXT_PUBLIC_PRICES_ENABLED=false
+ * to hide the page and /api/prices/* (404).
  */
 export function isPricesEnabled(): boolean {
-  const flag = process.env.NEXT_PUBLIC_PRICES_ENABLED;
-  if (flag === "true") return true;
-  if (flag === "false") return false;
-  return process.env.NODE_ENV !== "production";
+  return process.env.NEXT_PUBLIC_PRICES_ENABLED !== "false";
 }

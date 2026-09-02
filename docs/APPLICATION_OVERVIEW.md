@@ -62,7 +62,7 @@ Canonical types live in `src/types/index.ts`. Extended mock-only types (`OwnedCa
 | `/redeem/[cardId]` | 3-step physical redemption wizard | Required |
 | `/account` | Profile / orders / balance / settings | Required |
 | `/leaderboard` | Week / all-time ranks | Public |
-| `/prices` | Market Trends: Catcha Indices + top rising/falling (feature-flagged) | Public |
+| `/prices` | Market Trends: Catcha Indices + top rising/falling | Public |
 | `/events/[slug]` | Event landing + notify | Public |
 | `/pulls` | Live reverse-chron pull feed | Public |
 | `/how-it-works` | Explainer + FAQ + odds links | Public |
@@ -153,7 +153,7 @@ All under `src/lib/api/`. Errors use `ApiError` (`not_found` | `unauthorized` | 
 - `getIndices()` / `getMovers({ game?, minSaleCount? })`
 - HTTP twins: `GET /api/prices/trends`, `/api/prices/indices`, `/api/prices/movers`
 - DummyAdapter behind `src/lib/prices/service/` — swap later without touching pages
-- Flag: `NEXT_PUBLIC_PRICES_ENABLED` (on in dev, off in production unless set)
+- Flag: `NEXT_PUBLIC_PRICES_ENABLED` (on by default; set `false` to 404 `/prices` and `/api/prices/*`)
 
 ---
 

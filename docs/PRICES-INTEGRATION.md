@@ -38,7 +38,7 @@ That sparkline is **listing ask history**, not comps. Catcha Prices owns recorde
 - `(shell)/layout.tsx` is a **client** layout: always-on dark shell, TopBar, footer, mobile tabs. `fullBleed` currently includes home, machines, marketplace, collection, pulls, leaderboard — **extended to `/prices`**.
 - TopBar (`src/components/shell.tsx`) is not session-gated for public links. Logged-out visitors get Trade / Collect / Trends. Collection is `auth: true`.
 - No crawler redirect on public routes. `/prices` is public, server-rendered, indexable.
-- **Collision:** nav label **Trends** previously pointed at `/leaderboard`. Prices takes `/prices` (not `/market`, which collides with marketplace). Trends now points at `/prices` when the flag is on; `/leaderboard` remains in the footer and hamburger.
+- **Collision:** nav label **Trends** previously pointed at `/leaderboard`. Prices takes `/prices` (not `/market`, which collides with marketplace). Market Trends always points at `/prices`; `/leaderboard` remains in the footer and hamburger.
 
 ---
 
@@ -72,7 +72,7 @@ Supabase is not wired; there is no server fetch-at-build against a database.
 
 ## Feature flag
 
-`NEXT_PUBLIC_PRICES_ENABLED`: `true` forces on, `false` forces off. Unset → on in development, **off in production**. Flag hides nav target (Trends falls back to leaderboard), 404s `/prices`, and 404s `/api/prices/*`.
+`NEXT_PUBLIC_PRICES_ENABLED`: on by default (unset or any value other than `false`). Set `false` to 404 `/prices` and `/api/prices/*`. Market Trends nav always links to `/prices`; `/leaderboard` stays a separate page.
 
 ---
 

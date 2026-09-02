@@ -18,7 +18,6 @@ import {
 } from "./icons";
 import { LiveRipTicker } from "./live-rip-ticker";
 import { AccountSidebar } from "./account-sidebar";
-import { isPricesEnabled } from "@/lib/prices/flag";
 import { cn } from "@/lib/utils";
 
 function CatchaLogo({ className }: { className?: string }) {
@@ -53,7 +52,7 @@ function SocialInstagram({ className }: { className?: string }) {
 
 type NavLink = { label: string; href: string; live?: boolean; auth?: boolean };
 
-const TRENDS_HREF = isPricesEnabled() ? "/prices" : "/leaderboard";
+const TRENDS_HREF = "/prices";
 
 const NAV: NavLink[] = [
   { label: "Marketplace", href: "/marketplace" },
